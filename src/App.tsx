@@ -4,13 +4,6 @@
 
 import { lazy, Suspense, useState, useEffect, useRef, type FormEvent } from 'react';
 import type { ProfileCompletionValues } from './modules/profile-completion/ProfileCompletionModule';
-import type {
-  VipCampaign,
-  VipFailedRewardClaim,
-  VipFailureAlertSummary,
-  VipRewardNotificationQueueHealth,
-  VipRewardRetryAudit,
-} from './components/vip-campaign-panel';
 import { VipGrantNoticeDialog } from './components/vip-grant-notice-dialog.js';
 import type {
   PassPaymentLookup,
@@ -125,14 +118,8 @@ import {
 
 const reportFilterRenewalConfirmed = createFilterRenewalConfirmationReporter();
 
-const loadVipCampaignPanelModule = () => import('./components/vip-campaign-panel.js');
 const MapView = lazy(() => import('./modules/map/NearbyMapModule'));
 const DailySwipeModule = lazy(() => import('./modules/nearby-grid/DailySwipeModule'));
-const VipCampaignPanel = lazy(() =>
-  loadVipCampaignPanelModule().then(({ VipCampaignPanel: Panel }) => ({
-    default: Panel,
-  })),
-);
 const PaymentReviewPanel = lazy(() =>
   import('./components/PaymentReviewPanel').then(({ PaymentReviewPanel: Panel }) => ({
     default: Panel,
@@ -1970,7 +1957,7 @@ const translations: Record<LangKey, Record<string, string>> = {
     forceReset: 'Force reset', gamesApps: 'Games & Apps', resetProfile: 'Reset Profile',
     selectedUser: 'Selected user: {n}', profileReset: 'Profile reset.', resetFailed: 'Reset failed.',
     forceResetConfirm: 'Force reset profile of {n}?',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Admin Menu', adminVipList: 'Admin / VIP List', profileSetupPreview: 'Preview profile setup', owner: 'Owner', addRole: 'Add', removeRole: 'Remove', roleUsernamePlaceholder: 'username (without @)', roleUpdateFailed: 'Update failed.', ownerImmutable: 'The owner role cannot be changed.', noRolesYet: 'No admins or VIPs yet.', close: 'Close', grantVipAll: 'Grant VIP to all', revokeVipAll: 'Revoke VIP for all', forceResetAll: 'Force reset all users', forceResetAllConfirm: 'Reset ALL users? Everyone will see the "complete your info" screen on next login.', resetAllDone: 'All users reset.', period_1w: '1 week', period_1mo: '1 month', period_3mo: '3 months', period_6mo: '6 months', period_1y: '1 year'
+    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Admin Menu', adminVipList: 'Admin / VIP List', profileSetupPreview: 'Preview profile setup', owner: 'Owner', addRole: 'Add', removeRole: 'Remove', roleUsernamePlaceholder: 'username (without @)', roleUpdateFailed: 'Update failed.', ownerImmutable: 'The owner role cannot be changed.', noRolesYet: 'No admins or VIPs yet.', close: 'Close', grantVipAll: 'Grant VIP to all', revokeVipAll: 'Revoke VIP for all', forceResetAll: 'Force reset all users', forceResetAllConfirm: 'Reset ALL users? Everyone will see the "complete your info" screen on next login.', resetAllDone: 'All users reset.', period_1w: '1 week', period_1mo: '1 month', period_3mo: '3 months', period_6mo: '6 months', period_1y: '1 year', roleTypeLabel: 'Role', vipDurationLabel: 'Duration', noExpiry: 'No expiry', vipNoExpiry: 'No expiry', vipExpires: 'Expires', vipExpired: 'Expired'
   },
   'zh-CN': {
     profileImage: '个人资料图片',
@@ -1992,7 +1979,7 @@ const translations: Record<LangKey, Record<string, string>> = {
     forceReset: '强制重置', gamesApps: '游戏和应用',
     selectedUser: '已选中用户：{n}', profileReset: '资料已重置。', resetFailed: '重置失败。',
     forceResetConfirm: '强制重置 {n} 的资料？',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理菜单', adminVipList: '管理员 / VIP 列表', profileSetupPreview: '预览资料设置', owner: '拥有者', addRole: '添加', removeRole: '移除', roleUsernamePlaceholder: '用户名（不含 @）', roleUpdateFailed: '更新失败。', ownerImmutable: '拥有者角色无法更改。', noRolesYet: '暂无管理员或 VIP。', close: '关闭', grantVipAll: '为所有用户授予 VIP', revokeVipAll: '取消所有用户 VIP', forceResetAll: '强制重置所有用户', forceResetAllConfirm: '重置所有用户？所有人下次登录时都会看到"完善资料"页面。', resetAllDone: '所有用户已重置。', period_1w: '1 周', period_1mo: '1 个月', period_3mo: '3 个月', period_6mo: '6 个月', period_1y: '1 年'
+    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理菜单', adminVipList: '管理员 / VIP 列表', profileSetupPreview: '预览资料设置', owner: '拥有者', addRole: '添加', removeRole: '移除', roleUsernamePlaceholder: '用户名（不含 @）', roleUpdateFailed: '更新失败。', ownerImmutable: '拥有者角色无法更改。', noRolesYet: '暂无管理员或 VIP。', close: '关闭', grantVipAll: '为所有用户授予 VIP', revokeVipAll: '取消所有用户 VIP', forceResetAll: '强制重置所有用户', forceResetAllConfirm: '重置所有用户？所有人下次登录时都会看到"完善资料"页面。', resetAllDone: '所有用户已重置。', period_1w: '1 周', period_1mo: '1 个月', period_3mo: '3 个月', period_6mo: '6 个月', period_1y: '1 年', roleTypeLabel: '类型', vipDurationLabel: '时长', noExpiry: '永不过期', vipNoExpiry: '永不过期', vipExpires: '到期', vipExpired: '已过期'
   },
   'zh-TW': {
     profileImage: '個人資料照片',
@@ -2014,7 +2001,7 @@ const translations: Record<LangKey, Record<string, string>> = {
     forceReset: '強制重置', gamesApps: '遊戲和應用',
     selectedUser: '已選中用戶: {n}', profileReset: '資料已重置。', resetFailed: '重置失敗。',
     forceResetConfirm: '強制重置 {n} 的資料？',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理選單', adminVipList: '管理員 / VIP 列表', profileSetupPreview: '預覽資料設定', owner: '擁有者', addRole: '新增', removeRole: '移除', roleUsernamePlaceholder: '用戶名（不含 @）', roleUpdateFailed: '更新失敗。', ownerImmutable: '擁有者角色無法更改。', noRolesYet: '暫無管理員或 VIP。', close: '關閉', grantVipAll: '為所有用戶授予 VIP', revokeVipAll: '取消所有用戶 VIP', forceResetAll: '強制重置所有用戶', forceResetAllConfirm: '重置所有用戶？所有人下次登入時都會看到「完善資料」頁面。', resetAllDone: '所有用戶已重置。', period_1w: '1 週', period_1mo: '1 個月', period_3mo: '3 個月', period_6mo: '6 個月', period_1y: '1 年'
+    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理選單', adminVipList: '管理員 / VIP 列表', profileSetupPreview: '預覽資料設定', owner: '擁有者', addRole: '新增', removeRole: '移除', roleUsernamePlaceholder: '用戶名（不含 @）', roleUpdateFailed: '更新失敗。', ownerImmutable: '擁有者角色無法更改。', noRolesYet: '暫無管理員或 VIP。', close: '關閉', grantVipAll: '為所有用戶授予 VIP', revokeVipAll: '取消所有用戶 VIP', forceResetAll: '強制重置所有用戶', forceResetAllConfirm: '重置所有用戶？所有人下次登入時都會看到「完善資料」頁面。', resetAllDone: '所有用戶已重置。', period_1w: '1 週', period_1mo: '1 個月', period_3mo: '3 個月', period_6mo: '6 個月', period_1y: '1 年', roleTypeLabel: '類型', vipDurationLabel: '時長', noExpiry: '永不過期', vipNoExpiry: '永不過期', vipExpires: '到期', vipExpired: '已過期'
   },
   'ja': {
     profileImage: 'プロフィール画像',
@@ -2036,7 +2023,7 @@ const translations: Record<LangKey, Record<string, string>> = {
     forceReset: '強制リセット', gamesApps: 'ゲーム&アプリ',
     selectedUser: '選択したユーザー: {n}', profileReset: 'プロフィールをリセットしました。', resetFailed: 'リセットに失敗しました。',
     forceResetConfirm: '{n} のプロフィールを強制リセットしますか？',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理メニュー', adminVipList: '管理者 / VIP リスト', profileSetupPreview: 'プロフィール設定をプレビュー', owner: 'オーナー', addRole: '追加', removeRole: '削除', roleUsernamePlaceholder: 'ユーザー名（@なし）', roleUpdateFailed: '更新に失敗しました。', ownerImmutable: 'オーナー権限は変更できません。', noRolesYet: '管理者または VIP はまだいません。', close: '閉じる', grantVipAll: '全ユーザーに VIP を付与', revokeVipAll: '全ユーザーの VIP を取消', forceResetAll: '全ユーザーを強制リセット', forceResetAllConfirm: '全ユーザーをリセットしますか？全員が次回ログイン時に「情報入力」画面を見ます。', resetAllDone: '全ユーザーをリセットしました。', period_1w: '1 週間', period_1mo: '1 か月', period_3mo: '3 か月', period_6mo: '6 か月', period_1y: '1 年'
+    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理メニュー', adminVipList: '管理者 / VIP リスト', profileSetupPreview: 'プロフィール設定をプレビュー', owner: 'オーナー', addRole: '追加', removeRole: '削除', roleUsernamePlaceholder: 'ユーザー名（@なし）', roleUpdateFailed: '更新に失敗しました。', ownerImmutable: 'オーナー権限は変更できません。', noRolesYet: '管理者または VIP はまだいません。', close: '閉じる', grantVipAll: '全ユーザーに VIP を付与', revokeVipAll: '全ユーザーの VIP を取消', forceResetAll: '全ユーザーを強制リセット', forceResetAllConfirm: '全ユーザーをリセットしますか？全員が次回ログイン時に「情報入力」画面を見ます。', resetAllDone: '全ユーザーをリセットしました。', period_1w: '1 週間', period_1mo: '1 か月', period_3mo: '3 か月', period_6mo: '6 か月', period_1y: '1 年', roleTypeLabel: '種類', vipDurationLabel: '期間', noExpiry: '無期限', vipNoExpiry: '無期限', vipExpires: '有効期限', vipExpired: '期限切れ'
   },
   'ko': {
     profileImage: '프로필 사진',
@@ -2058,7 +2045,7 @@ const translations: Record<LangKey, Record<string, string>> = {
     forceReset: '강제 초기화', gamesApps: '게임 & 앱',
     selectedUser: '선택한 사용자: {n}', profileReset: '프로필이 초기화되었습니다.', resetFailed: '초기화에 실패했습니다.',
     forceResetConfirm: '{n} 님의 프로필을 강제 초기화할까요?',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '관리자 메뉴', adminVipList: '관리자 / VIP 목록', profileSetupPreview: '프로필 설정 미리보기', owner: '소유자', addRole: '추가', removeRole: '삭제', roleUsernamePlaceholder: '사용자명 (@ 제외)', roleUpdateFailed: '업데이트 실패.', ownerImmutable: '소유자 권한은 변경할 수 없습니다.', noRolesYet: '아직 관리자나 VIP가 없습니다.', close: '닫기', grantVipAll: '모든 사용자에게 VIP 부여', revokeVipAll: '모든 사용자 VIP 해제', forceResetAll: '모든 사용자 강제 초기화', forceResetAllConfirm: '모든 사용자를 초기화할까요? 모두 다음 로그인 시 "정보 입력" 화면을 보게 됩니다.', resetAllDone: '모든 사용자가 초기화되었습니다.', period_1w: '1주', period_1mo: '1개월', period_3mo: '3개월', period_6mo: '6개월', period_1y: '1년'
+    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '관리자 메뉴', adminVipList: '관리자 / VIP 목록', profileSetupPreview: '프로필 설정 미리보기', owner: '소유자', addRole: '추가', removeRole: '삭제', roleUsernamePlaceholder: '사용자명 (@ 제외)', roleUpdateFailed: '업데이트 실패.', ownerImmutable: '소유자 권한은 변경할 수 없습니다.', noRolesYet: '아직 관리자나 VIP가 없습니다.', close: '닫기', grantVipAll: '모든 사용자에게 VIP 부여', revokeVipAll: '모든 사용자 VIP 해제', forceResetAll: '모든 사용자 강제 초기화', forceResetAllConfirm: '모든 사용자를 초기화할까요? 모두 다음 로그인 시 "정보 입력" 화면을 보게 됩니다.', resetAllDone: '모든 사용자가 초기화되었습니다.', period_1w: '1주', period_1mo: '1개월', period_3mo: '3개월', period_6mo: '6개월', period_1y: '1년', roleTypeLabel: '유형', vipDurationLabel: '기간', noExpiry: '만료 없음', vipNoExpiry: '만료 없음', vipExpires: '만료', vipExpired: '만료됨'
   },
   'ru': {
     profileImage: 'Фото профиля',
@@ -2080,14 +2067,12 @@ const translations: Record<LangKey, Record<string, string>> = {
     forceReset: 'Принуд. сброс', gamesApps: 'Игры и приложения',
     selectedUser: 'Выбран пользователь: {n}', profileReset: 'Профиль сброшен.', resetFailed: 'Ошибка сброса.',
     forceResetConfirm: 'Сбросить профиль {n}?',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Меню админа', adminVipList: 'Список админ / VIP', profileSetupPreview: 'Предпросмотр настройки профиля', owner: 'Владелец', addRole: 'Добавить', removeRole: 'Удалить', roleUsernamePlaceholder: 'имя пользователя (без @)', roleUpdateFailed: 'Ошибка обновления.', ownerImmutable: 'Роль владельца изменить нельзя.', noRolesYet: 'Пока нет админов или VIP.', close: 'Закрыть', grantVipAll: 'Выдать VIP всем', revokeVipAll: 'Отозвать VIP у всех', forceResetAll: 'Сбросить всех пользователей', forceResetAllConfirm: 'Сбросить ВСЕХ пользователей? При следующем входе все увидят экран «заполните профиль».', resetAllDone: 'Все пользователи сброшены.', period_1w: '1 неделя', period_1mo: '1 месяц', period_3mo: '3 месяца', period_6mo: '6 месяцев', period_1y: '1 год'
+    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Меню админа', adminVipList: 'Список админ / VIP', profileSetupPreview: 'Предпросмотр настройки профиля', owner: 'Владелец', addRole: 'Добавить', removeRole: 'Удалить', roleUsernamePlaceholder: 'имя пользователя (без @)', roleUpdateFailed: 'Ошибка обновления.', ownerImmutable: 'Роль владельца изменить нельзя.', noRolesYet: 'Пока нет админов или VIP.', close: 'Закрыть', grantVipAll: 'Выдать VIP всем', revokeVipAll: 'Отозвать VIP у всех', forceResetAll: 'Сбросить всех пользователей', forceResetAllConfirm: 'Сбросить ВСЕХ пользователей? При следующем входе все увидят экран «заполните профиль».', resetAllDone: 'Все пользователи сброшены.', period_1w: '1 неделя', period_1mo: '1 месяц', period_3mo: '3 месяца', period_6mo: '6 месяцев', period_1y: '1 год', roleTypeLabel: 'Тип', vipDurationLabel: 'Срок', noExpiry: 'Без срока', vipNoExpiry: 'Без срока', vipExpires: 'Истекает', vipExpired: 'Истёк'
   }
 };
 
-type VipGrantWindow = 'today' | 'week' | 'month' | '1_day' | '3_days';
-type VipGrantDurationUnit = 'days' | 'weeks' | 'months';
+type VipRoleDuration = '1_day' | '1_week' | '1_month' | '1_year' | 'none';
 type RewardNotice = {
-  vipRewards: { claimId: string; days: number; expiresAt: string }[];
   raffleRewards: { roundKey: string; prizeKey: 'vip' | 'filter' | 'invisible' | 'hide_age'; expiresAt: string }[];
   profileUpdateOfferAt: string | null;
 };
@@ -2095,18 +2080,6 @@ type RewardNotice = {
 function parseRewardNotice(value: unknown): RewardNotice | null {
   if (!value || typeof value !== 'object') return null;
   const notice = value as Record<string, unknown>;
-  const vipRewards = Array.isArray(notice.vipRewards)
-    ? notice.vipRewards.filter((reward): reward is RewardNotice['vipRewards'][number] => {
-        if (!reward || typeof reward !== 'object') return false;
-        const item = reward as Record<string, unknown>;
-        return typeof item.claimId === 'string' &&
-          /^[0-9a-f-]{36}$/i.test(item.claimId) &&
-          Number.isSafeInteger(Number(item.days)) &&
-          Number(item.days) > 0 &&
-          typeof item.expiresAt === 'string' &&
-          Number.isFinite(Date.parse(item.expiresAt));
-      })
-    : [];
   const raffleRewards = Array.isArray(notice.raffleRewards)
     ? notice.raffleRewards.filter((reward): reward is RewardNotice['raffleRewards'][number] => {
         if (!reward || typeof reward !== 'object') return false;
@@ -2123,147 +2096,29 @@ function parseRewardNotice(value: unknown): RewardNotice | null {
     Number.isFinite(Date.parse(notice.profileUpdateOfferAt))
       ? notice.profileUpdateOfferAt
       : null;
-  if (!vipRewards.length && !raffleRewards.length && !profileUpdateOfferAt) return null;
+  if (!raffleRewards.length && !profileUpdateOfferAt) return null;
   return {
-    vipRewards: vipRewards.map((reward) => ({
-      claimId: reward.claimId,
-      days: Number(reward.days),
-      expiresAt: reward.expiresAt,
-    })),
     raffleRewards,
     profileUpdateOfferAt,
   };
 }
 
 const vipGrantCopy: Record<LangKey, {
-  trigger: string;
-  today: string;
-  week: string;
-  month: string;
-  hongKongTime: string;
-  random: string;
-  randomHint: string;
-  allowNewUsers: string;
-  campaignCreated: string;
-  durationAmountLabel: string;
-  durationUnitLabel: string;
-  maxClaimsLabel: string;
-  unitDays: string;
-  unitWeeks: string;
-  unitMonths: string;
-  createCampaign: string;
   popupTitle: string;
   popupBody: string;
   popupConfirm: string;
   popupAckFailed: string;
   popupRetry: string;
   popupSaving: string;
-  rewardVip: string;
   rewardRaffleVip: string;
   rewardFilter: string;
   rewardInvisible: string;
   rewardHideAge: string;
   rewardProfileUpdate: string;
-  campaignsTitle: string;
-  campaign: string;
-  sourceApp: string;
-  legacySourceApp: string;
-  campaignsEmpty: string;
-  campaignsLoading: string;
-  campaignsLoadMore: string;
-  campaignsRefresh: string;
-  campaignsLoadFailed: string;
-  campaignActive: string;
-  campaignEnded: string;
-  campaignInactive: string;
-  campaignDuration: string;
-  campaignRandomDuration: string;
-  campaignWindow: string;
-  campaignNoCutoff: string;
-  campaignCutoff: string;
-  campaignClaims: string;
-  campaignFailedRewardNotifications: string;
-  campaignFailedRewardNotificationsUnavailable: string;
-  campaignFailedRewardsReview: string;
-  campaignCrossFailedRewardsTitle: string;
-  campaignCrossFailedRewardsPlaceholder: string;
-  campaignCrossFailedRewardsSearch: string;
-  campaignCrossFailedRewardsSourceBot: string;
-  campaignCrossFailedRewardsAllSources: string;
-  campaignCrossFailedRewardsInitialHint: string;
-  campaignCrossFailedRewardsDetails: string;
-  campaignFailedRewardsEmpty: string;
-  campaignFailedRewardDeliveryUncertain: string;
-  campaignFailedRewardDeliveryUncertainConfirm: string;
-  campaignFailedRewardsLoading: string;
-  campaignFailedRewardsLoadFailed: string;
-  campaignFailedRewardClaim: string;
-  campaignFailedRewardRecipient: string;
-  campaignFailedRewardDetails: string;
-  campaignFailedRewardLastAttempt: string;
-  campaignFailedRewardRetry: string;
-  campaignFailedRewardRetrying: string;
-  campaignFailedRewardRetryLimit: string;
-  campaignFailedRewardRetrySent: string;
-  campaignFailedRewardRetryFailed: string;
-  campaignFailedRewardLoadMore: string;
-  campaignRetryAuditToggle: string;
-  campaignRetryAuditTitle: string;
-  campaignRetryAuditEmpty: string;
-  campaignRetryAuditLoading: string;
-  campaignRetryAuditLoadFailed: string;
-  campaignRetryAuditEntry: string;
-  campaignRetryAuditPending: string;
-  campaignRetryAuditDelivered: string;
-  campaignRetryAuditFailed: string;
-  campaignRetryAuditUncertain: string;
-  campaignRetryAuditLoadMore: string;
-  campaignNewFailureAlertTitle: string;
-  campaignNewFailureAlertSeparate: string;
-  campaignNewFailureAlertLatest: string;
-  campaignNewFailureAlertChecking: string;
-  campaignNewFailureAlertLoadFailed: string;
-  campaignQueueHealthTitle: string;
-  campaignQueueHealthSeparate: string;
-  campaignQueueHealthPending: string;
-  campaignQueueHealthExpiredSending: string;
-  campaignQueueHealthOldest: string;
-  campaignQueueHealthEmpty: string;
-  campaignQueueHealthChecking: string;
-  campaignQueueHealthLoadFailed: string;
-  campaignNewUsers: string;
-  announcementStatus: string;
-  announcementPending: string;
-  announcementDelivered: string;
-  announcementFailed: string;
-  announcementCancelled: string;
-  announcementLegacy: string;
-  campaignStop: string;
-  campaignStopping: string;
-  campaignStopConfirm: string;
-  campaignStoppedNotice: string;
-  campaignStopFailed: string;
 }> = {
   en: {
-    trigger: 'Triggered when a user logs in within',
-    today: 'Today',
-    week: 'This week',
-    month: 'This month',
-    hongKongTime: 'Calendar choices use Hong Kong time; 1- and 3-day choices start when the campaign is created.',
-    random: 'Random VIP days per user',
-    randomHint: '1 day up to the selected duration',
-    allowNewUsers: 'Allow new users created before the cutoff',
-    campaignCreated: 'VIP campaign created. Its announcement is queued. Eligible users receive VIP days when they log in.',
-    durationAmountLabel: 'Amount',
-    durationUnitLabel: 'Unit',
-    maxClaimsLabel: 'Max users',
-    unitDays: 'Days',
-    unitWeeks: 'Weeks',
-    unitMonths: 'Months',
-    createCampaign: 'Create campaign',
     popupTitle: 'Congratulations!',
     popupBody: 'You received these rewards:',
-    rewardVip: 'Free VIP · {days} days',
     rewardRaffleVip: 'Raffle prize · VIP',
     rewardFilter: 'Raffle prize · Filter access',
     rewardInvisible: 'Raffle prize · Invisible',
@@ -2273,106 +2128,10 @@ const vipGrantCopy: Record<LangKey, {
     popupAckFailed: 'Could not save your confirmation. Please try again.',
     popupRetry: 'Retry',
     popupSaving: 'Saving…',
-    campaignsTitle: 'VIP campaigns',
-    campaign: 'Campaign',
-    sourceApp: 'Campaign app: {app}',
-    legacySourceApp: 'Legacy campaign · both apps',
-    campaignsEmpty: 'No VIP campaigns have been created.',
-    campaignsLoading: 'Loading VIP campaigns…',
-    campaignsLoadMore: 'Load more',
-    campaignsRefresh: 'Refresh',
-    campaignsLoadFailed: 'Could not load VIP campaigns. Refresh to retry.',
-    campaignActive: 'Active',
-    campaignEnded: 'Eligibility ended',
-    campaignInactive: 'Inactive',
-    campaignDuration: '{days} days',
-    campaignRandomDuration: 'Random: 1–{days} days',
-    campaignWindow: 'Login window: {window}',
-    campaignNoCutoff: 'No login cutoff',
-    campaignCutoff: 'Eligibility cutoff: {time} (Hong Kong time)',
-    campaignClaims: 'Recipients: {count} / {max}',
-    campaignFailedRewardNotifications: 'Reward messages needing review: {count}',
-    campaignFailedRewardNotificationsUnavailable: 'Reward message count unavailable on the current backend.',
-    campaignFailedRewardsReview: 'Review messages ({count})',
-    campaignCrossFailedRewardsTitle: 'Failed reward messages across campaigns',
-    campaignCrossFailedRewardsPlaceholder: 'Search username or Telegram account ID',
-    campaignCrossFailedRewardsSearch: 'Search all campaigns',
-    campaignCrossFailedRewardsSourceBot: 'Source app',
-    campaignCrossFailedRewardsAllSources: 'All apps',
-    campaignCrossFailedRewardsInitialHint: 'Search by username or account ID, or choose a source app.',
-    campaignCrossFailedRewardsDetails: 'Campaign {campaign} · source {source} · notification bot {bot}',
-    campaignFailedRewardsEmpty: 'No reward messages need review.',
-    campaignFailedRewardDeliveryUncertain: 'Delivery is uncertain: Telegram may already have sent this message. A manual retry could send a duplicate.',
-    campaignFailedRewardDeliveryUncertainConfirm: 'Telegram may already have delivered this message. Retry anyway? The user could receive a duplicate.',
-    campaignFailedRewardsLoading: 'Loading failed messages…',
-    campaignFailedRewardsLoadFailed: 'Could not load failed messages. Refresh to retry.',
-    campaignFailedRewardClaim: 'Claim {id}',
-    campaignFailedRewardRecipient: 'Recipient: {recipient}',
-    campaignFailedRewardDetails: '{days} VIP days · {attempts} attempts · {retries}/3 manual retries',
-    campaignFailedRewardLastAttempt: 'Last attempt: {time}',
-    campaignFailedRewardRetry: 'Retry notification',
-    campaignFailedRewardRetrying: 'Sending…',
-    campaignFailedRewardRetryLimit: 'Retry limit reached',
-    campaignFailedRewardRetrySent: 'Reward message sent.',
-    campaignFailedRewardRetryFailed: 'The message still failed. You may retry if attempts remain.',
-    campaignFailedRewardLoadMore: 'Load more failed messages',
-    campaignRetryAuditToggle: 'View retry audit',
-    campaignRetryAuditTitle: 'Manual retry audit',
-    campaignRetryAuditEmpty: 'No manual retries are recorded for this campaign.',
-    campaignRetryAuditLoading: 'Loading retry audit…',
-    campaignRetryAuditLoadFailed: 'Could not load retry audit. Refresh to retry.',
-    campaignRetryAuditEntry: 'Admin {admin} · {time} · claim {claim} · campaign {source} · notification bot {bot} · result {outcome}',
-    campaignRetryAuditPending: 'Pending',
-    campaignRetryAuditDelivered: 'Delivered',
-    campaignRetryAuditFailed: 'Failed',
-    campaignRetryAuditUncertain: 'Delivery uncertain',
-    campaignRetryAuditLoadMore: 'Load more retry records',
-    campaignNewUsers: 'Includes new accounts created before the cutoff',
-    campaignNewFailureAlertTitle: 'New failed VIP reward messages: {count}',
-    campaignNewFailureAlertSeparate: 'These reward DMs are separate from public campaign announcements.',
-    campaignNewFailureAlertLatest: 'Latest reward failure: {time}',
-    campaignNewFailureAlertChecking: 'Checking for new failed reward messages…',
-    campaignNewFailureAlertLoadFailed: 'Could not check for new reward messages. Refresh to try again.',
-    campaignQueueHealthTitle: 'VIP reward delivery queue health',
-    campaignQueueHealthSeparate: 'Pending notices are overdue after 10 minutes; sending notices are counted when their lease expires. Excludes terminally failed reward DMs and public announcements.',
-    campaignQueueHealthPending: 'Overdue pending: {count}',
-    campaignQueueHealthExpiredSending: 'Expired sending leases: {count}',
-    campaignQueueHealthOldest: 'Oldest wait: {time} · {minutes} min',
-    campaignQueueHealthEmpty: 'No overdue pending or expired sending notices.',
-    campaignQueueHealthChecking: 'Checking scheduled reward queue…',
-    campaignQueueHealthLoadFailed: 'Could not load scheduled reward queue health. Refresh to retry.',
-    announcementStatus: 'Announcement',
-    announcementPending: 'Queued',
-    announcementDelivered: 'Posted',
-    announcementFailed: 'Delivery failed',
-    announcementCancelled: 'Not sent; campaign ended',
-    announcementLegacy: 'Legacy campaign; no announcement',
-    campaignStop: 'Stop campaign',
-    campaignStopping: 'Stopping…',
-    campaignStopConfirm: 'Stop this campaign? Existing VIP days remain; no new users will receive this campaign.',
-    campaignStoppedNotice: 'Campaign stopped. VIP days already awarded were not removed.',
-    campaignStopFailed: 'Campaign could not be stopped. Refresh and try again.',
   },
   'zh-CN': {
-    trigger: '用户在以下期限内登录时触发',
-    today: '今天',
-    week: '本周',
-    month: '本月',
-    hongKongTime: '日历选项按香港时间计算；1 天和 3 天选项从创建活动时开始。',
-    random: '为每位用户随机分配 VIP 天数',
-    randomHint: '1 天至所选时长',
-    allowNewUsers: '允许截止时间前注册的新用户参加',
-    campaignCreated: 'VIP 活动已创建，公告已加入发送队列。符合条件的用户登录后会收到 VIP 天数。',
-    durationAmountLabel: '数量',
-    durationUnitLabel: '单位',
-    maxClaimsLabel: '最多用户',
-    unitDays: '天',
-    unitWeeks: '周',
-    unitMonths: '月',
-    createCampaign: '创建活动',
     popupTitle: '恭喜！',
     popupBody: '你获得了以下奖励：',
-    rewardVip: '免费 VIP · {days} 天',
     rewardRaffleVip: '抽奖奖励 · VIP',
     rewardFilter: '抽奖奖励 · 筛选权限',
     rewardInvisible: '抽奖奖励 · 隐身',
@@ -2382,106 +2141,10 @@ const vipGrantCopy: Record<LangKey, {
     popupAckFailed: '确认未能保存，请重试。',
     popupRetry: '重试',
     popupSaving: '保存中…',
-    campaignsTitle: 'VIP 活动',
-    campaign: '活动',
-    sourceApp: '活动所属应用：{app}',
-    legacySourceApp: '旧活动 · 两个应用均可领取',
-    campaignsEmpty: '尚未创建 VIP 活动。',
-    campaignsLoading: '正在加载 VIP 活动…',
-    campaignsLoadMore: '加载更多',
-    campaignsRefresh: '刷新',
-    campaignsLoadFailed: '无法加载 VIP 活动。请刷新重试。',
-    campaignActive: '进行中',
-    campaignEnded: '领取期限已结束',
-    campaignInactive: '未启用',
-    campaignDuration: '{days} 天',
-    campaignRandomDuration: '随机：1–{days} 天',
-    campaignWindow: '登录期限：{window}',
-    campaignNoCutoff: '没有登录截止时间',
-    campaignCutoff: '领取截止时间：{time}（香港时间）',
-    campaignClaims: '领取人数：{count} / {max}',
-    campaignFailedRewardNotifications: '需要检查的奖励通知：{count} 条',
-    campaignFailedRewardNotificationsUnavailable: '目前的后端版本未提供奖励通知数量。',
-    campaignFailedRewardsReview: '查看通知（{count}）',
-    campaignCrossFailedRewardsTitle: '跨活动失败的奖励通知',
-    campaignCrossFailedRewardsPlaceholder: '搜索用户名或 Telegram 账号 ID',
-    campaignCrossFailedRewardsSearch: '搜索所有活动',
-    campaignCrossFailedRewardsSourceBot: '来源应用',
-    campaignCrossFailedRewardsAllSources: '所有应用',
-    campaignCrossFailedRewardsInitialHint: '按用户名或账号 ID 搜索，或选择来源应用。',
-    campaignCrossFailedRewardsDetails: '活动 {campaign} · 来源 {source} · 通知机器人 {bot}',
-    campaignFailedRewardsEmpty: '没有需要检查的奖励通知。',
-    campaignFailedRewardDeliveryUncertain: '发送状态不确定：Telegram 可能已发送该消息。手动重试可能造成重复通知。',
-    campaignFailedRewardDeliveryUncertainConfirm: 'Telegram 可能已发送该消息。仍要重试吗？用户可能会收到重复消息。',
-    campaignFailedRewardsLoading: '正在加载失败通知…',
-    campaignFailedRewardsLoadFailed: '无法加载失败通知，请刷新后重试。',
-    campaignFailedRewardClaim: '领取记录 {id}',
-    campaignFailedRewardRecipient: '收件人：{recipient}',
-    campaignFailedRewardDetails: '{days} 天 VIP · {attempts} 次尝试 · 手动重试 {retries}/3 次',
-    campaignFailedRewardLastAttempt: '最近尝试：{time}',
-    campaignFailedRewardRetry: '重试通知',
-    campaignFailedRewardRetrying: '正在发送…',
-    campaignFailedRewardRetryLimit: '已达到重试上限',
-    campaignFailedRewardRetrySent: '奖励通知已发送。',
-    campaignFailedRewardRetryFailed: '通知仍发送失败；如有剩余次数，可再次重试。',
-    campaignFailedRewardLoadMore: '加载更多失败通知',
-    campaignRetryAuditToggle: '查看重试审计',
-    campaignRetryAuditTitle: '手动重试审计',
-    campaignRetryAuditEmpty: '此活动没有手动重试记录。',
-    campaignRetryAuditLoading: '正在加载重试审计…',
-    campaignRetryAuditLoadFailed: '无法加载重试审计，请刷新后重试。',
-    campaignRetryAuditEntry: '管理员 {admin} · {time} · 领取记录 {claim} · 活动来源 {source} · 通知机器人 {bot} · 结果 {outcome}',
-    campaignRetryAuditPending: '待处理',
-    campaignRetryAuditDelivered: '已送达',
-    campaignRetryAuditFailed: '失败',
-    campaignRetryAuditUncertain: '发送状态不明',
-    campaignRetryAuditLoadMore: '加载更多重试记录',
-    campaignNewUsers: '包含截止时间前创建的新账号',
-    campaignNewFailureAlertTitle: '新失败的 VIP 奖励通知：{count} 条',
-    campaignNewFailureAlertSeparate: '这些奖励私信与公开活动公告的发送状态分开显示。',
-    campaignNewFailureAlertLatest: '最近一次奖励通知失败：{time}',
-    campaignNewFailureAlertChecking: '正在检查新的奖励通知失败…',
-    campaignNewFailureAlertLoadFailed: '无法检查新的奖励通知失败，请刷新重试。',
-    campaignQueueHealthTitle: 'VIP奖励通知队列状态',
-    campaignQueueHealthSeparate: '待处理超过10分钟后计为超时；发送中的通知在租约过期后计入。此处不包括最终失败的奖励私信或公开公告。',
-    campaignQueueHealthPending: '超时待处理：{count}',
-    campaignQueueHealthExpiredSending: '发送租约已过期：{count}',
-    campaignQueueHealthOldest: '最早等待：{time} · {minutes} 分钟',
-    campaignQueueHealthEmpty: '没有超时待处理或发送租约过期的通知。',
-    campaignQueueHealthChecking: '正在检查定时奖励通知队列…',
-    campaignQueueHealthLoadFailed: '无法加载奖励通知队列状态，请刷新重试。',
-    announcementStatus: '公告状态',
-    announcementPending: '排队中',
-    announcementDelivered: '已发布',
-    announcementFailed: '发送失败',
-    announcementCancelled: '活动结束，未发送',
-    announcementLegacy: '旧活动，未发布公告',
-    campaignStop: '停止活动',
-    campaignStopping: '正在停止…',
-    campaignStopConfirm: '停止此活动？已发放的 VIP 天数会保留，不再向新用户发放。',
-    campaignStoppedNotice: '活动已停止。已发放的 VIP 天数没有被移除。',
-    campaignStopFailed: '无法停止活动。请刷新后重试。',
   },
   'zh-TW': {
-    trigger: '使用者在以下期限內登入時觸發',
-    today: '今天',
-    week: '本週',
-    month: '本月',
-    hongKongTime: '日曆選項依香港時間計算；1 天和 3 天選項從建立活動時開始。',
-    random: '為每位使用者隨機分配 VIP 天數',
-    randomHint: '1 天至所選時長',
-    allowNewUsers: '允許截止時間前建立的新使用者參加',
-    campaignCreated: 'VIP 活動已建立，公告已加入傳送佇列。符合資格的使用者登入後會收到 VIP 天數。',
-    durationAmountLabel: '數量',
-    durationUnitLabel: '單位',
-    maxClaimsLabel: '最多使用者',
-    unitDays: '天',
-    unitWeeks: '週',
-    unitMonths: '月',
-    createCampaign: '建立活動',
     popupTitle: '恭喜！',
     popupBody: '你獲得了以下獎勵：',
-    rewardVip: '免費 VIP · {days} 天',
     rewardRaffleVip: '抽獎獎勵 · VIP',
     rewardFilter: '抽獎獎勵 · 篩選權限',
     rewardInvisible: '抽獎獎勵 · 隱身',
@@ -2491,106 +2154,10 @@ const vipGrantCopy: Record<LangKey, {
     popupAckFailed: '確認未能儲存，請重試。',
     popupRetry: '重試',
     popupSaving: '儲存中…',
-    campaignsTitle: 'VIP 活動',
-    campaign: '活動',
-    sourceApp: '活動所屬應用程式：{app}',
-    legacySourceApp: '舊活動 · 兩個應用程式均可領取',
-    campaignsEmpty: '尚未建立 VIP 活動。',
-    campaignsLoading: '正在載入 VIP 活動…',
-    campaignsLoadMore: '載入更多',
-    campaignsRefresh: '重新整理',
-    campaignsLoadFailed: '無法載入 VIP 活動。請重新整理後重試。',
-    campaignActive: '進行中',
-    campaignEnded: '領取期限已結束',
-    campaignInactive: '未啟用',
-    campaignDuration: '{days} 天',
-    campaignRandomDuration: '隨機：1–{days} 天',
-    campaignWindow: '登入期限：{window}',
-    campaignNoCutoff: '沒有登入截止時間',
-    campaignCutoff: '領取截止時間：{time}（香港時間）',
-    campaignClaims: '領取人數：{count} / {max}',
-    campaignFailedRewardNotifications: '需要檢查的獎勵通知：{count} 則',
-    campaignFailedRewardNotificationsUnavailable: '目前的後端版本未提供獎勵通知數量。',
-    campaignFailedRewardsReview: '查看通知（{count}）',
-    campaignCrossFailedRewardsTitle: '跨活動失敗的獎勵通知',
-    campaignCrossFailedRewardsPlaceholder: '搜尋使用者名稱或 Telegram 帳號 ID',
-    campaignCrossFailedRewardsSearch: '搜尋所有活動',
-    campaignCrossFailedRewardsSourceBot: '來源應用程式',
-    campaignCrossFailedRewardsAllSources: '所有應用程式',
-    campaignCrossFailedRewardsInitialHint: '按使用者名稱或帳號 ID 搜尋，或選擇來源應用程式。',
-    campaignCrossFailedRewardsDetails: '活動 {campaign} · 來源 {source} · 通知機器人 {bot}',
-    campaignFailedRewardsEmpty: '沒有需要檢查的獎勵通知。',
-    campaignFailedRewardDeliveryUncertain: '傳送狀態不確定：Telegram 可能已傳送此訊息。手動重試可能造成重複通知。',
-    campaignFailedRewardDeliveryUncertainConfirm: 'Telegram 可能已傳送此訊息。仍要重試嗎？使用者可能會收到重複訊息。',
-    campaignFailedRewardsLoading: '正在載入失敗通知…',
-    campaignFailedRewardsLoadFailed: '無法載入失敗通知，請重新整理後重試。',
-    campaignFailedRewardClaim: '領取記錄 {id}',
-    campaignFailedRewardRecipient: '收件人：{recipient}',
-    campaignFailedRewardDetails: '{days} 天 VIP · {attempts} 次嘗試 · 手動重試 {retries}/3 次',
-    campaignFailedRewardLastAttempt: '最近嘗試：{time}',
-    campaignFailedRewardRetry: '重試通知',
-    campaignFailedRewardRetrying: '正在傳送…',
-    campaignFailedRewardRetryLimit: '已達重試上限',
-    campaignFailedRewardRetrySent: '獎勵通知已傳送。',
-    campaignFailedRewardRetryFailed: '通知仍傳送失敗；如有剩餘次數，可再次重試。',
-    campaignFailedRewardLoadMore: '載入更多失敗通知',
-    campaignRetryAuditToggle: '查看重試審計',
-    campaignRetryAuditTitle: '手動重試審計',
-    campaignRetryAuditEmpty: '此活動沒有手動重試記錄。',
-    campaignRetryAuditLoading: '正在載入重試審計…',
-    campaignRetryAuditLoadFailed: '無法載入重試審計，請重新整理後再試。',
-    campaignRetryAuditEntry: '管理員 {admin} · {time} · 領取記錄 {claim} · 活動來源 {source} · 通知機器人 {bot} · 結果 {outcome}',
-    campaignRetryAuditPending: '待處理',
-    campaignRetryAuditDelivered: '已送達',
-    campaignRetryAuditFailed: '失敗',
-    campaignRetryAuditUncertain: '傳送狀態不明',
-    campaignRetryAuditLoadMore: '載入更多重試記錄',
-    campaignNewUsers: '包含截止時間前建立的新帳戶',
-    campaignNewFailureAlertTitle: '新失敗的 VIP 獎勵通知：{count} 則',
-    campaignNewFailureAlertSeparate: '這些獎勵私訊與公開活動公告的傳送狀態分開顯示。',
-    campaignNewFailureAlertLatest: '最近一次獎勵通知失敗：{time}',
-    campaignNewFailureAlertChecking: '正在檢查新的獎勵通知失敗…',
-    campaignNewFailureAlertLoadFailed: '無法檢查新的獎勵通知失敗，請重新整理再試。',
-    campaignQueueHealthTitle: 'VIP獎勵通知佇列狀態',
-    campaignQueueHealthSeparate: '待處理超過10分鐘後列為逾期；傳送中的通知會在租約到期後列入。這不包括最終失敗的獎勵私訊或公開公告。',
-    campaignQueueHealthPending: '逾期待處理：{count}',
-    campaignQueueHealthExpiredSending: '傳送租約已過期：{count}',
-    campaignQueueHealthOldest: '最早等待：{time} · {minutes} 分鐘',
-    campaignQueueHealthEmpty: '沒有逾期待處理或傳送租約過期的通知。',
-    campaignQueueHealthChecking: '正在檢查定時獎勵通知佇列…',
-    campaignQueueHealthLoadFailed: '無法載入獎勵通知佇列狀態，請重新整理再試。',
-    announcementStatus: '公告狀態',
-    announcementPending: '排隊中',
-    announcementDelivered: '已發布',
-    announcementFailed: '傳送失敗',
-    announcementCancelled: '活動已結束，未發送',
-    announcementLegacy: '舊活動，沒有公告',
-    campaignStop: '停止活動',
-    campaignStopping: '正在停止…',
-    campaignStopConfirm: '停止此活動？已發放的 VIP 天數會保留，不再向新使用者發放。',
-    campaignStoppedNotice: '活動已停止。已發放的 VIP 天數沒有被移除。',
-    campaignStopFailed: '無法停止活動。請重新整理後重試。',
   },
   ja: {
-    trigger: '次の期間内にログインしたユーザーに付与',
-    today: '今日',
-    week: '今週',
-    month: '今月',
-    hongKongTime: '暦の選択肢は香港時間、1日・3日の選択肢はキャンペーン作成時から計算します。',
-    random: 'ユーザーごとにVIP日数をランダムにする',
-    randomHint: '1日から選択した期間まで',
-    allowNewUsers: '締切前に登録した新規ユーザーも対象にする',
-    campaignCreated: 'VIPキャンペーンを作成し、告知を送信キューに追加しました。対象ユーザーはログイン時にVIP日数を受け取ります。',
-    durationAmountLabel: '数量',
-    durationUnitLabel: '単位',
-    maxClaimsLabel: '対象人数',
-    unitDays: '日',
-    unitWeeks: '週',
-    unitMonths: 'か月',
-    createCampaign: 'キャンペーン作成',
     popupTitle: 'おめでとうございます！',
     popupBody: '次の特典を受け取りました：',
-    rewardVip: '無料VIP · {days}日',
     rewardRaffleVip: '抽選特典 · VIP',
     rewardFilter: '抽選特典 · フィルター利用',
     rewardInvisible: '抽選特典 · 非表示',
@@ -2600,106 +2167,10 @@ const vipGrantCopy: Record<LangKey, {
     popupAckFailed: '確認を保存できませんでした。もう一度お試しください。',
     popupRetry: '再試行',
     popupSaving: '保存中…',
-    campaignsTitle: 'VIPキャンペーン',
-    campaign: 'キャンペーン',
-    sourceApp: '対象アプリ：{app}',
-    legacySourceApp: '旧キャンペーン・両方のアプリが対象',
-    campaignsEmpty: 'VIPキャンペーンはまだありません。',
-    campaignsLoading: 'VIPキャンペーンを読み込み中…',
-    campaignsLoadMore: 'もっと読み込む',
-    campaignsRefresh: '更新',
-    campaignsLoadFailed: 'VIPキャンペーンを読み込めません。更新して再試行してください。',
-    campaignActive: '実施中',
-    campaignEnded: '対象期間終了',
-    campaignInactive: '無効',
-    campaignDuration: '{days}日',
-    campaignRandomDuration: 'ランダム：1～{days}日',
-    campaignWindow: 'ログイン期間：{window}',
-    campaignNoCutoff: 'ログイン締切なし',
-    campaignCutoff: '対象締切：{time}（香港時間）',
-    campaignClaims: '受取人数：{count} / {max}',
-    campaignFailedRewardNotifications: '確認が必要な報酬通知：{count}件',
-    campaignFailedRewardNotificationsUnavailable: '現在のバックエンド版では報酬通知数を取得できません。',
-    campaignFailedRewardsReview: '通知を確認（{count}）',
-    campaignCrossFailedRewardsTitle: '全キャンペーンの未配信報酬通知',
-    campaignCrossFailedRewardsPlaceholder: 'ユーザー名またはTelegramアカウントIDを検索',
-    campaignCrossFailedRewardsSearch: '全キャンペーンを検索',
-    campaignCrossFailedRewardsSourceBot: '元のアプリ',
-    campaignCrossFailedRewardsAllSources: 'すべてのアプリ',
-    campaignCrossFailedRewardsInitialHint: 'ユーザー名またはアカウントIDで検索するか、元のアプリを選択してください。',
-    campaignCrossFailedRewardsDetails: 'キャンペーン {campaign} · 元のアプリ {source} · 通知ボット {bot}',
-    campaignFailedRewardsEmpty: '確認が必要な報酬通知はありません。',
-    campaignFailedRewardDeliveryUncertain: '配信状況が不明です。Telegramがすでに送信した可能性があり、手動で再試行すると重複することがあります。',
-    campaignFailedRewardDeliveryUncertainConfirm: 'Telegramがすでに送信した可能性があります。それでも再試行しますか？重複して届くことがあります。',
-    campaignFailedRewardsLoading: '失敗した通知を読み込み中…',
-    campaignFailedRewardsLoadFailed: '失敗した通知を読み込めません。更新して再試行してください。',
-    campaignFailedRewardClaim: '申請 {id}',
-    campaignFailedRewardRecipient: '受信者：{recipient}',
-    campaignFailedRewardDetails: 'VIP {days}日 · 送信試行 {attempts}回 · 手動再試行 {retries}/3回',
-    campaignFailedRewardLastAttempt: '最終試行：{time}',
-    campaignFailedRewardRetry: '通知を再試行',
-    campaignFailedRewardRetrying: '送信中…',
-    campaignFailedRewardRetryLimit: '再試行上限に達しました',
-    campaignFailedRewardRetrySent: '報酬通知を送信しました。',
-    campaignFailedRewardRetryFailed: '通知を送信できませんでした。残り回数があれば再試行できます。',
-    campaignFailedRewardLoadMore: '失敗した通知をさらに読み込む',
-    campaignRetryAuditToggle: '再試行履歴を表示',
-    campaignRetryAuditTitle: '手動再試行履歴',
-    campaignRetryAuditEmpty: 'このキャンペーンに手動再試行の記録はありません。',
-    campaignRetryAuditLoading: '再試行履歴を読み込み中…',
-    campaignRetryAuditLoadFailed: '再試行履歴を読み込めません。更新して再試行してください。',
-    campaignRetryAuditEntry: '管理者 {admin} · {time} · 申請 {claim} · キャンペーン元 {source} · 通知Bot {bot} · 結果 {outcome}',
-    campaignRetryAuditPending: '保留中',
-    campaignRetryAuditDelivered: '配信済み',
-    campaignRetryAuditFailed: '失敗',
-    campaignRetryAuditUncertain: '配信状況不明',
-    campaignRetryAuditLoadMore: '再試行履歴をさらに読み込む',
-    campaignNewUsers: '締切前に作成された新規アカウントを含む',
-    campaignNewFailureAlertTitle: '新たに失敗したVIP報酬通知：{count}件',
-    campaignNewFailureAlertSeparate: '報酬のDMは公開キャンペーン告知とは別に表示されます。',
-    campaignNewFailureAlertLatest: '最新の報酬通知失敗：{time}',
-    campaignNewFailureAlertChecking: '新しい報酬通知の失敗を確認中…',
-    campaignNewFailureAlertLoadFailed: '新しい報酬通知の失敗を確認できません。更新して再試行してください。',
-    campaignQueueHealthTitle: 'VIP報酬通知キューの状態',
-    campaignQueueHealthSeparate: '保留中の通知は10分後に遅延扱いとなり、送信中の通知はリース期限切れ後に表示されます。最終失敗した報酬DMや公開告知は含みません。',
-    campaignQueueHealthPending: '遅延中の保留：{count}',
-    campaignQueueHealthExpiredSending: '期限切れの送信リース：{count}',
-    campaignQueueHealthOldest: '最も長い待機：{time} · {minutes}分',
-    campaignQueueHealthEmpty: '遅延中またはリース期限切れの通知はありません。',
-    campaignQueueHealthChecking: '予約済み報酬通知キューを確認中…',
-    campaignQueueHealthLoadFailed: '報酬通知キューを読み込めません。更新して再試行してください。',
-    announcementStatus: '告知状況',
-    announcementPending: '送信待ち',
-    announcementDelivered: '投稿済み',
-    announcementFailed: '送信失敗',
-    announcementCancelled: 'キャンペーン終了・未送信',
-    announcementLegacy: '旧キャンペーン・告知なし',
-    campaignStop: 'キャンペーンを停止',
-    campaignStopping: '停止中…',
-    campaignStopConfirm: 'このキャンペーンを停止しますか？付与済みのVIP日数は維持され、今後の付与は停止します。',
-    campaignStoppedNotice: 'キャンペーンを停止しました。付与済みのVIP日数は取り消されていません。',
-    campaignStopFailed: 'キャンペーンを停止できませんでした。更新して再試行してください。',
   },
   ko: {
-    trigger: '다음 기간 내 로그인한 사용자에게 지급',
-    today: '오늘',
-    week: '이번 주',
-    month: '이번 달',
-    hongKongTime: '달력 옵션은 홍콩 시간 기준이며, 1일·3일 옵션은 캠페인 생성 시부터 계산됩니다.',
-    random: '사용자별 VIP 일수를 무작위로 지급',
-    randomHint: '1일부터 선택한 기간까지',
-    allowNewUsers: '마감 전 가입한 신규 사용자도 포함',
-    campaignCreated: 'VIP 캠페인이 생성되었고 공지가 전송 대기열에 추가되었습니다. 대상 사용자는 로그인할 때 VIP 일수를 받습니다.',
-    durationAmountLabel: '수량',
-    durationUnitLabel: '단위',
-    maxClaimsLabel: '최대 사용자',
-    unitDays: '일',
-    unitWeeks: '주',
-    unitMonths: '개월',
-    createCampaign: '캠페인 만들기',
     popupTitle: '축하합니다!',
     popupBody: '다음 보상을 받았습니다:',
-    rewardVip: '무료 VIP · {days}일',
     rewardRaffleVip: '추첨 보상 · VIP',
     rewardFilter: '추첨 보상 · 필터 이용',
     rewardInvisible: '추첨 보상 · 숨김',
@@ -2709,106 +2180,10 @@ const vipGrantCopy: Record<LangKey, {
     popupAckFailed: '확인을 저장하지 못했습니다. 다시 시도해 주세요.',
     popupRetry: '다시 시도',
     popupSaving: '저장 중…',
-    campaignsTitle: 'VIP 캠페인',
-    campaign: '캠페인',
-    sourceApp: '캠페인 앱: {app}',
-    legacySourceApp: '이전 캠페인 · 두 앱 모두 적용',
-    campaignsEmpty: '생성된 VIP 캠페인이 없습니다.',
-    campaignsLoading: 'VIP 캠페인 불러오는 중…',
-    campaignsLoadMore: '더 불러오기',
-    campaignsRefresh: '새로고침',
-    campaignsLoadFailed: 'VIP 캠페인을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.',
-    campaignActive: '진행 중',
-    campaignEnded: '대상 기간 종료',
-    campaignInactive: '비활성',
-    campaignDuration: '{days}일',
-    campaignRandomDuration: '무작위: 1–{days}일',
-    campaignWindow: '로그인 기간: {window}',
-    campaignNoCutoff: '로그인 마감 없음',
-    campaignCutoff: '대상 마감: {time} (홍콩 시간)',
-    campaignClaims: '수령자: {count} / {max}',
-    campaignFailedRewardNotifications: '확인이 필요한 보상 알림: {count}건',
-    campaignFailedRewardNotificationsUnavailable: '현재 백엔드 버전에서는 보상 알림 수를 제공하지 않습니다.',
-    campaignFailedRewardsReview: '알림 확인 ({count})',
-    campaignCrossFailedRewardsTitle: '전체 캠페인의 실패한 보상 알림',
-    campaignCrossFailedRewardsPlaceholder: '사용자 이름 또는 Telegram 계정 ID 검색',
-    campaignCrossFailedRewardsSearch: '전체 캠페인 검색',
-    campaignCrossFailedRewardsSourceBot: '원본 앱',
-    campaignCrossFailedRewardsAllSources: '모든 앱',
-    campaignCrossFailedRewardsInitialHint: '사용자 이름이나 계정 ID로 검색하거나 원본 앱을 선택하세요.',
-    campaignCrossFailedRewardsDetails: '캠페인 {campaign} · 원본 앱 {source} · 알림 봇 {bot}',
-    campaignFailedRewardsEmpty: '확인이 필요한 보상 알림이 없습니다.',
-    campaignFailedRewardDeliveryUncertain: '전송 상태를 확인할 수 없습니다. Telegram이 이미 보냈을 수 있으며, 수동 재시도 시 중복 전송될 수 있습니다.',
-    campaignFailedRewardDeliveryUncertainConfirm: 'Telegram이 이미 보냈을 수 있습니다. 그래도 다시 보낼까요? 중복 메시지가 전송될 수 있습니다.',
-    campaignFailedRewardsLoading: '실패한 알림을 불러오는 중…',
-    campaignFailedRewardsLoadFailed: '실패한 알림을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.',
-    campaignFailedRewardClaim: '청구 {id}',
-    campaignFailedRewardRecipient: '수신자: {recipient}',
-    campaignFailedRewardDetails: 'VIP {days}일 · 전송 시도 {attempts}회 · 수동 재시도 {retries}/3회',
-    campaignFailedRewardLastAttempt: '마지막 시도: {time}',
-    campaignFailedRewardRetry: '알림 재시도',
-    campaignFailedRewardRetrying: '전송 중…',
-    campaignFailedRewardRetryLimit: '재시도 한도에 도달했습니다',
-    campaignFailedRewardRetrySent: '보상 알림을 전송했습니다.',
-    campaignFailedRewardRetryFailed: '알림 전송에 실패했습니다. 남은 횟수가 있으면 다시 시도할 수 있습니다.',
-    campaignFailedRewardLoadMore: '실패한 알림 더 보기',
-    campaignRetryAuditToggle: '재시도 기록 보기',
-    campaignRetryAuditTitle: '수동 재시도 기록',
-    campaignRetryAuditEmpty: '이 캠페인에는 수동 재시도 기록이 없습니다.',
-    campaignRetryAuditLoading: '재시도 기록 불러오는 중…',
-    campaignRetryAuditLoadFailed: '재시도 기록을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.',
-    campaignRetryAuditEntry: '관리자 {admin} · {time} · 청구 {claim} · 캠페인 출처 {source} · 알림 봇 {bot} · 결과 {outcome}',
-    campaignRetryAuditPending: '대기 중',
-    campaignRetryAuditDelivered: '전송 완료',
-    campaignRetryAuditFailed: '실패',
-    campaignRetryAuditUncertain: '전송 상태 불확실',
-    campaignRetryAuditLoadMore: '재시도 기록 더 보기',
-    campaignNewUsers: '마감 전에 생성된 신규 계정 포함',
-    campaignNewFailureAlertTitle: '새 VIP 보상 알림 전송 실패: {count}건',
-    campaignNewFailureAlertSeparate: '보상 DM 상태는 공개 캠페인 공지 전송 상태와 별도로 표시됩니다.',
-    campaignNewFailureAlertLatest: '최근 보상 알림 실패: {time}',
-    campaignNewFailureAlertChecking: '새 보상 알림 실패를 확인하는 중…',
-    campaignNewFailureAlertLoadFailed: '새 보상 알림 실패를 확인할 수 없습니다. 새로고침 후 다시 시도하세요.',
-    campaignQueueHealthTitle: 'VIP 보상 알림 대기열 상태',
-    campaignQueueHealthSeparate: '대기 알림은 10분 후 지연으로 표시되고, 전송 중인 알림은 임대 시간이 만료되면 표시됩니다. 최종 실패한 보상 DM과 공개 공지는 포함하지 않습니다.',
-    campaignQueueHealthPending: '지연 대기: {count}',
-    campaignQueueHealthExpiredSending: '전송 임대 만료: {count}',
-    campaignQueueHealthOldest: '가장 오래 기다린 항목: {time} · {minutes}분',
-    campaignQueueHealthEmpty: '지연 대기 또는 임대 만료 알림이 없습니다.',
-    campaignQueueHealthChecking: '예약된 보상 알림 대기열 확인 중…',
-    campaignQueueHealthLoadFailed: '보상 알림 대기열을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.',
-    announcementStatus: '공지 상태',
-    announcementPending: '전송 대기 중',
-    announcementDelivered: '게시됨',
-    announcementFailed: '전송 실패',
-    announcementCancelled: '캠페인 종료로 미전송',
-    announcementLegacy: '이전 캠페인 · 공지 없음',
-    campaignStop: '캠페인 중지',
-    campaignStopping: '중지 중…',
-    campaignStopConfirm: '이 캠페인을 중지할까요? 이미 지급된 VIP 기간은 유지되고 추가 지급만 중단됩니다.',
-    campaignStoppedNotice: '캠페인이 중지되었습니다. 이미 지급된 VIP 기간은 취소되지 않았습니다.',
-    campaignStopFailed: '캠페인을 중지하지 못했습니다. 새로고침 후 다시 시도하세요.',
   },
   ru: {
-    trigger: 'Начислять пользователям, вошедшим в течение',
-    today: 'Сегодня',
-    week: 'Этой недели',
-    month: 'Этого месяца',
-    hongKongTime: 'Календарные варианты используют время Гонконга; 1 и 3 дня отсчитываются с момента создания кампании.',
-    random: 'Случайное число VIP-дней для каждого пользователя',
-    randomHint: 'От 1 дня до выбранного срока',
-    allowNewUsers: 'Включить новых пользователей, зарегистрированных до срока',
-    campaignCreated: 'VIP-кампания создана, объявление поставлено в очередь. Подходящие пользователи получат VIP-дни при входе.',
-    durationAmountLabel: 'Количество',
-    durationUnitLabel: 'Единица',
-    maxClaimsLabel: 'Макс. пользователей',
-    unitDays: 'Дни',
-    unitWeeks: 'Недели',
-    unitMonths: 'Месяцы',
-    createCampaign: 'Создать кампанию',
     popupTitle: 'Поздравляем!',
     popupBody: 'Вы получили следующие награды:',
-    rewardVip: 'Бесплатный VIP · {days} дн.',
     rewardRaffleVip: 'Приз розыгрыша · VIP',
     rewardFilter: 'Приз розыгрыша · Фильтры',
     rewardInvisible: 'Приз розыгрыша · Невидимость',
@@ -2818,85 +2193,6 @@ const vipGrantCopy: Record<LangKey, {
     popupAckFailed: 'Не удалось сохранить подтверждение. Повторите попытку.',
     popupRetry: 'Повторить',
     popupSaving: 'Сохранение…',
-    campaignsTitle: 'VIP-кампании',
-    campaign: 'Кампания',
-    sourceApp: 'Приложение кампании: {app}',
-    legacySourceApp: 'Старая кампания · оба приложения',
-    campaignsEmpty: 'VIP-кампании ещё не созданы.',
-    campaignsLoading: 'Загрузка VIP-кампаний…',
-    campaignsLoadMore: 'Загрузить ещё',
-    campaignsRefresh: 'Обновить',
-    campaignsLoadFailed: 'Не удалось загрузить VIP-кампании. Обновите страницу и попробуйте снова.',
-    campaignActive: 'Активна',
-    campaignEnded: 'Срок участия истёк',
-    campaignInactive: 'Неактивна',
-    campaignDuration: '{days} дн.',
-    campaignRandomDuration: 'Случайно: от 1 до {days} дн.',
-    campaignWindow: 'Период входа: {window}',
-    campaignNoCutoff: 'Без срока входа',
-    campaignCutoff: 'Срок участия: {time} (время Гонконга)',
-    campaignClaims: 'Получатели: {count} / {max}',
-    campaignFailedRewardNotifications: 'Уведомлений, требующих проверки: {count}',
-    campaignFailedRewardNotificationsUnavailable: 'Текущая версия бэкенда не предоставляет число таких уведомлений.',
-    campaignFailedRewardsReview: 'Проверить уведомления ({count})',
-    campaignCrossFailedRewardsTitle: 'Неотправленные уведомления по всем VIP-кампаниям',
-    campaignCrossFailedRewardsPlaceholder: 'Поиск по имени пользователя или ID Telegram',
-    campaignCrossFailedRewardsSearch: 'Искать во всех кампаниях',
-    campaignCrossFailedRewardsSourceBot: 'Исходное приложение',
-    campaignCrossFailedRewardsAllSources: 'Все приложения',
-    campaignCrossFailedRewardsInitialHint: 'Найдите пользователя по имени или ID либо выберите исходное приложение.',
-    campaignCrossFailedRewardsDetails: 'Кампания {campaign} · источник {source} · бот уведомления {bot}',
-    campaignFailedRewardsEmpty: 'Нет уведомлений, требующих проверки.',
-    campaignFailedRewardDeliveryUncertain: 'Статус доставки неизвестен: Telegram мог уже отправить сообщение. Ручной повтор может создать дубликат.',
-    campaignFailedRewardDeliveryUncertainConfirm: 'Telegram мог уже доставить сообщение. Повторить отправку? Пользователь может получить дубликат.',
-    campaignFailedRewardsLoading: 'Загрузка неудачных уведомлений…',
-    campaignFailedRewardsLoadFailed: 'Не удалось загрузить неудачные уведомления. Обновите страницу.',
-    campaignFailedRewardClaim: 'Заявка {id}',
-    campaignFailedRewardRecipient: 'Получатель: {recipient}',
-    campaignFailedRewardDetails: 'VIP-дней: {days} · попыток: {attempts} · ручных повторов: {retries}/3',
-    campaignFailedRewardLastAttempt: 'Последняя попытка: {time}',
-    campaignFailedRewardRetry: 'Повторить уведомление',
-    campaignFailedRewardRetrying: 'Отправка…',
-    campaignFailedRewardRetryLimit: 'Лимит повторов исчерпан',
-    campaignFailedRewardRetrySent: 'Уведомление о награде отправлено.',
-    campaignFailedRewardRetryFailed: 'Не удалось отправить сообщение. Повторите, если попытки остались.',
-    campaignFailedRewardLoadMore: 'Загрузить ещё неудачные уведомления',
-    campaignRetryAuditToggle: 'История повторных отправок',
-    campaignRetryAuditTitle: 'История ручных повторов',
-    campaignRetryAuditEmpty: 'Для этой кампании нет ручных повторов.',
-    campaignRetryAuditLoading: 'Загружаем историю повторов…',
-    campaignRetryAuditLoadFailed: 'Не удалось загрузить историю. Обновите страницу и попробуйте снова.',
-    campaignRetryAuditEntry: 'Администратор {admin} · {time} · заявка {claim} · источник кампании {source} · бот уведомления {bot} · результат {outcome}',
-    campaignRetryAuditPending: 'Ожидает',
-    campaignRetryAuditDelivered: 'Доставлено',
-    campaignRetryAuditFailed: 'Не доставлено',
-    campaignRetryAuditUncertain: 'Доставка не подтверждена',
-    campaignRetryAuditLoadMore: 'Загрузить ещё записи',
-    campaignNewUsers: 'Включает новые аккаунты, созданные до срока',
-    campaignNewFailureAlertTitle: 'Новые сбои VIP-уведомлений о наградах: {count}',
-    campaignNewFailureAlertSeparate: 'Личные сообщения о наградах показаны отдельно от публичных объявлений кампании.',
-    campaignNewFailureAlertLatest: 'Последний сбой уведомления о награде: {time}',
-    campaignNewFailureAlertChecking: 'Проверка новых сбоев уведомлений о наградах…',
-    campaignNewFailureAlertLoadFailed: 'Не удалось проверить новые сбои уведомлений. Обновите страницу и повторите попытку.',
-    campaignQueueHealthTitle: 'Состояние очереди VIP-уведомлений о наградах',
-    campaignQueueHealthSeparate: 'Ожидающие уведомления считаются просроченными через 10 минут; отправка учитывается после истечения аренды. Терминальные сбои DM и публичные объявления не включены.',
-    campaignQueueHealthPending: 'Просрочено в ожидании: {count}',
-    campaignQueueHealthExpiredSending: 'Истекшая аренда отправки: {count}',
-    campaignQueueHealthOldest: 'Ожидает дольше всего: {time} · {minutes} мин',
-    campaignQueueHealthEmpty: 'Просроченных ожидающих уведомлений и истекших аренд отправки нет.',
-    campaignQueueHealthChecking: 'Проверка очереди запланированных наград…',
-    campaignQueueHealthLoadFailed: 'Не удалось загрузить состояние очереди наград. Обновите страницу.',
-    announcementStatus: 'Объявление',
-    announcementPending: 'В очереди',
-    announcementDelivered: 'Опубликовано',
-    announcementFailed: 'Ошибка отправки',
-    announcementCancelled: 'Не отправлено: кампания завершилась',
-    announcementLegacy: 'Старая кампания без объявления',
-    campaignStop: 'Остановить кампанию',
-    campaignStopping: 'Остановка…',
-    campaignStopConfirm: 'Остановить эту кампанию? Уже выданные VIP-дни сохранятся, новые выдачи прекратятся.',
-    campaignStoppedNotice: 'Кампания остановлена. Уже выданные VIP-дни не отозваны.',
-    campaignStopFailed: 'Не удалось остановить кампанию. Обновите страницу и попробуйте снова.',
   },
 };
 
@@ -3379,7 +2675,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     telegramPremium: isTelegramPremium,
   });
   // VIP (personal or global) unlocks every paid function, just like admin.
-  const [roles, setRoles] = useState<{ username: string; role: string }[]>([]);
+  const [roles, setRoles] = useState<{ username: string; role: string; expiresAt: string | null; active: boolean; expired: boolean }[]>([]);
   const [rolesLoading, setRolesLoading] = useState(false);
   const [rolesLoadError, setRolesLoadError] = useState('');
   const [showAdminMenu, setShowAdminMenu] = useState<boolean>(false);
@@ -3396,21 +2692,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const adminEditRequestRef = useRef(0);
   const adminEditTargetId = adminEditTarget?.id ?? null;
   const [showRolesModal, setShowRolesModal] = useState<boolean>(false);
-  const [showVipPeriods, setShowVipPeriods] = useState<boolean>(false);
-  const [vipGrantWindowEnabled, setVipGrantWindowEnabled] = useState<boolean>(false);
-  const [vipGrantWindow, setVipGrantWindow] = useState<VipGrantWindow>('today');
-  const [vipDurationAmount, setVipDurationAmount] = useState('7');
-  const [vipDurationUnit, setVipDurationUnit] = useState<VipGrantDurationUnit>('days');
-  const [vipMaximumClaims, setVipMaximumClaims] = useState('10');
-  const [randomVipDaysEnabled, setRandomVipDaysEnabled] = useState<boolean>(false);
-  const [allowNewVipUsers, setAllowNewVipUsers] = useState<boolean>(false);
-  const [savingVipGrant, setSavingVipGrant] = useState<boolean>(false);
-  const vipGrantSaveLockRef = useRef<boolean>(false);
+  const [newRoleDuration, setNewRoleDuration] = useState<VipRoleDuration>('none');
   const [rewardNotice, setRewardNotice] = useState<RewardNotice | null>(null);
   const [vipGrantAcknowledging, setVipGrantAcknowledging] = useState(false);
   const [vipGrantAcknowledgementError, setVipGrantAcknowledgementError] = useState('');
   const vipGrantAcknowledgementLockRef = useRef(false);
-  const [showVipCampaignsModal, setShowVipCampaignsModal] = useState(false);
   const [showPaymentReview, setShowPaymentReview] = useState(false);
   const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>([]);
   const [paymentsHasMore, setPaymentsHasMore] = useState(false);
@@ -3433,59 +2719,9 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [passLookupError, setPassLookupError] = useState('');
   const [passLookupResult, setPassLookupResult] = useState<PassPaymentLookup | null>(null);
   const passPaymentLookupRequestRef = useRef(0);
-  const [vipCampaigns, setVipCampaigns] = useState<VipCampaign[]>([]);
-  const [vipCampaignsHasMore, setVipCampaignsHasMore] = useState(false);
-  const [vipCampaignsLoading, setVipCampaignsLoading] = useState(false);
-  const [vipCampaignsError, setVipCampaignsError] = useState('');
-  const [vipCampaignsNotice, setVipCampaignsNotice] = useState('');
-  const [stoppingVipCampaignId, setStoppingVipCampaignId] = useState<string | null>(null);
-  const [failedRewardCampaignId, setFailedRewardCampaignId] = useState<string | null>(null);
-  const [failedRewardClaims, setFailedRewardClaims] = useState<VipFailedRewardClaim[]>([]);
-  const [failedRewardClaimsHasMore, setFailedRewardClaimsHasMore] = useState(false);
-  const [failedRewardClaimsLoading, setFailedRewardClaimsLoading] = useState(false);
-  const [failedRewardClaimsError, setFailedRewardClaimsError] = useState('');
-  const [crossCampaignFailedRewardSearch, setCrossCampaignFailedRewardSearch] = useState('');
-  const [crossCampaignFailedRewardSourceBot, setCrossCampaignFailedRewardSourceBot] =
-    useState<'all' | AppBotKey>('all');
-  const [crossCampaignFailedRewardActiveSearch, setCrossCampaignFailedRewardActiveSearch] = useState('');
-  const [crossCampaignFailedRewardActiveSourceBot, setCrossCampaignFailedRewardActiveSourceBot] =
-    useState<'all' | AppBotKey>('all');
-  const [crossCampaignFailedRewardSearched, setCrossCampaignFailedRewardSearched] = useState(false);
-  const [crossCampaignFailedRewardClaims, setCrossCampaignFailedRewardClaims] =
-    useState<VipFailedRewardClaim[]>([]);
-  const [crossCampaignFailedRewardClaimsHasMore, setCrossCampaignFailedRewardClaimsHasMore] =
-    useState(false);
-  const [crossCampaignFailedRewardClaimsLoading, setCrossCampaignFailedRewardClaimsLoading] =
-    useState(false);
-  const [crossCampaignFailedRewardClaimsError, setCrossCampaignFailedRewardClaimsError] = useState('');
-  const [retryingFailedRewardClaimId, setRetryingFailedRewardClaimId] = useState<string | null>(null);
-  const [retryAuditCampaignId, setRetryAuditCampaignId] = useState<string | null>(null);
-  const [retryAuditRecords, setRetryAuditRecords] = useState<VipRewardRetryAudit[]>([]);
-  const [retryAuditHasMore, setRetryAuditHasMore] = useState(false);
-  const [retryAuditLoading, setRetryAuditLoading] = useState(false);
-  const [retryAuditError, setRetryAuditError] = useState('');
-  const vipCampaignListRequestRef = useRef(0);
-  const vipFailedRewardRequestRef = useRef(0);
-  const crossCampaignFailedRewardRequestRef = useRef(0);
-  const vipRetryAuditRequestRef = useRef(0);
   const paymentReviewRequestRef = useRef(0);
   const rafflePaymentReviewRequestRef = useRef(0);
   const raffleRecoveryRequestRef = useRef(0);
-  const [vipFailureAlert, setVipFailureAlert] = useState<VipFailureAlertSummary | null>(null);
-  const [vipFailureAlertLoading, setVipFailureAlertLoading] = useState(false);
-  const [vipFailureAlertError, setVipFailureAlertError] = useState('');
-  const vipFailureAlertRequestRef = useRef(0);
-  const vipFailureAlertAckRequestRef = useRef(0);
-  const vipFailureAlertAcknowledgedCursorRef = useRef<string | null>(null);
-  const vipFailureAlertOwnerRef = useRef<string | null>(null);
-  const vipFailureAlertPollingUserRef = useRef<string | null>(null);
-  const loadNewVipFailureAlertsRef = useRef<() => Promise<void>>(async () => {});
-  const [vipRewardQueueHealth, setVipRewardQueueHealth] =
-    useState<VipRewardNotificationQueueHealth | null>(null);
-  const [vipRewardQueueHealthLoading, setVipRewardQueueHealthLoading] = useState(false);
-  const [vipRewardQueueHealthError, setVipRewardQueueHealthError] = useState('');
-  const vipRewardQueueHealthRequestRef = useRef(0);
-  const loadVipRewardQueueHealthRef = useRef<() => Promise<void>>(async () => {});
   useEffect(() => {
     if (!adminEditTargetId) return;
     if (!isAdmin) {
@@ -3545,115 +2781,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     };
   }, [adminEditTargetId, isAdmin]);
 
-  useEffect(() => {
-    vipCampaignListRequestRef.current += 1;
-    vipFailedRewardRequestRef.current += 1;
-    crossCampaignFailedRewardRequestRef.current += 1;
-    vipFailureAlertRequestRef.current += 1;
-    vipFailureAlertAckRequestRef.current += 1;
-    vipFailureAlertAcknowledgedCursorRef.current = null;
-    vipFailureAlertOwnerRef.current = null;
-    vipFailureAlertPollingUserRef.current = null;
-    vipRewardQueueHealthRequestRef.current += 1;
-    setShowVipCampaignsModal(false);
-    setVipCampaigns([]);
-    setVipCampaignsHasMore(false);
-    setVipCampaignsLoading(false);
-    setVipCampaignsError('');
-    setVipCampaignsNotice('');
-    setStoppingVipCampaignId(null);
-    setFailedRewardCampaignId(null);
-    setFailedRewardClaims([]);
-    setFailedRewardClaimsHasMore(false);
-    setFailedRewardClaimsLoading(false);
-    setFailedRewardClaimsError('');
-    setCrossCampaignFailedRewardSearch('');
-    setCrossCampaignFailedRewardSourceBot('all');
-    setCrossCampaignFailedRewardActiveSearch('');
-    setCrossCampaignFailedRewardActiveSourceBot('all');
-    setCrossCampaignFailedRewardSearched(false);
-    setCrossCampaignFailedRewardClaims([]);
-    setCrossCampaignFailedRewardClaimsHasMore(false);
-    setCrossCampaignFailedRewardClaimsLoading(false);
-    setCrossCampaignFailedRewardClaimsError('');
-    setRetryingFailedRewardClaimId(null);
-    setVipFailureAlert(null);
-    setVipFailureAlertLoading(false);
-    setVipFailureAlertError('');
-    setVipRewardQueueHealth(null);
-    setVipRewardQueueHealthLoading(false);
-    setVipRewardQueueHealthError('');
-  }, [currentUser?.id]);
-  useEffect(() => {
-    const userId = currentUser?.id;
-    const eventId = vipFailureAlert?.cursor?.eventId;
-    if (!showVipCampaignsModal || !userId || !eventId ||
-        vipFailureAlertOwnerRef.current !== userId) return;
-    const lastAcknowledgedEventId = vipFailureAlertAcknowledgedCursorRef.current;
-    if (lastAcknowledgedEventId && BigInt(lastAcknowledgedEventId) >= BigInt(eventId)) return;
-
-    const requestSequence = ++vipFailureAlertAckRequestRef.current;
-    void (async () => {
-      try {
-        const [result, { parseVipFailureAlertAcknowledgement }] = await Promise.all([
-          workerPostRef.current('/api/vip-campaigns', {
-            action: 'acknowledge_failure_alerts',
-            afterFailureEventId: eventId,
-          }),
-          loadVipCampaignPanelModule(),
-        ]);
-        const cursor = parseVipFailureAlertAcknowledgement(result, eventId);
-        if (requestSequence !== vipFailureAlertAckRequestRef.current || currentUser?.id !== userId) return;
-        vipFailureAlertAcknowledgedCursorRef.current = cursor.eventId;
-        setVipFailureAlertError('');
-      } catch (error) {
-        if (requestSequence === vipFailureAlertAckRequestRef.current && currentUser?.id === userId) {
-          console.error('Could not acknowledge new VIP reward notification failures:', error);
-          setVipFailureAlertError(vipGrantCopy[lang].campaignNewFailureAlertLoadFailed);
-        }
-      }
-    })();
-  }, [showVipCampaignsModal, currentUser?.id, vipFailureAlert?.cursor?.eventId, lang]);
-  useEffect(() => {
-    const userId = currentUser?.id;
-    if (!showVipCampaignsModal || !isAdmin || !userId) {
-      vipFailureAlertPollingUserRef.current = null;
-      return;
-    }
-
-    vipFailureAlertPollingUserRef.current = userId;
-    let active = true;
-    let stopPolling = () => {};
-    void loadVipCampaignPanelModule()
-      .then(({ startVipFailureAlertPolling }) => {
-        if (!active || vipFailureAlertPollingUserRef.current !== userId) return;
-        stopPolling = startVipFailureAlertPolling({
-          enabled: true,
-          userId,
-          timer: window,
-          onPoll: () => {
-            if (vipFailureAlertPollingUserRef.current === userId) {
-              void loadNewVipFailureAlertsRef.current();
-              void loadVipRewardQueueHealthRef.current();
-            }
-          },
-        });
-      })
-      .catch((error) => {
-        if (!active || vipFailureAlertPollingUserRef.current !== userId) return;
-        console.error('Could not start VIP reward failure alert polling:', error);
-        setVipFailureAlertError(vipGrantCopy[lang].campaignNewFailureAlertLoadFailed);
-      });
-    return () => {
-      active = false;
-      vipFailureAlertRequestRef.current += 1;
-      vipRewardQueueHealthRequestRef.current += 1;
-      if (vipFailureAlertPollingUserRef.current === userId) {
-        vipFailureAlertPollingUserRef.current = null;
-      }
-      stopPolling();
-    };
-  }, [showVipCampaignsModal, isAdmin, currentUser?.id, lang]);
   useEffect(() => {
     paymentReviewRequestRef.current += 1;
     rafflePaymentReviewRequestRef.current += 1;
@@ -4750,7 +3877,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setProfileUpdateOfferError('');
     try {
       await workerPost('/api/rewards/ack', {
-        vipClaimIds: notice?.vipRewards.map((reward) => reward.claimId) ?? [],
         raffleAwards: notice?.raffleRewards.map(({ roundKey, prizeKey }) => ({ roundKey, prizeKey })) ?? [],
         profileUpdateOfferAt,
         profileUpdateDecision: decision,
@@ -6476,7 +5602,21 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     try {
       const data = await workerPost('/api/roles', { action: 'list' });
       if (!Array.isArray(data)) throw new Error('Invalid admin/VIP list response');
-      setRoles(data as { username: string; role: string }[]);
+      const now = Date.now();
+      setRoles(data.map((row: { username?: unknown; role?: unknown; expiresAt?: unknown; active?: unknown }) => {
+        const username = typeof row?.username === 'string' ? row.username : '';
+        const role = typeof row?.role === 'string' ? row.role : '';
+        const expiresAt = typeof row?.expiresAt === 'string' ? row.expiresAt : null;
+        const expiry = expiresAt ? Date.parse(expiresAt) : NaN;
+        const expired = Number.isFinite(expiry) ? expiry <= now : false;
+        return {
+          username,
+          role,
+          expiresAt,
+          active: typeof row?.active === 'boolean' ? row.active : !expired,
+          expired,
+        };
+      }));
     } catch (error) {
       console.error('Could not load managed roles:', error);
       setRolesLoadError(t('roleUpdateFailed'));
@@ -6671,7 +5811,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     if (!isAdmin || !currentUser?.id) return;
     setShowAdminMenu(false);
     setShowRolesModal(false);
-    setShowVipCampaignsModal(false);
     setPaymentsSearch('');
     setPaymentRecords([]);
     setPaymentsHasMore(false);
@@ -6724,7 +5863,12 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     if (!uname) return;
     if (uname === 'mileschan852') { alert(t('ownerImmutable')); return; }
     try {
-      await workerPost('/api/roles', { action: 'add', username: uname, role: newRole });
+      await workerPost('/api/roles', {
+        action: 'add',
+        username: uname,
+        role: newRole,
+        duration: newRole === 'vip' ? newRoleDuration : 'none',
+      });
       setNewRoleUsername('');
       await loadRoles();
     } catch (e) { console.error(e); alert(formatAdminFailure(e, t('roleUpdateFailed'))); }
@@ -6738,464 +5882,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     } catch (e) { console.error(e); alert(formatAdminFailure(e, t('roleUpdateFailed'))); }
   };
 
-  const handleCreateVipCampaign = () => {
-    const amount = Number(vipDurationAmount);
-    const maxClaims = Number(vipMaximumClaims);
-    const multiplier = vipDurationUnit === 'weeks' ? 7 : vipDurationUnit === 'months' ? 30 : 1;
-    const days = amount * multiplier;
-    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 99 ||
-        !Number.isSafeInteger(maxClaims) || maxClaims < 1 || maxClaims > 99 ||
-        !Number.isSafeInteger(days) || days > 365) {
-      alert('Enter an amount and maximum from 1 to 99. The VIP duration cannot exceed 365 days.');
-      return;
-    }
-    void handleGrantGlobalVip(days * 86_400_000, maxClaims);
-  };
-
-  const handleGrantGlobalVip = async (ms: number, maxClaims = Number(vipMaximumClaims)) => {
-    if (ms <= 0) {
-      try {
-        await workerPost('/api/global-vip', { until: 0 });
-        setGlobalVipUntil(0);
-        setShowVipPeriods(false);
-        setShowAdminMenu(false);
-      } catch (e) { console.error(e); alert(formatAdminFailure(e, t('roleUpdateFailed'))); }
-      return;
-    }
-    if (vipGrantSaveLockRef.current) return;
-    if (!Number.isSafeInteger(maxClaims) || maxClaims < 1 || maxClaims > 99) {
-      alert(vipGrantCopy[lang].maxClaimsLabel + ': 1–99');
-      return;
-    }
-    vipGrantSaveLockRef.current = true;
-    setSavingVipGrant(true);
-    try {
-      await workerPost('/api/vip-campaigns', {
-        requestId: crypto.randomUUID(),
-        durationDays: Math.round(ms / 86_400_000),
-        maxClaims,
-        eligibilityWindow: vipGrantWindowEnabled ? vipGrantWindow : null,
-        randomize: randomVipDaysEnabled,
-        allowNewUsers: vipGrantWindowEnabled && allowNewVipUsers,
-      });
-      setShowVipPeriods(false);
-      setShowAdminMenu(false);
-      alert(vipGrantCopy[lang].campaignCreated);
-    } catch (e) { console.error(e); alert(formatAdminFailure(e, t('roleUpdateFailed'))); }
-    finally {
-      vipGrantSaveLockRef.current = false;
-      setSavingVipGrant(false);
-    }
-  };
-
-  const loadVipCampaigns = async (offset = 0, append = false) => {
-    const requestSequence = ++vipCampaignListRequestRef.current;
-    setVipCampaignsLoading(true);
-    setVipCampaignsError('');
-    if (!append) setVipCampaignsNotice('');
-    try {
-      const [result, { parseVipCampaignPage }] = await Promise.all([
-        workerPost('/api/vip-campaigns', { action: 'list', offset }),
-        loadVipCampaignPanelModule(),
-      ]);
-      const page = parseVipCampaignPage(result);
-      if (requestSequence !== vipCampaignListRequestRef.current) return;
-      setVipCampaigns((current) => {
-        if (!append) return page.campaigns;
-        const combined = new Map(current.map((campaign) => [campaign.id, campaign]));
-        for (const campaign of page.campaigns) combined.set(campaign.id, campaign);
-        return Array.from(combined.values());
-      });
-      setVipCampaignsHasMore(page.hasMore);
-    } catch (error) {
-      if (requestSequence === vipCampaignListRequestRef.current) {
-        console.error('Could not load VIP campaigns:', error);
-        setVipCampaignsError(formatAdminFailure(error, vipGrantCopy[lang].campaignsLoadFailed));
-      }
-    } finally {
-      if (requestSequence === vipCampaignListRequestRef.current) setVipCampaignsLoading(false);
-    }
-  };
-
-  const loadNewVipFailureAlerts = async () => {
-    const requestSequence = ++vipFailureAlertRequestRef.current;
-    const userId = currentUser?.id;
-    if (!userId) return;
-    setVipFailureAlertLoading(true);
-    setVipFailureAlertError('');
-    try {
-      const [result, { parseVipFailureAlertSummary }] = await Promise.all([
-        workerPost('/api/vip-campaigns', {
-          action: 'failure_alerts',
-        }),
-        loadVipCampaignPanelModule(),
-      ]);
-      const summary = parseVipFailureAlertSummary(result);
-      if (requestSequence !== vipFailureAlertRequestRef.current || currentUser?.id !== userId) return;
-      vipFailureAlertOwnerRef.current = summary.newFailureCount > 0 ? userId : null;
-      setVipFailureAlert(summary.newFailureCount > 0 ? summary : null);
-    } catch (error) {
-      if (requestSequence === vipFailureAlertRequestRef.current && currentUser?.id === userId) {
-        console.error('Could not check new VIP reward notification failures:', error);
-        setVipFailureAlertError(vipGrantCopy[lang].campaignNewFailureAlertLoadFailed);
-      }
-    } finally {
-      if (requestSequence === vipFailureAlertRequestRef.current) setVipFailureAlertLoading(false);
-    }
-  };
-  loadNewVipFailureAlertsRef.current = loadNewVipFailureAlerts;
-
-  const loadVipRewardQueueHealth = async () => {
-    const requestSequence = ++vipRewardQueueHealthRequestRef.current;
-    const userId = currentUser?.id;
-    if (!userId) return;
-    setVipRewardQueueHealthLoading(true);
-    setVipRewardQueueHealthError('');
-    try {
-      const [result, { parseVipRewardNotificationQueueHealth }] = await Promise.all([
-        workerPost('/api/vip-campaigns', {
-          action: 'queue_health',
-        }),
-        loadVipCampaignPanelModule(),
-      ]);
-      const summary = parseVipRewardNotificationQueueHealth(result);
-      if (requestSequence !== vipRewardQueueHealthRequestRef.current || currentUser?.id !== userId) return;
-      setVipRewardQueueHealth(summary);
-    } catch (error) {
-      if (requestSequence === vipRewardQueueHealthRequestRef.current && currentUser?.id === userId) {
-        console.error('Could not load VIP reward notification queue health:', error);
-        setVipRewardQueueHealthError(vipGrantCopy[lang].campaignQueueHealthLoadFailed);
-      }
-    } finally {
-      if (requestSequence === vipRewardQueueHealthRequestRef.current) {
-        setVipRewardQueueHealthLoading(false);
-      }
-    }
-  };
-  loadVipRewardQueueHealthRef.current = loadVipRewardQueueHealth;
-
-  const loadFailedRewardClaims = async (campaignId: string, offset = 0, append = false) => {
-    const requestSequence = ++vipFailedRewardRequestRef.current;
-    if (!append) {
-      setFailedRewardCampaignId(campaignId);
-      setFailedRewardClaims([]);
-      setFailedRewardClaimsHasMore(false);
-    }
-    setFailedRewardClaimsLoading(true);
-    setFailedRewardClaimsError('');
-    try {
-      const [result, { parseVipFailedRewardPage }] = await Promise.all([
-        workerPost('/api/vip-campaigns', {
-          action: 'failed_rewards',
-          campaignId,
-          offset,
-        }),
-        loadVipCampaignPanelModule(),
-      ]);
-      const page = parseVipFailedRewardPage(result);
-      if (page.claims.some((claim) => claim.campaignId !== campaignId)) {
-        throw new Error('Failed reward list does not match the selected campaign');
-      }
-      if (requestSequence !== vipFailedRewardRequestRef.current) return;
-      setFailedRewardClaims((current) => {
-        if (!append) return page.claims;
-        const combined = new Map(current.map((claim) => [claim.id, claim]));
-        for (const claim of page.claims) combined.set(claim.id, claim);
-        return Array.from(combined.values());
-      });
-      setFailedRewardClaimsHasMore(page.hasMore);
-    } catch (error) {
-      if (requestSequence === vipFailedRewardRequestRef.current) {
-        console.error('Could not load failed VIP reward messages:', error);
-        setFailedRewardClaimsError(formatAdminFailure(
-          error,
-          vipGrantCopy[lang].campaignFailedRewardsLoadFailed,
-        ));
-      }
-    } finally {
-      if (requestSequence === vipFailedRewardRequestRef.current) {
-        setFailedRewardClaimsLoading(false);
-      }
-    }
-  };
-
-  const loadCrossCampaignFailedRewardClaims = async (
-    offset = 0,
-    append = false,
-    search = crossCampaignFailedRewardActiveSearch,
-    sourceBotKey: 'all' | AppBotKey = crossCampaignFailedRewardActiveSourceBot,
-  ) => {
-    const requestSequence = ++crossCampaignFailedRewardRequestRef.current;
-    const normalizedSearch = search.trim();
-    if (!append) {
-      setCrossCampaignFailedRewardActiveSearch(normalizedSearch);
-      setCrossCampaignFailedRewardActiveSourceBot(sourceBotKey);
-      setCrossCampaignFailedRewardSearched(true);
-      setCrossCampaignFailedRewardClaims([]);
-      setCrossCampaignFailedRewardClaimsHasMore(false);
-    }
-    setCrossCampaignFailedRewardClaimsLoading(true);
-    setCrossCampaignFailedRewardClaimsError('');
-    try {
-      const [result, { parseVipFailedRewardPage }] = await Promise.all([
-        workerPost('/api/vip-campaigns', {
-          action: 'failed_rewards_search',
-          search: normalizedSearch,
-          sourceBotKey,
-          offset,
-        }),
-        loadVipCampaignPanelModule(),
-      ]);
-      const page = parseVipFailedRewardPage(result);
-      if (requestSequence !== crossCampaignFailedRewardRequestRef.current) return;
-      setCrossCampaignFailedRewardClaims((current) => {
-        if (!append) return page.claims;
-        const combined = new Map(current.map((claim) => [claim.id, claim]));
-        for (const claim of page.claims) combined.set(claim.id, claim);
-        return Array.from(combined.values());
-      });
-      setCrossCampaignFailedRewardClaimsHasMore(page.hasMore);
-    } catch (error) {
-      if (requestSequence === crossCampaignFailedRewardRequestRef.current) {
-        console.error('Could not search failed VIP reward messages across campaigns:', error);
-        setCrossCampaignFailedRewardClaimsError(formatAdminFailure(
-          error,
-          vipGrantCopy[lang].campaignFailedRewardsLoadFailed,
-        ));
-      }
-    } finally {
-      if (requestSequence === crossCampaignFailedRewardRequestRef.current) {
-        setCrossCampaignFailedRewardClaimsLoading(false);
-      }
-    }
-  };
-
-  const searchCrossCampaignFailedRewardClaims = (
-    search: string,
-    sourceBotKey: 'all' | AppBotKey,
-  ) => {
-    setCrossCampaignFailedRewardSearch(search);
-    setCrossCampaignFailedRewardSourceBot(sourceBotKey);
-    void loadCrossCampaignFailedRewardClaims(0, false, search, sourceBotKey);
-  };
-
-  const loadMoreCrossCampaignFailedRewardClaims = () => {
-    if (!crossCampaignFailedRewardSearched ||
-        !crossCampaignFailedRewardClaimsHasMore ||
-        crossCampaignFailedRewardClaimsLoading) return;
-    void loadCrossCampaignFailedRewardClaims(
-      crossCampaignFailedRewardClaims.length,
-      true,
-      crossCampaignFailedRewardActiveSearch,
-      crossCampaignFailedRewardActiveSourceBot,
-    );
-  };
-
-  const loadVipRewardRetryAudit = async (campaignId: string, offset = 0, append = false) => {
-    const requestSequence = ++vipRetryAuditRequestRef.current;
-    if (!append) {
-      setRetryAuditCampaignId(campaignId);
-      setRetryAuditRecords([]);
-      setRetryAuditHasMore(false);
-      setRetryAuditError('');
-    }
-    setRetryAuditLoading(true);
-    setRetryAuditError('');
-    try {
-      const [result, { parseVipRewardRetryAuditPage }] = await Promise.all([
-        workerPost('/api/vip-campaigns', {
-          action: 'retry_audit',
-          campaignId,
-          offset,
-        }),
-        loadVipCampaignPanelModule(),
-      ]);
-      const page = parseVipRewardRetryAuditPage(result);
-      if (requestSequence !== vipRetryAuditRequestRef.current) return;
-      setRetryAuditRecords((current) => {
-        if (!append) return page.records;
-        const combined = new Map(current.map((record) => [record.id, record]));
-        for (const record of page.records) combined.set(record.id, record);
-        return Array.from(combined.values());
-      });
-      setRetryAuditHasMore(page.hasMore);
-    } catch (error) {
-      if (requestSequence === vipRetryAuditRequestRef.current) {
-        console.error('Could not load VIP reward retry audit:', error);
-        setRetryAuditError(formatAdminFailure(
-          error,
-          vipGrantCopy[lang].campaignRetryAuditLoadFailed,
-        ));
-      }
-    } finally {
-      if (requestSequence === vipRetryAuditRequestRef.current) {
-        setRetryAuditLoading(false);
-      }
-    }
-  };
-
-  const toggleVipRewardRetryAudit = (campaignId: string) => {
-    if (retryAuditCampaignId === campaignId) {
-      vipRetryAuditRequestRef.current += 1;
-      setRetryAuditCampaignId(null);
-      setRetryAuditRecords([]);
-      setRetryAuditHasMore(false);
-      setRetryAuditLoading(false);
-      setRetryAuditError('');
-      return;
-    }
-    void loadVipRewardRetryAudit(campaignId);
-  };
-
-  const loadMoreVipRewardRetryAudit = (campaignId: string) => {
-    if (campaignId !== retryAuditCampaignId || retryAuditLoading) return;
-    void loadVipRewardRetryAudit(campaignId, retryAuditRecords.length, true);
-  };
-
-  const toggleFailedRewardClaims = (campaignId: string) => {
-    if (retryingFailedRewardClaimId) return;
-    if (failedRewardCampaignId === campaignId) {
-      vipFailedRewardRequestRef.current += 1;
-      setFailedRewardCampaignId(null);
-      setFailedRewardClaims([]);
-      setFailedRewardClaimsHasMore(false);
-      setFailedRewardClaimsLoading(false);
-      setFailedRewardClaimsError('');
-      return;
-    }
-    void loadFailedRewardClaims(campaignId);
-  };
-
-  const retryFailedVipReward = async (claimId: string) => {
-    const campaignScopedClaim = failedRewardClaims.find((item) => item.id === claimId);
-    const crossCampaignClaim = crossCampaignFailedRewardClaims.find((item) => item.id === claimId);
-    const claim = campaignScopedClaim ?? crossCampaignClaim;
-    const campaignId = claim?.campaignId ?? null;
-    if (!campaignId || !claim || claim.manualRetryCount >= 3 || retryingFailedRewardClaimId) return;
-    setRetryingFailedRewardClaimId(claimId);
-    setFailedRewardClaimsError('');
-    setCrossCampaignFailedRewardClaimsError('');
-    setVipCampaignsNotice('');
-    try {
-      const result = await workerPost('/api/vip-campaigns', {
-        action: 'retry_failed_reward',
-        claimId,
-      });
-      if (result?.ok !== true || result.claimId !== claimId ||
-          typeof result.delivered !== 'boolean' ||
-          !['delivered', 'failed'].includes(result.notificationStatus) ||
-          !Number.isSafeInteger(result.manualRetryCount) ||
-          result.manualRetryCount !== claim.manualRetryCount + 1 ||
-          result.manualRetryCount > 3) {
-        throw new Error(vipGrantCopy[lang].campaignFailedRewardRetryFailed);
-      }
-      await Promise.all([
-        loadVipCampaigns(0, false),
-        ...(failedRewardCampaignId === campaignId
-          ? [loadFailedRewardClaims(campaignId, 0, false)]
-          : []),
-        ...(crossCampaignFailedRewardSearched
-          ? [loadCrossCampaignFailedRewardClaims(
-            0,
-            false,
-            crossCampaignFailedRewardActiveSearch,
-            crossCampaignFailedRewardActiveSourceBot,
-          )]
-          : []),
-        ...(retryAuditCampaignId === campaignId
-          ? [loadVipRewardRetryAudit(campaignId, 0, false)]
-          : []),
-      ]);
-      void loadNewVipFailureAlerts();
-      void loadVipRewardQueueHealth();
-      setVipCampaignsNotice(result.delivered
-        ? vipGrantCopy[lang].campaignFailedRewardRetrySent
-        : vipGrantCopy[lang].campaignFailedRewardRetryFailed);
-    } catch (error) {
-      console.error('Could not retry VIP reward message:', error);
-      const retryError =
-        (error as Error & { notificationStatus?: string })?.notificationStatus === 'delivery_uncertain'
-          ? vipGrantCopy[lang].campaignFailedRewardDeliveryUncertain
-          : formatAdminFailure(error, vipGrantCopy[lang].campaignFailedRewardRetryFailed);
-      if (campaignScopedClaim) setFailedRewardClaimsError(retryError);
-      if (crossCampaignClaim) setCrossCampaignFailedRewardClaimsError(retryError);
-    } finally {
-      setRetryingFailedRewardClaimId(null);
-    }
-  };
-
-  const loadMoreFailedRewardClaims = (campaignId: string) => {
-    if (campaignId !== failedRewardCampaignId || failedRewardClaimsLoading) return;
-    void loadFailedRewardClaims(campaignId, failedRewardClaims.length, true);
-  };
-
-  const openVipCampaigns = () => {
-    setShowAdminMenu(false);
-    setShowVipPeriods(false);
-    setShowRolesModal(false);
-    setVipCampaigns([]);
-    setVipCampaignsHasMore(false);
-    setVipCampaignsNotice('');
-    setFailedRewardCampaignId(null);
-    setFailedRewardClaims([]);
-    setFailedRewardClaimsHasMore(false);
-    setFailedRewardClaimsError('');
-    crossCampaignFailedRewardRequestRef.current += 1;
-    setCrossCampaignFailedRewardSearch('');
-    setCrossCampaignFailedRewardSourceBot('all');
-    setCrossCampaignFailedRewardActiveSearch('');
-    setCrossCampaignFailedRewardActiveSourceBot('all');
-    setCrossCampaignFailedRewardSearched(false);
-    setCrossCampaignFailedRewardClaims([]);
-    setCrossCampaignFailedRewardClaimsHasMore(false);
-    setCrossCampaignFailedRewardClaimsLoading(false);
-    setCrossCampaignFailedRewardClaimsError('');
-    vipRetryAuditRequestRef.current += 1;
-    setRetryAuditCampaignId(null);
-    setRetryAuditRecords([]);
-    setRetryAuditHasMore(false);
-    setRetryAuditLoading(false);
-    setRetryAuditError('');
-    setVipFailureAlert(null);
-    setVipFailureAlertError('');
-    setVipRewardQueueHealth(null);
-    setVipRewardQueueHealthLoading(false);
-    setVipRewardQueueHealthError('');
-    setShowVipCampaignsModal(true);
-    void loadVipCampaigns(0, false);
-    void loadNewVipFailureAlerts();
-    void loadVipRewardQueueHealth();
-  };
-
-  const handleStopVipCampaign = async (campaignId: string) => {
-    const campaign = vipCampaigns.find((item) => item.id === campaignId);
-    if (!campaign?.isActive || stoppingVipCampaignId === campaignId) return;
-    if (!window.confirm(vipGrantCopy[lang].campaignStopConfirm)) return;
-
-    setStoppingVipCampaignId(campaignId);
-    setVipCampaignsError('');
-    setVipCampaignsNotice('');
-    try {
-      const result = await workerPost('/api/vip-campaigns', {
-        action: 'deactivate',
-        campaignId,
-      });
-      if (result?.ok !== true || result.campaignId !== campaignId ||
-          result.isActive !== false || result.awardsPreserved !== true) {
-        throw new Error(vipGrantCopy[lang].campaignStopFailed);
-      }
-      setVipCampaigns((current) => current.map((item) =>
-        item.id === campaignId ? { ...item, isActive: false } : item
-      ));
-      setVipCampaignsNotice(vipGrantCopy[lang].campaignStoppedNotice);
-    } catch (error) {
-      console.error('Could not stop VIP campaign:', error);
-      setVipCampaignsError(formatAdminFailure(error, vipGrantCopy[lang].campaignStopFailed));
-    } finally {
-      setStoppingVipCampaignId(null);
-    }
-  };
-
   const handleAcknowledgeRewards = async () => {
     const notice = rewardNotice;
     if (!notice || notice.profileUpdateOfferAt || vipGrantAcknowledgementLockRef.current) return;
@@ -7204,7 +5890,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setVipGrantAcknowledgementError('');
     try {
       await workerPost('/api/rewards/ack', {
-        vipClaimIds: notice.vipRewards.map((reward) => reward.claimId),
         raffleAwards: notice.raffleRewards.map(({ roundKey, prizeKey }) => ({ roundKey, prizeKey })),
       });
       setRewardNotice(null);
@@ -7398,12 +6083,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   };
   const rewardNoticeItems = rewardNotice
     ? [
-        rewardNotice.vipRewards.length
-          ? vipGrantCopy[lang].rewardVip.replace(
-              '{days}',
-              String(rewardNotice.vipRewards.reduce((total, reward) => total + reward.days, 0)),
-            )
-          : null,
         ...rewardNotice.raffleRewards.map((reward) => {
           if (reward.prizeKey === 'vip') return vipGrantCopy[lang].rewardRaffleVip;
           if (reward.prizeKey === 'filter') return vipGrantCopy[lang].rewardFilter;
@@ -8095,7 +6774,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                 <button type="button" onClick={(e) => { e.stopPropagation(); setShowAdminMenu((v) => !v); }} style={{ width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#4b5563', border: '1px solid #6b7280', borderRadius: '6px', fontSize: '16px', color: '#fff', cursor: 'pointer', lineHeight: 1 }} title={t('adminMenu')} aria-label={t('adminMenu')}><span style={{ fontSize: '8px', lineHeight: 1 }}>⚙</span></button>
                 {showAdminMenu && (
                   <div onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', top: '34px', left: 0, backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '8px', padding: '6px', minWidth: '210px', boxShadow: '0 6px 20px rgba(0,0,0,0.6)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <button type="button" onClick={() => { setShowAdminMenu(false); setShowVipPeriods(false); setShowRolesModal(true); loadRoles(); }} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{t('adminVipList')}</button>
+                    <button type="button" onClick={() => { setShowAdminMenu(false); setShowRolesModal(true); loadRoles(); }} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{t('adminVipList')}</button>
                     <button
                       type="button"
                       onClick={openPaymentReview}
@@ -8104,7 +6783,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                     >
                       {paymentReviewCopy[lang].title}
                     </button>
-                    <button type="button" onClick={openVipCampaigns} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{vipGrantCopy[lang].campaignsTitle}</button>
                     {flyingMessageEnabled && (
                       <button
                         type="button"
@@ -8186,113 +6864,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                           {savingMapPartyPrice ? MAP_ACTIVITY_COPY[lang].savingPrice : MAP_ACTIVITY_COPY[lang].savePrice}
                         </button>
                       </form>
-                    )}
-                    <button type="button" onClick={() => setShowVipPeriods((v) => !v)} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}><span>{t('grantVipAll')}</span><span style={{ color: '#f5c518', fontSize: '11px' }}>{showVipPeriods ? '▾' : '▸'}</span></button>
-                    {globalVipActive && (<div style={{ fontSize: '10px', color: '#f5c518', padding: '0 4px' }}>{t('vip')} · {t('expires')} {new Date(globalVipUntil).toLocaleDateString()}</div>)}
-                    {showVipPeriods && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 0 4px 10px', borderLeft: '2px solid #f5c518', marginLeft: '2px' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', color: '#eee', fontSize: '12px', lineHeight: '1.35' }}>
-                            <input
-                              type="checkbox"
-                              checked={vipGrantWindowEnabled}
-                              onChange={(event) => {
-                                setVipGrantWindowEnabled(event.target.checked);
-                                if (!event.target.checked) setAllowNewVipUsers(false);
-                              }}
-                            />
-                            <span>{vipGrantCopy[lang].trigger}</span>
-                          </label>
-                          <select
-                            value={vipGrantWindow}
-                            disabled={!vipGrantWindowEnabled || savingVipGrant}
-                            onChange={(event) => setVipGrantWindow(event.target.value as VipGrantWindow)}
-                            aria-label={vipGrantCopy[lang].trigger}
-                            style={{ padding: '7px 9px', backgroundColor: '#121212', border: '1px solid #555', borderRadius: '5px', color: vipGrantWindowEnabled ? '#fff' : '#888', fontSize: '12px' }}
-                          >
-                            <option value="1_day">{t('period_1d')}</option>
-                            <option value="3_days">{t('period_3d')}</option>
-                            <option value="today">{vipGrantCopy[lang].today}</option>
-                            <option value="week">{vipGrantCopy[lang].week}</option>
-                            <option value="month">{vipGrantCopy[lang].month}</option>
-                          </select>
-                          <span style={{ fontSize: '10px', color: '#999' }}>{vipGrantCopy[lang].hongKongTime}</span>
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                          <label style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', color: '#eee', fontSize: '12px', lineHeight: '1.35' }}>
-                            <input
-                              type="checkbox"
-                              checked={randomVipDaysEnabled}
-                              disabled={savingVipGrant}
-                              onChange={(event) => setRandomVipDaysEnabled(event.target.checked)}
-                            />
-                            <span>{vipGrantCopy[lang].random}</span>
-                          </label>
-                          <span style={{ paddingLeft: '22px', fontSize: '10px', color: '#999' }}>{vipGrantCopy[lang].randomHint}</span>
-                        </div>
-                        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', color: vipGrantWindowEnabled ? '#eee' : '#777', fontSize: '12px', lineHeight: '1.35' }}>
-                          <input
-                            type="checkbox"
-                            checked={allowNewVipUsers}
-                            disabled={!vipGrantWindowEnabled || savingVipGrant}
-                            onChange={(event) => setAllowNewVipUsers(event.target.checked)}
-                          />
-                          <span>{vipGrantCopy[lang].allowNewUsers}</span>
-                        </label>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(42px, 0.55fr) minmax(75px, 1fr) minmax(42px, 0.55fr)', gap: '5px', alignItems: 'end' }}>
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0, color: '#bbb', fontSize: '9px' }}>
-                            {vipGrantCopy[lang].durationAmountLabel}
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              pattern="[0-9]{1,2}"
-                              maxLength={2}
-                              value={vipDurationAmount}
-                              onChange={(event) => setVipDurationAmount(event.target.value.replace(/\D/g, '').slice(0, 2))}
-                              aria-label={vipGrantCopy[lang].durationAmountLabel}
-                              disabled={savingVipGrant}
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 5px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px', textAlign: 'center' }}
-                            />
-                          </label>
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0, color: '#bbb', fontSize: '9px' }}>
-                            {vipGrantCopy[lang].durationUnitLabel}
-                            <select
-                              value={vipDurationUnit}
-                              onChange={(event) => setVipDurationUnit(event.target.value as VipGrantDurationUnit)}
-                              aria-label={vipGrantCopy[lang].durationUnitLabel}
-                              disabled={savingVipGrant}
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 4px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '11px' }}
-                            >
-                              <option value="days">{vipGrantCopy[lang].unitDays}</option>
-                              <option value="weeks">{vipGrantCopy[lang].unitWeeks}</option>
-                              <option value="months">{vipGrantCopy[lang].unitMonths}</option>
-                            </select>
-                          </label>
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0, color: '#bbb', fontSize: '9px' }}>
-                            {vipGrantCopy[lang].maxClaimsLabel}
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              pattern="[0-9]{1,2}"
-                              maxLength={2}
-                              value={vipMaximumClaims}
-                              onChange={(event) => setVipMaximumClaims(event.target.value.replace(/\D/g, '').slice(0, 2))}
-                              aria-label={vipGrantCopy[lang].maxClaimsLabel}
-                              disabled={savingVipGrant}
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 5px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px', textAlign: 'center' }}
-                            />
-                          </label>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={savingVipGrant}
-                          onClick={handleCreateVipCampaign}
-                          style={{ padding: '8px 10px', backgroundColor: '#3a2f00', border: '1px solid #665500', borderRadius: '6px', fontSize: '12px', color: '#f5c518', cursor: savingVipGrant ? 'wait' : 'pointer', opacity: savingVipGrant ? 0.65 : 1 }}
-                        >
-                          {savingVipGrant ? vipGrantCopy[lang].popupSaving : vipGrantCopy[lang].createCampaign}
-                        </button>
-                        {globalVipActive && (<button type="button" disabled={savingVipGrant} onClick={() => handleGrantGlobalVip(0)} style={{ padding: '7px 10px', backgroundColor: '#3a1010', border: '1px solid #663333', borderRadius: '6px', fontSize: '12px', color: '#f87171', cursor: savingVipGrant ? 'wait' : 'pointer', textAlign: 'left' }}>{t('revokeVipAll')}</button>)}
-                      </div>
                     )}
                     <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
                   </div>
@@ -8873,9 +7444,29 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
             <div style={{ padding: '12px 16px', borderBottom: '1px solid #333', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <input value={newRoleUsername} onChange={(e) => setNewRoleUsername(e.target.value)} placeholder={t('roleUsernamePlaceholder')} style={{ width: '100%', boxSizing: 'border-box', padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', color: '#fff', fontSize: '13px' }} />
               <div style={{ display: 'flex', gap: '8px' }}>
-                <select value={newRole} onChange={(e) => setNewRole(e.target.value as 'admin' | 'vip')} style={{ flex: 1, padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', color: '#fff', fontSize: '13px' }}>
+                <select
+                  value={newRole}
+                  onChange={(e) => setNewRole(e.target.value as 'admin' | 'vip')}
+                  aria-label={t('roleTypeLabel')}
+                  data-testid="select-role-type"
+                  style={{ flex: 1, minWidth: 0, padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', color: '#fff', fontSize: '13px' }}
+                >
                   <option value="vip">{t('vip')}</option>
                   <option value="admin">{t('admin')}</option>
+                </select>
+                <select
+                  value={newRole === 'vip' ? newRoleDuration : 'none'}
+                  onChange={(e) => setNewRoleDuration(e.target.value as VipRoleDuration)}
+                  disabled={newRole !== 'vip'}
+                  aria-label={t('vipDurationLabel')}
+                  data-testid="select-role-duration"
+                  style={{ flex: 1, minWidth: 0, padding: '9px 10px', backgroundColor: newRole === 'vip' ? '#2a2a2a' : '#1a1a1a', border: '1px solid #444', borderRadius: '6px', color: newRole === 'vip' ? '#fff' : '#777', fontSize: '13px' }}
+                >
+                  <option value="1_day">{t('period_1d')}</option>
+                  <option value="1_week">{t('period_1w')}</option>
+                  <option value="1_month">{t('period_1mo')}</option>
+                  <option value="1_year">{t('period_1y')}</option>
+                  <option value="none">{t('noExpiry')}</option>
                 </select>
                 <button type="button" onClick={handleAddRole} style={{ padding: '9px 16px', backgroundColor: '#1d4ed8', border: '1px solid #1d4ed8', borderRadius: '6px', color: '#fff', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer' }}>{t('addRole')}</button>
               </div>
@@ -8897,7 +7488,16 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                 .filter((r) => (r.username || '').toLowerCase() !== 'mileschan852')
                 .map((r) => (
                   <div key={r.username} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', backgroundColor: '#232323', border: '1px solid #333', borderRadius: '8px' }}>
-                    <span style={{ fontSize: '13px', color: '#fff' }}>@{r.username} <span style={{ fontSize: '11px', color: r.role === 'admin' ? '#4ade80' : '#f5c518' }}>· {r.role === 'admin' ? t('admin') : t('vip')}</span></span>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, fontSize: '13px', color: '#fff' }}>
+                      <span>@{r.username} <span style={{ fontSize: '11px', color: r.role === 'admin' ? '#4ade80' : (r.expired ? '#888' : '#f5c518') }}>· {r.role === 'admin' ? t('admin') : t('vip')}</span></span>
+                      {r.role === 'vip' && (
+                        <span style={{ fontSize: '10px', color: r.expired ? '#888' : '#999' }} data-testid={`role-expiry-${r.username}`}>
+                          {r.expiresAt
+                            ? `${r.expired ? t('vipExpired') : t('vipExpires')} ${new Date(r.expiresAt).toLocaleDateString()}`
+                            : t('vipNoExpiry')}
+                        </span>
+                      )}
+                    </span>
                     <button type="button" onClick={() => handleRemoveRole(r.username)} style={{ padding: '4px 10px', backgroundColor: '#7f1d1d', border: '1px solid #991b1b', borderRadius: '6px', color: '#fff', fontSize: '12px', cursor: 'pointer' }}>{t('removeRole')}</button>
                   </div>
                 ))}
@@ -8909,173 +7509,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         </div>
       )}
 
-      {showVipCampaignsModal && (
-        <Suspense
-          fallback={
-            <div
-              role="status"
-              aria-live="polite"
-              style={{
-                position: 'fixed',
-                inset: 0,
-                zIndex: 3200,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: 'rgba(0,0,0,0.75)',
-                color: '#fff',
-              }}
-            >
-              {vipGrantCopy[lang].campaignsLoading}
-            </div>
-          }
-        >
-          <VipCampaignPanel
-            campaigns={vipCampaigns}
-            hasMore={vipCampaignsHasMore}
-            loading={vipCampaignsLoading}
-            error={vipCampaignsError}
-            notice={vipCampaignsNotice}
-            stoppingCampaignId={stoppingVipCampaignId}
-            failedRewardCampaignId={failedRewardCampaignId}
-            failedRewardClaims={failedRewardClaims}
-            failedRewardClaimsHasMore={failedRewardClaimsHasMore}
-            failedRewardClaimsLoading={failedRewardClaimsLoading}
-            failedRewardClaimsError={failedRewardClaimsError}
-            retryingFailedRewardClaimId={retryingFailedRewardClaimId}
-          crossCampaignFailedRewardSearchValue={crossCampaignFailedRewardSearch}
-          crossCampaignFailedRewardSourceBotKey={crossCampaignFailedRewardSourceBot}
-          crossCampaignFailedRewardSearched={crossCampaignFailedRewardSearched}
-          crossCampaignFailedRewardClaims={crossCampaignFailedRewardClaims}
-          crossCampaignFailedRewardClaimsHasMore={crossCampaignFailedRewardClaimsHasMore}
-          crossCampaignFailedRewardClaimsLoading={crossCampaignFailedRewardClaimsLoading}
-          crossCampaignFailedRewardClaimsError={crossCampaignFailedRewardClaimsError}
-          onCrossCampaignFailedRewardSearchChange={setCrossCampaignFailedRewardSearch}
-          onCrossCampaignFailedRewardSourceChange={setCrossCampaignFailedRewardSourceBot}
-          onSearchCrossCampaignFailedRewards={searchCrossCampaignFailedRewardClaims}
-          onLoadMoreCrossCampaignFailedRewards={loadMoreCrossCampaignFailedRewardClaims}
-          retryAuditCampaignId={retryAuditCampaignId}
-          retryAuditRecords={retryAuditRecords}
-          retryAuditHasMore={retryAuditHasMore}
-          retryAuditLoading={retryAuditLoading}
-          retryAuditError={retryAuditError}
-          newFailureAlert={vipFailureAlert}
-          failureAlertLoading={vipFailureAlertLoading}
-          failureAlertError={vipFailureAlertError}
-          queueHealth={vipRewardQueueHealth}
-          queueHealthLoading={vipRewardQueueHealthLoading}
-          queueHealthError={vipRewardQueueHealthError}
-          copy={{
-            title: vipGrantCopy[lang].campaignsTitle,
-            campaign: vipGrantCopy[lang].campaign,
-            sourceApp: vipGrantCopy[lang].sourceApp,
-            legacySourceApp: vipGrantCopy[lang].legacySourceApp,
-            empty: vipGrantCopy[lang].campaignsEmpty,
-            loading: vipGrantCopy[lang].campaignsLoading,
-            loadMore: vipGrantCopy[lang].campaignsLoadMore,
-            refresh: vipGrantCopy[lang].campaignsRefresh,
-            close: t('close'),
-            active: vipGrantCopy[lang].campaignActive,
-            ended: vipGrantCopy[lang].campaignEnded,
-            inactive: vipGrantCopy[lang].campaignInactive,
-            duration: vipGrantCopy[lang].campaignDuration,
-            randomDuration: vipGrantCopy[lang].campaignRandomDuration,
-            window: vipGrantCopy[lang].campaignWindow,
-            noCutoff: vipGrantCopy[lang].campaignNoCutoff,
-            cutoff: vipGrantCopy[lang].campaignCutoff,
-            claimCount: vipGrantCopy[lang].campaignClaims,
-            failedRewardNotifications: vipGrantCopy[lang].campaignFailedRewardNotifications,
-            failedRewardNotificationsUnavailable: vipGrantCopy[lang].campaignFailedRewardNotificationsUnavailable,
-            failedRewardsReview: vipGrantCopy[lang].campaignFailedRewardsReview,
-            crossCampaignFailedRewardsTitle: vipGrantCopy[lang].campaignCrossFailedRewardsTitle,
-            crossCampaignFailedRewardsPlaceholder: vipGrantCopy[lang].campaignCrossFailedRewardsPlaceholder,
-            crossCampaignFailedRewardsSearch: vipGrantCopy[lang].campaignCrossFailedRewardsSearch,
-            crossCampaignFailedRewardsSourceBot: vipGrantCopy[lang].campaignCrossFailedRewardsSourceBot,
-            crossCampaignFailedRewardsAllSources: vipGrantCopy[lang].campaignCrossFailedRewardsAllSources,
-            crossCampaignFailedRewardsInitialHint: vipGrantCopy[lang].campaignCrossFailedRewardsInitialHint,
-            crossCampaignFailedRewardsDetails: vipGrantCopy[lang].campaignCrossFailedRewardsDetails,
-            failedRewardsEmpty: vipGrantCopy[lang].campaignFailedRewardsEmpty,
-            failedRewardDeliveryUncertain: vipGrantCopy[lang].campaignFailedRewardDeliveryUncertain,
-            failedRewardDeliveryUncertainConfirm: vipGrantCopy[lang].campaignFailedRewardDeliveryUncertainConfirm,
-            failedRewardsLoading: vipGrantCopy[lang].campaignFailedRewardsLoading,
-            failedRewardsLoadFailed: vipGrantCopy[lang].campaignFailedRewardsLoadFailed,
-            failedRewardClaim: vipGrantCopy[lang].campaignFailedRewardClaim,
-            failedRewardRecipient: vipGrantCopy[lang].campaignFailedRewardRecipient,
-            failedRewardDetails: vipGrantCopy[lang].campaignFailedRewardDetails,
-            failedRewardLastAttempt: vipGrantCopy[lang].campaignFailedRewardLastAttempt,
-            failedRewardRetry: vipGrantCopy[lang].campaignFailedRewardRetry,
-            failedRewardRetrying: vipGrantCopy[lang].campaignFailedRewardRetrying,
-            failedRewardRetryLimit: vipGrantCopy[lang].campaignFailedRewardRetryLimit,
-            failedRewardRetrySent: vipGrantCopy[lang].campaignFailedRewardRetrySent,
-            failedRewardRetryFailed: vipGrantCopy[lang].campaignFailedRewardRetryFailed,
-            failedRewardLoadMore: vipGrantCopy[lang].campaignFailedRewardLoadMore,
-            retryAuditToggle: vipGrantCopy[lang].campaignRetryAuditToggle,
-            retryAuditTitle: vipGrantCopy[lang].campaignRetryAuditTitle,
-            retryAuditEmpty: vipGrantCopy[lang].campaignRetryAuditEmpty,
-            retryAuditLoading: vipGrantCopy[lang].campaignRetryAuditLoading,
-            retryAuditLoadFailed: vipGrantCopy[lang].campaignRetryAuditLoadFailed,
-            retryAuditEntry: vipGrantCopy[lang].campaignRetryAuditEntry,
-            retryAuditPending: vipGrantCopy[lang].campaignRetryAuditPending,
-            retryAuditDelivered: vipGrantCopy[lang].campaignRetryAuditDelivered,
-            retryAuditFailed: vipGrantCopy[lang].campaignRetryAuditFailed,
-            retryAuditUncertain: vipGrantCopy[lang].campaignRetryAuditUncertain,
-            retryAuditLoadMore: vipGrantCopy[lang].campaignRetryAuditLoadMore,
-            newFailureAlertTitle: vipGrantCopy[lang].campaignNewFailureAlertTitle,
-            newFailureAlertSeparate: vipGrantCopy[lang].campaignNewFailureAlertSeparate,
-            newFailureAlertLatest: vipGrantCopy[lang].campaignNewFailureAlertLatest,
-            newFailureAlertChecking: vipGrantCopy[lang].campaignNewFailureAlertChecking,
-            newFailureAlertLoadFailed: vipGrantCopy[lang].campaignNewFailureAlertLoadFailed,
-            queueHealthTitle: vipGrantCopy[lang].campaignQueueHealthTitle,
-            queueHealthSeparate: vipGrantCopy[lang].campaignQueueHealthSeparate,
-            queueHealthPending: vipGrantCopy[lang].campaignQueueHealthPending,
-            queueHealthExpiredSending: vipGrantCopy[lang].campaignQueueHealthExpiredSending,
-            queueHealthOldest: vipGrantCopy[lang].campaignQueueHealthOldest,
-            queueHealthEmpty: vipGrantCopy[lang].campaignQueueHealthEmpty,
-            queueHealthChecking: vipGrantCopy[lang].campaignQueueHealthChecking,
-            queueHealthLoadFailed: vipGrantCopy[lang].campaignQueueHealthLoadFailed,
-            newUsers: vipGrantCopy[lang].campaignNewUsers,
-            announcementStatus: vipGrantCopy[lang].announcementStatus,
-            announcementPending: vipGrantCopy[lang].announcementPending,
-            announcementDelivered: vipGrantCopy[lang].announcementDelivered,
-            announcementFailed: vipGrantCopy[lang].announcementFailed,
-            announcementCancelled: vipGrantCopy[lang].announcementCancelled,
-            announcementLegacy: vipGrantCopy[lang].announcementLegacy,
-            stop: vipGrantCopy[lang].campaignStop,
-            stopping: vipGrantCopy[lang].campaignStopping,
-          }}
-          sourceAppLabels={{
-            ...Object.fromEntries(
-              Object.values(config.entries).map((candidate) => [candidate.botKey, candidate.label]),
-            ),
-          }}
-          windowLabels={{
-            '1_day': t('period_1d'),
-            '3_days': t('period_3d'),
-            today: vipGrantCopy[lang].today,
-            week: vipGrantCopy[lang].week,
-            month: vipGrantCopy[lang].month,
-          }}
-          formatDate={(value) => new Intl.DateTimeFormat(lang, {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-            timeZone: 'Asia/Hong_Kong',
-          }).format(new Date(value))}
-          onClose={() => setShowVipCampaignsModal(false)}
-          onRefresh={() => {
-            void loadVipCampaigns(0, false);
-            void loadNewVipFailureAlerts();
-            void loadVipRewardQueueHealth();
-          }}
-          onLoadMore={() => void loadVipCampaigns(vipCampaigns.length, true)}
-          onStop={(campaignId) => void handleStopVipCampaign(campaignId)}
-          onToggleFailedRewards={toggleFailedRewardClaims}
-          onLoadMoreFailedRewards={loadMoreFailedRewardClaims}
-          onRetryFailedReward={(claimId) => void retryFailedVipReward(claimId)}
-          onToggleRetryAudit={toggleVipRewardRetryAudit}
-            onLoadMoreRetryAudit={loadMoreVipRewardRetryAudit}
-          />
-        </Suspense>
-      )}
 
       {showPaymentReview && isAdmin && (
         <Suspense

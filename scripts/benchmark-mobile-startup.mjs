@@ -575,7 +575,7 @@ async function benchmarkScenario(cdpBase, localBase, scenario, browserPages) {
       .filter((value) => value !== null)
       .sort((a, b) => a - b)[0] ?? null;
     const adminRequests = waterfall.filter((request) =>
-      /PaymentReviewPanel|vip-campaign-panel|RafflePaymentReviewPanel/i.test(request.url));
+      /PaymentReviewPanel|RafflePaymentReviewPanel/i.test(request.url));
     const mapRequests = waterfall.filter((request) => /NearbyMapModule/i.test(request.url));
     const profileSetupRequests = waterfall.filter((request) =>
       /ProfileCompletionModule|ProfileSetupPreviewModule/i.test(request.url));
