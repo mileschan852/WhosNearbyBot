@@ -143,6 +143,7 @@ const ProfileCompletionModule = lazy(() =>
 const WalletConnectModule = lazy(() =>
   import('./modules/wallet/WalletConnectModule'),
 );
+type GramPayer = import('./modules/wallet/WalletConnectModule').GramPayer;
 const HOW_MANY_GROUP_LABELS: Record<string, string> = {
   en: 'Groups Only',
   zh: '仅限群组',
@@ -623,6 +624,68 @@ declare global {
 }
 
 const PAYMENT_WORKER_URL = 'https://whosnearbybot.mileschan852.workers.dev';
+
+// Copy for the optional Gram (TON) payment rail, offered only once a wallet is
+// connected. Stars remain the default and are always shown first.
+type GramCopy = {
+  payWithGram: string;
+  gramWalletRequired: string;
+  gramQuoteFailed: string;
+  gramConfirm: string;
+  gramPending: string;
+  gramPaid: string;
+};
+
+const GRAM_COPY: Record<LangKey, GramCopy> = {
+  en: {
+    payWithGram: 'Pay {gram} Gram instead',
+    gramWalletRequired: 'Connect your wallet first to pay in Gram.',
+    gramQuoteFailed: 'The Gram price could not be loaded. Try again.',
+    gramConfirm: 'Pay {gram} Gram (≈ ${usd}) for this? The amount is taken at the live TON rate.',
+    gramPending: 'Payment sent. It is still confirming on chain; access unlocks automatically once it lands.',
+    gramPaid: 'Paid in Gram.',
+  },
+  'zh-CN': {
+    payWithGram: '改用 {gram} Gram 支付',
+    gramWalletRequired: '请先连接钱包才能使用 Gram 支付。',
+    gramQuoteFailed: '无法获取 Gram 价格，请重试。',
+    gramConfirm: '确认以 {gram} Gram（约 ${usd}）支付？金额按实时 TON 汇率计算。',
+    gramPending: '已发送付款，正在等待链上确认，到账后会自动开通。',
+    gramPaid: '已用 Gram 支付。',
+  },
+  'zh-TW': {
+    payWithGram: '改用 {gram} Gram 支付',
+    gramWalletRequired: '請先連接錢包才能使用 Gram 支付。',
+    gramQuoteFailed: '無法取得 Gram 價格，請重試。',
+    gramConfirm: '確認以 {gram} Gram（約 ${usd}）支付？金額按即時 TON 匯率計算。',
+    gramPending: '已發送付款，正在等待鏈上確認，到帳後會自動開通。',
+    gramPaid: '已用 Gram 支付。',
+  },
+  ja: {
+    payWithGram: '{gram} Gram で支払う',
+    gramWalletRequired: 'Gram で支払うには先にウォレットを接続してください。',
+    gramQuoteFailed: 'Gram の価格を取得できませんでした。もう一度お試しください。',
+    gramConfirm: '{gram} Gram（約 ${usd}）で支払いますか？金額は最新の TON レートで計算されます。',
+    gramPending: '送金しました。チェーンでの確認待ちです。完了すると自動的に有効になります。',
+    gramPaid: 'Gram で支払いました。',
+  },
+  ko: {
+    payWithGram: '{gram} Gram으로 결제',
+    gramWalletRequired: 'Gram 결제를 사용하려면 먼저 지갑을 연결하세요.',
+    gramQuoteFailed: 'Gram 가격을 불러오지 못했습니다. 다시 시도하세요.',
+    gramConfirm: '{gram} Gram(약 ${usd})으로 결제할까요? 금액은 실시간 TON 환율로 계산됩니다.',
+    gramPending: '송금했습니다. 체인 확인 중이며, 완료되면 자동으로 활성화됩니다.',
+    gramPaid: 'Gram으로 결제했습니다.',
+  },
+  ru: {
+    payWithGram: 'Оплатить {gram} Gram',
+    gramWalletRequired: 'Сначала подключите кошелёк, чтобы платить в Gram.',
+    gramQuoteFailed: 'Не удалось получить цену в Gram. Попробуйте снова.',
+    gramConfirm: 'Оплатить {gram} Gram (≈ ${usd})? Сумма считается по текущему курсу TON.',
+    gramPending: 'Платёж отправлен и подтверждается в сети. Доступ включится автоматически.',
+    gramPaid: 'Оплачено в Gram.',
+  },
+};
 const NEARBY_REFRESH_INTERVAL_MS = 15 * 60_000;
 const WORKER_REQUEST_TIMEOUT_MS = 12_000;
 
@@ -3664,6 +3727,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [newRole, setNewRole] = useState<'admin' | 'vip'>('vip');
   const [showStuffBubble, setShowStuffBubble] = useState<boolean>(false);
   const [isWalletConnected, setIsWalletConnected] = useState(false);
+  const [gramPayer, setGramPayer] = useState<GramPayer | null>(null);
+  const [gramReceivingWallet, setGramReceivingWallet] = useState('');
   const [walletModuleLoaded, setWalletModuleLoaded] = useState(false);
   const [walletActionRequest, setWalletActionRequest] = useState(0);
   useEffect(() => { filterSubUntilRef.current = filterSubUntil; }, [filterSubUntil]);
@@ -4728,6 +4793,37 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     });
   };
 
+  // Ask how to pay. Stars stay the default; a connected wallet adds Gram,
+  // priced live at the moment the buyer picks it.
+  const choosePaymentRail = async (
+    type: string,
+    starsMessage: string,
+  ): Promise<'stars' | 'gram' | null> => {
+    const copy = GRAM_COPY[lang];
+    if (!gramPayer) {
+      return window.confirm(starsMessage) ? 'stars' : null;
+    }
+    let quote: any = null;
+    try {
+      quote = await workerPost('/api/gram/quote', { type });
+      if (typeof quote?.wallet === 'string' && quote.wallet) setGramReceivingWallet(quote.wallet);
+    } catch {
+      quote = null;
+    }
+    if (!quote?.nanoton) {
+      return window.confirm(starsMessage) ? 'stars' : null;
+    }
+    const gram = Number(quote.nanoton) / 1e9;
+    const gramLabel = gram.toFixed(gram >= 1 ? 2 : 4);
+    const prompt = [
+      starsMessage,
+      '',
+      copy.payWithGram.replace('{gram}', gramLabel),
+      copy.gramConfirm.replace('{gram}', gramLabel).replace('{usd}', Number(quote.usdAmount).toFixed(2)),
+    ].join('\n');
+    return window.confirm(prompt) ? 'gram' : 'stars';
+  };
+
   const startPurchase = async (type: string) => {
     if (hasPendingPaymentVerification()) {
       throw new Error(t('paymentProcessing'));
@@ -4749,6 +4845,58 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       }
     }
     return invoiceStatus;
+  };
+
+  // Gram checkout: quote at the live TON rate, send from the connected wallet,
+  // then poll the Worker until the transfer is confirmed on chain.
+  const payWithGram = async (type: string): Promise<'paid' | 'pending' | 'cancelled'> => {
+    if (!gramPayer) throw new Error(t('gramWalletRequired'));
+    if (hasPendingPaymentVerification()) throw new Error(t('paymentProcessing'));
+
+    const intent = await workerPost('/api/gram/intent', {
+      userId: currentUser?.id,
+      type,
+      walletAddress: gramPayer.address,
+    });
+    if (!intent?.intentId || typeof intent.nanoton !== 'number' || !intent.comment) {
+      throw new Error('The payment service did not return a Gram quote.');
+    }
+
+    try {
+      await gramPayer.pay(intent.nanoton, intent.comment);
+    } catch (error) {
+      // A wallet rejection is the buyer backing out, not a failure.
+      if (error instanceof Error && /reject|cancel|closed/i.test(error.message)) return 'cancelled';
+      throw error;
+    }
+
+    // The chain confirms within seconds; poll briefly before giving up and
+    // letting the buyer come back to it later.
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      try {
+        const status = await workerPost('/api/gram/status', { intentId: intent.intentId });
+        if (status?.status === 'paid') return 'paid';
+        if (status?.status === 'expired' || status?.status === 'cancelled') return 'cancelled';
+      } catch {
+        // Keep polling: a transient status failure does not undo the transfer.
+      }
+    }
+    return 'pending';
+  };
+
+  // Pay for a feature on whichever rail the buyer picks. Returns 'paid' once
+  // the entitlement is credited, 'pending' when the chain has not confirmed
+  // yet, 'cancelled' when the buyer backs out, and null when they declined
+  // the prompt entirely.
+  const purchaseWithRail = async (
+    type: string,
+    starsMessage: string,
+  ): Promise<'paid' | 'pending' | 'cancelled' | 'unsupported' | null> => {
+    const rail = await choosePaymentRail(type, starsMessage);
+    if (!rail) return null;
+    if (rail === 'gram') return payWithGram(type);
+    return (await startPurchase(type)) as 'paid' | 'pending' | 'cancelled' | 'unsupported';
   };
 
   const handleBuyRaffleTicket = async () => {
@@ -4940,16 +5088,17 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     if (allowActiveRenewal && !filterSubscriptionActive) return false;
     if (filterAccessActive && !allowActiveRenewal) return true;
     if (filterAccessPurchaseInProgressRef.current) return false;
-    const confirmed = window.confirm(
-      allowActiveRenewal ? FILTER_EARLY_RENEWAL_PROMPT_COPY[lang] : t('filterSubPrompt'),
-    );
-    if (!confirmed) return false;
+    // Take the guard before awaiting the quote so a second tap cannot race it.
     filterAccessPurchaseInProgressRef.current = true;
     setIsFilterAccessRenewing(true);
     const purchaseAccountId = currentUser?.id ?? null;
     try {
+      const status = await purchaseWithRail(
+        'change_filter',
+        allowActiveRenewal ? FILTER_EARLY_RENEWAL_PROMPT_COPY[lang] : t('filterSubPrompt'),
+      );
+      if (!status) return false;
       const minimumExpiry = getMinimumFilterSubscriptionExpiry(raffleClock, filterSubUntilRef.current);
-      const status = await startPurchase('change_filter');
       let profile: UserProfile | null = null;
       let marker: PendingAccessRecheck | null = null;
       if (status === 'paid') {
@@ -4976,7 +5125,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       }
       if (outcome === 'pending') {
         trackEvent('filter_renewal_pending', { location });
-        alert(t('paymentProcessing'));
+        alert(status === 'paid' ? t('paymentProcessing') : GRAM_COPY[lang].gramPending);
       } else if (outcome === 'unsupported') {
         trackEvent('filter_renewal_pending', { location });
       } else if (outcome === 'cancelled') {
@@ -5563,14 +5712,15 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       alert(t('paymentProcessing'));
       return;
     }
-    if (!window.confirm(t('invisiblePrompt'))) return;
+    const status = await purchaseWithRail('invisible', t('invisiblePrompt'));
+    if (!status) return;
     invisiblePurchaseInProgressRef.current = true;
     setIsInvisibleRenewing(true);
     let marker: PendingAccessRecheck | null = null;
     try {
       const currentExpiry = invisibleExpiry ? Date.parse(invisibleExpiry) : 0;
       const minimumExpiry = getMinimumPaidEntitlementExpiry(Date.now(), currentExpiry);
-      const status = await startPurchase('invisible');
+
       if (status === 'paid') {
         marker = await persistPendingAccessRecheck({
           accountId: currentUser.id,
@@ -5595,6 +5745,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           return;
         }
         if (outcome === 'pending') alert(t('paymentProcessing'));
+      } else if (status === 'pending') {
+        alert(GRAM_COPY[lang].gramPending);
       } else if (status !== 'unsupported') {
         alert(t('paymentCancelled'));
       }
@@ -5689,14 +5841,14 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       alert(t('paymentProcessing'));
       return;
     }
-    if (!window.confirm(t('hideAgePrompt'))) return;
+    const status = await purchaseWithRail('hide_age', t('hideAgePrompt'));
+    if (!status) return;
     hideAgePurchaseInProgressRef.current = true;
     setIsHideAgeRenewing(true);
     let marker: PendingAccessRecheck | null = null;
     try {
       const currentExpiry = hideAgeExpiry ? Date.parse(hideAgeExpiry) : 0;
       const minimumExpiry = getMinimumPaidEntitlementExpiry(Date.now(), currentExpiry);
-      const status = await startPurchase('hide_age');
       if (status === 'paid') {
         marker = await persistPendingAccessRecheck({
           accountId: currentUser.id,
@@ -5715,6 +5867,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           return;
         }
         if (outcome === 'pending') alert(t('paymentProcessing'));
+      } else if (status === 'pending') {
+        alert(GRAM_COPY[lang].gramPending);
       } else if (status !== 'unsupported') {
         alert(t('paymentCancelled'));
       }
@@ -5753,11 +5907,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       alert(t('paymentProcessing'));
       return;
     }
-    const confirmed = window.confirm(t('unlockPreferencePrompt'));
-    if (!confirmed) return;
+    const status = await purchaseWithRail('edit_profile', t('unlockPreferencePrompt'));
+    if (!status) return;
     let marker: PendingAccessRecheck | null = null;
     try {
-      const status = await startPurchase('edit_profile');
       if (status === 'paid') {
         const minimumExpiry = Date.now() + 1;
         marker = await persistPendingAccessRecheck({
@@ -5776,6 +5929,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         } else {
           alert(t('paymentProcessing'));
         }
+      } else if (status === 'pending') {
+        alert(GRAM_COPY[lang].gramPending);
       } else if (status !== 'unsupported') {
         alert(t('paymentCancelled'));
       }
@@ -8505,7 +8660,9 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           <WalletConnectModule
             manifestUrl={config.tonConnectManifestUrl}
             actionRequest={walletActionRequest}
+            receivingWallet={gramReceivingWallet}
             onConnectionChange={setIsWalletConnected}
+            onPayerChange={setGramPayer}
           />
         </Suspense>
       )}

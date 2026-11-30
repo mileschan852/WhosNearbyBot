@@ -205,6 +205,19 @@ function createAppPassFlowHarness(entitlement, clock) {
     localStorage,
     FILTER_SUB_KEY: 'test-filter-sub-until',
     FILTER_EARLY_RENEWAL_PROMPT_COPY: { en: 'Renew filter access?' },
+    // No wallet in these tests, so checkout stays on the Stars rail.
+    gramPayer: null,
+    setGramReceivingWallet() {},
+    GRAM_COPY: {
+      en: {
+        payWithGram: 'Pay {gram} Gram instead',
+        gramWalletRequired: 'Connect your wallet first to pay in Gram.',
+        gramQuoteFailed: 'The Gram price could not be loaded. Try again.',
+        gramConfirm: 'Pay {gram} Gram for this?',
+        gramPending: 'Payment sent; still confirming on chain.',
+        gramPaid: 'Paid in Gram.',
+      },
+    },
     reportFilterRenewalConfirmed: async () => {},
     trackEvent() {},
     lang: 'en',

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",
+    "@ton/core": "^0.62.1",
     "@tonconnect/ui": "^3.0.2",
     "@tonconnect/ui-react": "^3.0.2",
     "leaflet": "^1.9.4",
