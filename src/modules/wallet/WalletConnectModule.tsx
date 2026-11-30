@@ -4,7 +4,7 @@ import {
   useTonConnectUI,
   useTonWallet,
 } from '@tonconnect/ui-react';
-import { beginCell } from '@ton/core';
+import { buildCommentPayload } from './comment-payload';
 
 /** Sends a Gram payment from the connected wallet and returns the signed BOC. */
 export type GramPayer = {
@@ -21,12 +21,6 @@ interface WalletConnectionControllerProps {
 
 interface WalletConnectModuleProps extends WalletConnectionControllerProps {
   manifestUrl: string;
-}
-
-function buildCommentPayload(comment: string): string {
-  // The payment reference travels as a text comment so the Worker can match
-  // the transfer to the intent it quoted.
-  return beginCell().storeUint(0, 32).storeStringTail(comment).endCell().toBoc().toString('base64');
 }
 
 function WalletConnectionController({
