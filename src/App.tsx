@@ -105,6 +105,7 @@ import {
   type AppEntryId,
   type AppRuntimeConfig,
 } from './config/entries';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
 import {
   BottomNavigationModule,
   FlyingMessageModule,
@@ -3729,16 +3730,20 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [isWalletConnected, setIsWalletConnected] = useState(false);
   const [gramPayer, setGramPayer] = useState<GramPayer | null>(null);
   const [gramReceivingWallet, setGramReceivingWallet] = useState('');
-  const [walletModuleLoaded, setWalletModuleLoaded] = useState(false);
+  const [walletModuleLoaded, setWalletModuleLoaded] = useState<boolean>(false);
+  const [walletModuleFailed, setWalletModuleFailed] = useState<boolean>(false);
   const [walletActionRequest, setWalletActionRequest] = useState(0);
   useEffect(() => { filterSubUntilRef.current = filterSubUntil; }, [filterSubUntil]);
   useEffect(() => {
-    if (!isReady || walletModuleLoaded) return;
+    if (!isReady || walletModuleLoaded || walletModuleFailed) return;
     const timeout = window.setTimeout(() => setWalletModuleLoaded(true), 1800);
     return () => window.clearTimeout(timeout);
-  }, [isReady, walletModuleLoaded]);
+  }, [isReady, walletModuleLoaded, walletModuleFailed]);
 
   const handleWalletClick = () => {
+    // Tapping Wallet retries a module that failed earlier; without this the
+    // feature would stay dead for the rest of the session.
+    if (walletModuleFailed) setWalletModuleFailed(false);
     setWalletModuleLoaded(true);
     setWalletActionRequest((request) => request + 1);
   };
@@ -8656,15 +8661,28 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       )}
 
       {walletModuleLoaded && (
-        <Suspense fallback={null}>
-          <WalletConnectModule
-            manifestUrl={config.tonConnectManifestUrl}
-            actionRequest={walletActionRequest}
-            receivingWallet={gramReceivingWallet}
-            onConnectionChange={setIsWalletConnected}
-            onPayerChange={setGramPayer}
-          />
-        </Suspense>
+        <ErrorBoundary
+          key={walletModuleFailed ? 'wallet-retry' : 'wallet'}
+          onError={() => {
+            // The wallet is an optional extra: keep it switched off rather
+            // than letting its failure unmount the grid. Tapping Wallet
+            // retries it.
+            setWalletModuleFailed(true);
+            setWalletModuleLoaded(false);
+            setIsWalletConnected(false);
+            setGramPayer(null);
+          }}
+        >
+          <Suspense fallback={null}>
+            <WalletConnectModule
+              manifestUrl={config.tonConnectManifestUrl}
+              actionRequest={walletActionRequest}
+              receivingWallet={gramReceivingWallet}
+              onConnectionChange={setIsWalletConnected}
+              onPayerChange={setGramPayer}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       <BottomNavigationModule
