@@ -3,6 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Lets a deploy be re-run on the current main without inventing an empty
+  # commit, e.g. after GitHub's Pages API fails to resolve the artifact it just
+  # uploaded. Re-running failed jobs instead reuses the run's artifacts and can
+  # hit "Multiple artifacts named github-pages were unexpectedly found".
+  workflow_dispatch:
 
 permissions:
   contents: read
