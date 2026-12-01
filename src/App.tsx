@@ -2072,9 +2072,11 @@ const translations: Record<LangKey, Record<string, string>> = {
 };
 
 type VipRoleDuration = '1_day' | '1_week' | '1_month' | '1_year' | 'none';
+type VipGrantNotice = { id: string; expiresAt: string | null };
 type RewardNotice = {
   raffleRewards: { roundKey: string; prizeKey: 'vip' | 'filter' | 'invisible' | 'hide_age'; expiresAt: string }[];
   profileUpdateOfferAt: string | null;
+  vipGrants: VipGrantNotice[];
 };
 
 function parseRewardNotice(value: unknown): RewardNotice | null {
@@ -2096,10 +2098,25 @@ function parseRewardNotice(value: unknown): RewardNotice | null {
     Number.isFinite(Date.parse(notice.profileUpdateOfferAt))
       ? notice.profileUpdateOfferAt
       : null;
-  if (!raffleRewards.length && !profileUpdateOfferAt) return null;
+  const vipGrants = Array.isArray(notice.vipGrants)
+    ? notice.vipGrants.filter((grant): grant is VipGrantNotice => {
+        if (!grant || typeof grant !== 'object') return false;
+        const item = grant as Record<string, unknown>;
+        return typeof item.id === 'string' && item.id.length > 0 &&
+          (item.expiresAt === null ||
+            (typeof item.expiresAt === 'string' && Number.isFinite(Date.parse(item.expiresAt))));
+      }).map((grant) => ({
+        id: grant.id,
+        expiresAt: typeof grant.expiresAt === 'string' && Number.isFinite(Date.parse(grant.expiresAt))
+          ? grant.expiresAt
+          : null,
+      }))
+    : [];
+  if (!raffleRewards.length && !profileUpdateOfferAt && !vipGrants.length) return null;
   return {
     raffleRewards,
     profileUpdateOfferAt,
+    vipGrants,
   };
 }
 
@@ -2115,6 +2132,10 @@ const vipGrantCopy: Record<LangKey, {
   rewardInvisible: string;
   rewardHideAge: string;
   rewardProfileUpdate: string;
+  rewardVipGrant: string;
+  vipGrantUntil: string;
+  vipGrantNoExpiry: string;
+  popupBodyVip: string;
 }> = {
   en: {
     popupTitle: 'Congratulations!',
@@ -2124,6 +2145,10 @@ const vipGrantCopy: Record<LangKey, {
     rewardInvisible: 'Raffle prize · Invisible',
     rewardHideAge: 'Raffle prize · Hide age',
     rewardProfileUpdate: 'Free profile update',
+    rewardVipGrant: 'VIP access',
+    vipGrantUntil: 'until {d}',
+    vipGrantNoExpiry: 'no expiry',
+    popupBodyVip: 'An admin granted you VIP access:',
     popupConfirm: 'Confirm',
     popupAckFailed: 'Could not save your confirmation. Please try again.',
     popupRetry: 'Retry',
@@ -2137,6 +2162,10 @@ const vipGrantCopy: Record<LangKey, {
     rewardInvisible: '抽奖奖励 · 隐身',
     rewardHideAge: '抽奖奖励 · 隐藏年龄',
     rewardProfileUpdate: '免费更新个人资料',
+    rewardVipGrant: 'VIP 权限',
+    vipGrantUntil: '有效期至 {d}',
+    vipGrantNoExpiry: '永不过期',
+    popupBodyVip: '管理员已授予你 VIP 权限：',
     popupConfirm: '确认',
     popupAckFailed: '确认未能保存，请重试。',
     popupRetry: '重试',
@@ -2150,6 +2179,10 @@ const vipGrantCopy: Record<LangKey, {
     rewardInvisible: '抽獎獎勵 · 隱身',
     rewardHideAge: '抽獎獎勵 · 隱藏年齡',
     rewardProfileUpdate: '免費更新個人資料',
+    rewardVipGrant: 'VIP 權限',
+    vipGrantUntil: '有效期至 {d}',
+    vipGrantNoExpiry: '永不過期',
+    popupBodyVip: '管理員已授予你 VIP 權限：',
     popupConfirm: '確認',
     popupAckFailed: '確認未能儲存，請重試。',
     popupRetry: '重試',
@@ -2163,6 +2196,10 @@ const vipGrantCopy: Record<LangKey, {
     rewardInvisible: '抽選特典 · 非表示',
     rewardHideAge: '抽選特典 · 年齢を隠す',
     rewardProfileUpdate: '無料プロフィール更新',
+    rewardVipGrant: 'VIP アクセス',
+    vipGrantUntil: '{d} まで',
+    vipGrantNoExpiry: '無期限',
+    popupBodyVip: '管理者が VIP アクセスを付与しました：',
     popupConfirm: '確認',
     popupAckFailed: '確認を保存できませんでした。もう一度お試しください。',
     popupRetry: '再試行',
@@ -2176,6 +2213,10 @@ const vipGrantCopy: Record<LangKey, {
     rewardInvisible: '추첨 보상 · 숨김',
     rewardHideAge: '추첨 보상 · 나이 숨기기',
     rewardProfileUpdate: '무료 프로필 업데이트',
+    rewardVipGrant: 'VIP 이용 권한',
+    vipGrantUntil: '{d}까지',
+    vipGrantNoExpiry: '만료 없음',
+    popupBodyVip: '관리자가 VIP 이용 권한을 부여했습니다:',
     popupConfirm: '확인',
     popupAckFailed: '확인을 저장하지 못했습니다. 다시 시도해 주세요.',
     popupRetry: '다시 시도',
@@ -2189,6 +2230,10 @@ const vipGrantCopy: Record<LangKey, {
     rewardInvisible: 'Приз розыгрыша · Невидимость',
     rewardHideAge: 'Приз розыгрыша · Скрыть возраст',
     rewardProfileUpdate: 'Бесплатное обновление профиля',
+    rewardVipGrant: 'Доступ VIP',
+    vipGrantUntil: 'до {d}',
+    vipGrantNoExpiry: 'без срока',
+    popupBodyVip: 'Администратор выдал вам доступ VIP:',
     popupConfirm: 'Подтвердить',
     popupAckFailed: 'Не удалось сохранить подтверждение. Повторите попытку.',
     popupRetry: 'Повторить',
@@ -3878,6 +3923,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     try {
       await workerPost('/api/rewards/ack', {
         raffleAwards: notice?.raffleRewards.map(({ roundKey, prizeKey }) => ({ roundKey, prizeKey })) ?? [],
+        vipGrantIds: notice?.vipGrants.map(({ id }) => id) ?? [],
         profileUpdateOfferAt,
         profileUpdateDecision: decision,
       });
@@ -5891,6 +5937,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     try {
       await workerPost('/api/rewards/ack', {
         raffleAwards: notice.raffleRewards.map(({ roundKey, prizeKey }) => ({ roundKey, prizeKey })),
+        vipGrantIds: notice.vipGrants.map(({ id }) => id),
       });
       setRewardNotice(null);
     } catch (error) {
@@ -6088,6 +6135,12 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           if (reward.prizeKey === 'filter') return vipGrantCopy[lang].rewardFilter;
           if (reward.prizeKey === 'invisible') return vipGrantCopy[lang].rewardInvisible;
           return vipGrantCopy[lang].rewardHideAge;
+        }),
+        ...rewardNotice.vipGrants.map((grant) => {
+          const until = grant.expiresAt
+            ? ` ${vipGrantCopy[lang].vipGrantUntil.replace('{d}', new Date(grant.expiresAt).toLocaleDateString())}`
+            : ` · ${vipGrantCopy[lang].vipGrantNoExpiry}`;
+          return `${vipGrantCopy[lang].rewardVipGrant}${until}`;
         }),
         rewardNotice.profileUpdateOfferAt ? vipGrantCopy[lang].rewardProfileUpdate : null,
       ].filter((item): item is string => Boolean(item))
@@ -6771,103 +6824,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
             )}
             {isViewingSelf && isAdmin && (
               <div style={{ position: 'absolute', top: '14px', left: '14px', zIndex: 6 }}>
-                <button type="button" onClick={(e) => { e.stopPropagation(); setShowAdminMenu((v) => !v); }} style={{ width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#4b5563', border: '1px solid #6b7280', borderRadius: '6px', fontSize: '16px', color: '#fff', cursor: 'pointer', lineHeight: 1 }} title={t('adminMenu')} aria-label={t('adminMenu')}><span style={{ fontSize: '8px', lineHeight: 1 }}>⚙</span></button>
-                {showAdminMenu && (
-                  <div onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', top: '34px', left: 0, backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '8px', padding: '6px', minWidth: '210px', boxShadow: '0 6px 20px rgba(0,0,0,0.6)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <button type="button" onClick={() => { setShowAdminMenu(false); setShowRolesModal(true); loadRoles(); }} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{t('adminVipList')}</button>
-                    <button
-                      type="button"
-                      onClick={openPaymentReview}
-                      data-testid="button-open-payment-review"
-                      style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}
-                    >
-                      {paymentReviewCopy[lang].title}
-                    </button>
-                    {flyingMessageEnabled && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFlyingPriceDraft(String(flyingMessagePrice));
-                          setShowFlyingPriceEditor((value) => !value);
-                        }}
-                        style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '12px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}
-                      >
-                        {flyingCopy.priceLabel} · {flyingMessagePrice} ⭐
-                      </button>
-                    )}
-                    {flyingMessageEnabled && showFlyingPriceEditor && (
-                      <form
-                        onSubmit={(event) => { event.preventDefault(); void handleSaveFlyingPrice(); }}
-                        style={{ display: 'flex', gap: '5px', padding: '2px 0 4px' }}
-                      >
-                        <input
-                          type="number"
-                          min={0}
-                          max={10000}
-                          step={1}
-                          value={flyingPriceDraft}
-                          onChange={(event) => setFlyingPriceDraft(event.target.value)}
-                          aria-label={flyingCopy.priceLabel}
-                          style={{ flex: 1, minWidth: 0, padding: '7px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px' }}
-                        />
-                        <button
-                          type="submit"
-                          disabled={savingFlyingPrice}
-                          style={{ padding: '7px 9px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '5px', color: '#fff', fontSize: '12px', fontWeight: 'bold', cursor: savingFlyingPrice ? 'wait' : 'pointer' }}
-                        >
-                          {savingFlyingPrice ? flyingCopy.sending : flyingCopy.save}
-                        </button>
-                      </form>
-                    )}
-                    {mapModuleEnabled && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            const result = await workerPost('/api/admin/map-party-price');
-                            const price = Number(result.starsPrice);
-                            if (!Number.isSafeInteger(price) || price < 0 || price > 10_000) {
-                              throw new Error('The saved party-post fee is invalid.');
-                            }
-                            setMapPartyPostPrice(price);
-                            setMapPartyPriceDraft(String(price));
-                            setShowMapPartyPriceEditor((value) => !value);
-                          } catch (error) {
-                            window.alert(formatAdminFailure(error, 'Party posting price could not be loaded.'));
-                          }
-                        }}
-                        style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '12px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}
-                      >
-                        {MAP_ACTIVITY_COPY[lang].adminPartyPrice} · {mapPartyPostPrice} ⭐
-                      </button>
-                    )}
-                    {mapModuleEnabled && showMapPartyPriceEditor && (
-                      <form
-                        onSubmit={(event) => { event.preventDefault(); void handleSaveMapPartyPrice(); }}
-                        style={{ display: 'flex', gap: '5px', padding: '2px 0 4px' }}
-                      >
-                        <input
-                          type="number"
-                          min={0}
-                          max={10_000}
-                          step={1}
-                          value={mapPartyPriceDraft}
-                          onChange={(event) => setMapPartyPriceDraft(event.target.value)}
-                          aria-label={MAP_ACTIVITY_COPY[lang].adminPartyPrice}
-                          style={{ flex: 1, minWidth: 0, padding: '7px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px' }}
-                        />
-                        <button
-                          type="submit"
-                          disabled={savingMapPartyPrice}
-                          style={{ padding: '7px 9px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '5px', color: '#fff', fontSize: '12px', fontWeight: 'bold', cursor: savingMapPartyPrice ? 'wait' : 'pointer' }}
-                        >
-                          {savingMapPartyPrice ? MAP_ACTIVITY_COPY[lang].savingPrice : MAP_ACTIVITY_COPY[lang].savePrice}
-                        </button>
-                      </form>
-                    )}
-                    <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
-                  </div>
-                )}
+                <button type="button" onClick={(e) => { e.stopPropagation(); setSelectedProfile(null); setShowAdminMenu(true); }} style={{ width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#4b5563', border: '1px solid #6b7280', borderRadius: '6px', fontSize: '16px', color: '#fff', cursor: 'pointer', lineHeight: 1 }} title={t('adminMenu')} aria-label={t('adminMenu')}><span style={{ fontSize: '8px', lineHeight: 1 }}>⚙</span></button>
               </div>
             )}
             <div style={{ width: '40px', height: '4px', backgroundColor: '#444', borderRadius: '2px', marginBottom: '16px' }} />
@@ -7432,6 +7389,112 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           </div>
         </div>
       )}
+      {isReady && isAdmin && showAdminMenu && (
+        <div
+          onClick={() => setShowAdminMenu(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 10000, backgroundColor: 'rgba(0,0,0,0.55)' }}
+        >
+          <div
+            role="menu"
+            aria-label={t('adminMenu')}
+            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'absolute', top: '56px', left: '12px', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '8px', padding: '6px', minWidth: '210px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 72px)', overflowY: 'auto', boxShadow: '0 6px 20px rgba(0,0,0,0.6)', display: 'flex', flexDirection: 'column', gap: '4px' }}
+          >
+                <button type="button" onClick={() => { setShowAdminMenu(false); setShowRolesModal(true); loadRoles(); }} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{t('adminVipList')}</button>
+                <button
+                  type="button"
+                  onClick={openPaymentReview}
+                  data-testid="button-open-payment-review"
+                  style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  {paymentReviewCopy[lang].title}
+                </button>
+                {flyingMessageEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFlyingPriceDraft(String(flyingMessagePrice));
+                      setShowFlyingPriceEditor((value) => !value);
+                    }}
+                    style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '12px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}
+                  >
+                    {flyingCopy.priceLabel} · {flyingMessagePrice} ⭐
+                  </button>
+                )}
+                {flyingMessageEnabled && showFlyingPriceEditor && (
+                  <form
+                    onSubmit={(event) => { event.preventDefault(); void handleSaveFlyingPrice(); }}
+                    style={{ display: 'flex', gap: '5px', padding: '2px 0 4px' }}
+                  >
+                    <input
+                      type="number"
+                      min={0}
+                      max={10000}
+                      step={1}
+                      value={flyingPriceDraft}
+                      onChange={(event) => setFlyingPriceDraft(event.target.value)}
+                      aria-label={flyingCopy.priceLabel}
+                      style={{ flex: 1, minWidth: 0, padding: '7px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px' }}
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingFlyingPrice}
+                      style={{ padding: '7px 9px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '5px', color: '#fff', fontSize: '12px', fontWeight: 'bold', cursor: savingFlyingPrice ? 'wait' : 'pointer' }}
+                    >
+                      {savingFlyingPrice ? flyingCopy.sending : flyingCopy.save}
+                    </button>
+                  </form>
+                )}
+                {mapModuleEnabled && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const result = await workerPost('/api/admin/map-party-price');
+                        const price = Number(result.starsPrice);
+                        if (!Number.isSafeInteger(price) || price < 0 || price > 10_000) {
+                          throw new Error('The saved party-post fee is invalid.');
+                        }
+                        setMapPartyPostPrice(price);
+                        setMapPartyPriceDraft(String(price));
+                        setShowMapPartyPriceEditor((value) => !value);
+                      } catch (error) {
+                        window.alert(formatAdminFailure(error, 'Party posting price could not be loaded.'));
+                      }
+                    }}
+                    style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '12px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}
+                  >
+                    {MAP_ACTIVITY_COPY[lang].adminPartyPrice} · {mapPartyPostPrice} ⭐
+                  </button>
+                )}
+                {mapModuleEnabled && showMapPartyPriceEditor && (
+                  <form
+                    onSubmit={(event) => { event.preventDefault(); void handleSaveMapPartyPrice(); }}
+                    style={{ display: 'flex', gap: '5px', padding: '2px 0 4px' }}
+                  >
+                    <input
+                      type="number"
+                      min={0}
+                      max={10_000}
+                      step={1}
+                      value={mapPartyPriceDraft}
+                      onChange={(event) => setMapPartyPriceDraft(event.target.value)}
+                      aria-label={MAP_ACTIVITY_COPY[lang].adminPartyPrice}
+                      style={{ flex: 1, minWidth: 0, padding: '7px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px' }}
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingMapPartyPrice}
+                      style={{ padding: '7px 9px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '5px', color: '#fff', fontSize: '12px', fontWeight: 'bold', cursor: savingMapPartyPrice ? 'wait' : 'pointer' }}
+                    >
+                      {savingMapPartyPrice ? MAP_ACTIVITY_COPY[lang].savingPrice : MAP_ACTIVITY_COPY[lang].savePrice}
+                    </button>
+                  </form>
+                )}
+                <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
+          </div>
+        </div>
+      )}
 
       {showRolesModal && (
         <div onClick={() => setShowRolesModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 3000, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
@@ -7609,7 +7672,9 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           title={vipGrantCopy[lang].popupTitle}
           body={rewardNotice.profileUpdateOfferAt
             ? PROFILE_UPDATE_OFFER_COPY[lang].body
-            : vipGrantCopy[lang].popupBody}
+            : rewardNotice.vipGrants.length > 0 && rewardNotice.raffleRewards.length === 0
+              ? vipGrantCopy[lang].popupBodyVip
+              : vipGrantCopy[lang].popupBody}
           rewards={rewardNoticeItems}
           confirmLabel={vipGrantCopy[lang].popupConfirm}
           retryLabel={vipGrantCopy[lang].popupRetry}
