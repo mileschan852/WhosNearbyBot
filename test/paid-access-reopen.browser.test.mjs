@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { createCdpWebSocket } from './helpers/cdp-websocket.mjs';
+import { removeTempDir } from './helpers/temp-dir.mjs';
 
 import { resolveAppEntry } from '../src/config/resolve-app-entry.js';
 import {
@@ -634,6 +635,6 @@ test('reopened paid access renders only after the correct account is confirmed i
   } finally {
     await stopChild(browser);
     await stopChild(vite);
-    await rm(tempDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+    await removeTempDir(tempDir);
   }
 });
