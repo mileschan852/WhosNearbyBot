@@ -220,9 +220,31 @@ export function parseAppRuntimeConfig(value: unknown): AppRuntimeConfig {
   };
 }
 
+type ConfigResponseLike = { ok: boolean; status: number; json: () => Promise<unknown> };
+type PendingConfigResponse = Promise<ConfigResponseLike>;
+
+/**
+ * index.html starts the configuration request while the HTML is still parsing,
+ * so the round trip overlaps with the module download. Read that promise when it
+ * is present and well-formed; otherwise fall back to requesting the file here.
+ */
+function takePreloadedConfig(): PendingConfigResponse | null {
+  const scope = globalThis as { __WHOSNEARBY_CONFIG_PROMISE__?: unknown };
+  const pending = scope.__WHOSNEARBY_CONFIG_PROMISE__;
+  if (!pending || typeof (pending as Promise<unknown>).then !== 'function') return null;
+  // One-shot: a stale or already-settled promise must not be reused on retry.
+  delete scope.__WHOSNEARBY_CONFIG_PROMISE__;
+  return pending as PendingConfigResponse;
+}
+
 export async function loadAppRuntimeConfig(): Promise<AppRuntimeConfig> {
-  const configUrl = new URL('config.json', document.baseURI);
-  const response = await fetch(configUrl, { cache: 'no-store', credentials: 'omit' });
+  const preloaded = takePreloadedConfig();
+  const response: ConfigResponseLike = preloaded
+    ? await preloaded
+    : await fetch(new URL('config.json', document.baseURI), {
+      cache: 'default',
+      credentials: 'omit',
+    });
   if (!response.ok) {
     throw new Error(`Configuration request failed (${response.status}).`);
   }

@@ -2826,7 +2826,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     };
   }, [adminEditTargetId, isAdmin]);
 
-  useEffect(() => {
+  // One reset path for the admin payment review. The account-switch effect and
+  // the dialog's close handler used to carry identical 21-line copies, so any
+  // field added to one was silently missed in the other. The request counters
+  // are bumped here so an in-flight response can never land on a fresh screen.
+  const resetPaymentReviewState = () => {
     paymentReviewRequestRef.current += 1;
     rafflePaymentReviewRequestRef.current += 1;
     raffleRecoveryRequestRef.current += 1;
@@ -2850,6 +2854,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setPassLookupLoading(false);
     setPassLookupError('');
     setPassLookupResult(null);
+  };
+  const resetPaymentReviewStateRef = useRef(resetPaymentReviewState);
+
+  useEffect(() => {
+    resetPaymentReviewStateRef.current();
   }, [currentUser?.id, isAdmin]);
   const [showFlyingPriceEditor, setShowFlyingPriceEditor] = useState<boolean>(false);
   const [flyingPriceDraft, setFlyingPriceDraft] = useState<string>('0');
@@ -3320,18 +3329,56 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       }
     };
     void pollMessages();
-    const timer = window.setInterval(() => void pollMessages(), 2000);
+    const timer = window.setInterval(() => {
+      // Flying messages only animate on a visible screen, so a hidden app has
+      // nothing to poll for. Every other timer in this app already guards this
+      // way; without it a backgrounded mini app kept 1,800 requests/hour going.
+      if (document.visibilityState !== 'visible') return;
+      void pollMessages();
+    }, 2000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void pollMessages();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [isReady, raffleUserId, entry.id, flyingMessageEnabled]);
 
+  // The clock drives paid-entitlement expiry checks AND two on-screen second
+  // counters (the raffle ticket countdown and the interest/flying cooldowns).
+  // Ticking every second when none of those is visible re-rendered this whole
+  // screen for nothing, so the interval drops to 15s and only tightens to 1s
+  // while something actually displays seconds.
+  const secondsVisibleRef = useRef(false);
+  const interestCooldownUntil = selectedProfile?.interest_cooldown_until
+    ? Date.parse(selectedProfile.interest_cooldown_until)
+    : NaN;
+  const secondsVisible = Boolean(
+    isGamesMenuOpen ||
+    (Number.isFinite(interestCooldownUntil) && interestCooldownUntil > raffleClock) ||
+    (flyingCooldownUntil > raffleClock),
+  );
+  secondsVisibleRef.current = secondsVisible;
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setRaffleClock(Date.now() + raffleServerOffset);
-    }, 1000);
-    return () => window.clearInterval(timer);
+    // Snap the clock forward the instant a counter appears so it never reads
+    // stale for up to one coarse tick.
+    if (secondsVisible) setRaffleClock(Date.now() + raffleServerOffset);
+  }, [secondsVisible, raffleServerOffset]);
+  useEffect(() => {
+    let timer: number | undefined;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          setRaffleClock(Date.now() + raffleServerOffset);
+        }
+        schedule();
+      }, secondsVisibleRef.current && document.visibilityState === 'visible' ? 1000 : 15_000);
+    };
+    schedule();
+    return () => window.clearTimeout(timer);
   }, [raffleServerOffset]);
 
   useEffect(() => {
@@ -5879,29 +5926,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   };
 
   const closePaymentReview = () => {
-    paymentReviewRequestRef.current += 1;
-    rafflePaymentReviewRequestRef.current += 1;
-    raffleRecoveryRequestRef.current += 1;
-    passPaymentLookupRequestRef.current += 1;
-    setShowPaymentReview(false);
-    setPaymentRecords([]);
-    setPaymentsHasMore(false);
-    setPaymentsLoading(false);
-    setPaymentsError('');
-    setPaymentsSearch('');
-    setRafflePaymentIntents([]);
-    setRafflePaymentHasMore(false);
-    setRafflePaymentLoading(false);
-    setRafflePaymentError('');
-    setRafflePaymentSearch('');
-    setRaffleRecoveringIntentId(null);
-    setRaffleRecoveryNotice('');
-    setRaffleRecoveryError('');
-    setPassLookupSearch('');
-    setPassLookupSearchBy('telegram_id');
-    setPassLookupLoading(false);
-    setPassLookupError('');
-    setPassLookupResult(null);
+    resetPaymentReviewState();
   };
 
   const handleAddRole = async () => {
@@ -6089,6 +6114,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const flyingMessageWaitSeconds = Math.max(0, Math.ceil((flyingCooldownUntil - cooldownClock) / 1000));
   const flyingCopy = flyingMessageCopy[lang];
   const raffleCopy = raffleUiCopy[lang];
+
   const raffleDeadline = raffleState?.closesAt && Number.isFinite(Date.parse(raffleState.closesAt))
     ? Date.parse(raffleState.closesAt)
     : getNextRaffleCloseAt(raffleClock);

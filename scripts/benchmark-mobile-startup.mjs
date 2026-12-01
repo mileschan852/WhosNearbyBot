@@ -5,6 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createCdpWebSocket } from '../test/helpers/cdp-websocket.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const chromiumBinary = process.env.CHROMIUM_PATH || 'chromium';
@@ -240,7 +241,9 @@ function browserBootstrap(scenario) {
 
 class CdpPage {
   constructor(url) {
-    this.socket = new WebSocket(url);
+    // Node 20 has no global WebSocket; Node 22 does. Share the same shim the
+    // browser test suites use so this benchmark runs on both.
+    this.socket = createCdpWebSocket(url);
     this.nextId = 1;
     this.pending = new Map();
     this.listeners = new Map();

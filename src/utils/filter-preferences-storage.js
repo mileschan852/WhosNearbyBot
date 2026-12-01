@@ -31,9 +31,22 @@ export function loadFilterPreferences(storage, accountId, hasAccess) {
   }
 
   const raw = storage.getItem(key);
-  return raw
-    ? { ...DEFAULT_FILTER_PREFERENCES, ...JSON.parse(raw) }
-    : { ...DEFAULT_FILTER_PREFERENCES };
+  if (!raw) return { ...DEFAULT_FILTER_PREFERENCES };
+
+  // A single corrupted or legacy value must not throw out of app start-up; drop
+  // it and fall back to the defaults instead of leaving the screen broken.
+  let stored;
+  try {
+    stored = JSON.parse(raw);
+  } catch {
+    storage.removeItem(key);
+    return { ...DEFAULT_FILTER_PREFERENCES };
+  }
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+    storage.removeItem(key);
+    return { ...DEFAULT_FILTER_PREFERENCES };
+  }
+  return { ...DEFAULT_FILTER_PREFERENCES, ...stored };
 }
 
 export function saveFilterPreferences(storage, accountId, preferences) {

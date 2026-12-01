@@ -4,9 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Who's Nearby</title>
+    <!-- Declared explicitly so browsers stop probing /favicon.ico (a 404 on
+         every load before this). public/favicon.png is also the TON Connect
+         manifest icon, so it stays a single file. -->
+    <link rel="icon" type="image/png" href="./favicon.png" />
 
-    <!-- Telegram Web App SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Telegram Web App SDK. Deferred so it never blocks first paint; module
+         scripts also defer, and deferred scripts run in document order, so the
+         SDK is still initialised before the app module executes. -->
+    <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Start the runtime configuration request during HTML parsing instead of
+         after the app bundle has parsed, so the round trip overlaps with the
+         module download. main.tsx consumes this promise before falling back to
+         its own request. -->
+    <script>
+      // Resolves to the raw Response; main.tsx validates it and parses the body,
+      // so the one place that decides what a bad config looks like stays in one
+      // place. The bare catch only silences a rejection nothing has consumed yet
+      // if the module fails to load at all.
+      window.__WHOSNEARBY_CONFIG_PROMISE__ = fetch('./config.json', { credentials: 'omit' });
+      window.__WHOSNEARBY_CONFIG_PROMISE__.catch(function () {});
+    </script>
     <script type="module" crossorigin src="./src/main.tsx"></script>
   </head>
   <body>
