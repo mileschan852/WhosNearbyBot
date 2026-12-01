@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { createCdpWebSocket } from './helpers/cdp-websocket.mjs';
 
 import { createPendingAccessRecheck } from '../src/utils/access-entitlements.js';
 
@@ -43,7 +44,7 @@ async function waitForHttp(url, child, logs, label, timeoutMs = 15_000) {
 
 class CdpPage {
   constructor(url) {
-    this.socket = new WebSocket(url);
+    this.socket = createCdpWebSocket(url);
     this.nextId = 1;
     this.pending = new Map();
     this.socket.addEventListener('message', (event) => {

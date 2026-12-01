@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { createCdpWebSocket } from './helpers/cdp-websocket.mjs';
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
 const chromiumBinary = process.env.CHROMIUM_PATH || 'chromium';
@@ -55,7 +56,7 @@ async function stopChild(child) {
 
 class CdpPage {
   constructor(url) {
-    this.socket = new WebSocket(url);
+    this.socket = createCdpWebSocket(url);
     this.nextId = 1;
     this.pending = new Map();
     this.socket.addEventListener('message', (event) => {
