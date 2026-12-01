@@ -398,8 +398,13 @@ test('Swipe renders visible Telegram-photo profiles and accessible pass/interest
   assert.ok(markup.includes('aria-label="Interested"'));
   assert.ok(markup.includes('aria-label="Known"'));
   assert.ok(markup.includes('data-testid="daily-swipe-known"'));
-  assert.ok(markup.includes('aria-label="Skip for later (tomorrow)"'));
+  assert.ok(markup.includes('aria-label="Skip"'));
   assert.ok(markup.includes('data-testid="daily-swipe-later"'));
+  assert.ok(!markup.includes('aria-label="Skip for later (tomorrow)"'));
+  const swipeOrder = ['daily-swipe-left', 'daily-swipe-later', 'daily-swipe-known', 'daily-swipe-right']
+    .map((id) => markup.indexOf(`data-testid="${id}"`));
+  assert.ok(swipeOrder.every((index) => index !== -1), 'all four swipe actions render');
+  assert.deepEqual([...swipeOrder].sort((a, b) => a - b), swipeOrder, 'skip, known, interested order');
   assert.ok(!markup.includes('Hidden photo'));
   assert.ok(!markup.includes('No uploaded photo'));
   assert.ok(!markup.includes('Insecure photo'));

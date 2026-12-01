@@ -319,24 +319,14 @@ export default function DailySwipeModule({
             </button>
             <button
               type="button"
-              aria-label={t('dailySwipeLater')}
-              title={t('dailySwipeLater')}
+              aria-label={t('dailySwipeSkip')}
+              title={t('dailySwipeSkip')}
               data-testid="daily-swipe-later"
               disabled={actionPending || storageError}
               onClick={() => void advance('later')}
               style={{ ...actionButtonStyle, minWidth: 0, padding: '10px 4px', color: '#fbbf24' }}
             >
-              ?
-            </button>
-            <button
-              type="button"
-              aria-label={t('interested')}
-              data-testid="daily-swipe-right"
-              disabled={actionPending || storageError}
-              onClick={() => void advance('right')}
-              style={{ ...actionButtonStyle, minWidth: 0, padding: '10px 4px', color: '#fb7185' }}
-            >
-              ❤️ {t('interested')}
+              {t('dailySwipeSkip')}
             </button>
             <button
               type="button"
@@ -347,6 +337,16 @@ export default function DailySwipeModule({
               style={{ ...actionButtonStyle, minWidth: 0, padding: '10px 4px', color: '#93c5fd' }}
             >
               {t('known')}
+            </button>
+            <button
+              type="button"
+              aria-label={t('interested')}
+              data-testid="daily-swipe-right"
+              disabled={actionPending || storageError}
+              onClick={() => void advance('right')}
+              style={{ ...actionButtonStyle, minWidth: 0, padding: '10px 4px', color: '#fb7185' }}
+            >
+              ❤️ {t('interested')}
             </button>
           </div>
           {storageError && (
