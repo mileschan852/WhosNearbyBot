@@ -61,9 +61,10 @@ import {
   getEffectiveGenderFilterValues,
   isHkmoDateMenOnlyFilterLocked,
   matchesEntryGenderAccess,
-  matchesMutualSeekingVisibility,
   matchesGenderFilter,
+  matchesMutualSeekingVisibility,
   matchesPlaystyleFilter,
+  matchesRoleFilter,
   nextFilterCycleValue,
   normalizeGenderFilterValues,
   type GenderFilterValue,
@@ -89,6 +90,8 @@ import {
   saveFilterPreferences,
 } from './utils/filter-preferences-storage';
 import { hasUploadedMainProfileImage } from './utils/profile-image.js';
+import { matchesHeightFilter } from './utils/height-filter.js';
+import { PRIVATE_NOTE_PREFIX, buildPrivateNoteKey, parsePrivateNoteTargetId } from './utils/private-note-key.js';
 
 import { getDefaultDiscoveryView } from './config/app-modules.js';
 import {
@@ -1940,134 +1943,17 @@ const flyingMessageCopy: Record<LangKey, FlyingMessageCopy> = {
 
 const translations: Record<LangKey, Record<string, string>> = {
   'en': {
-    profileImage: 'Profile image',
-    period_1d: '1 day', period_3d: '3 days',
-    loading: 'Loading app...', locationRequired: 'Location Access Required', locationMessage: "Location permission is mandatory to use Who's Nearby. Please enable location access in your browser or Telegram settings and restart the app.", accessDenied: 'Access Denied', underageMessage: 'The app is for adults only. Access has been locked for this account due to age restrictions.', completeProfile: 'Complete Your Profile', profileWarning: 'Warning: This cannot be changed in the future. Information entered here affects who you can see and interact with.', dob: 'Date of Birth:', imA: "I'm a", seeking: 'seeking', man: 'man', woman: 'woman', nonBinary: 'non-binary', men: 'men', women: 'women', everyone: 'everyone', height: 'Height:', selectHeight: 'Select height', weight: 'Weight:', selectWeight: 'Select weight', tapToChange: 'tap to change your preference:', mode: 'Mode:', browsingOnly: 'Browsing only - You cannot send not receive private message from others', onlineOnly: 'Online only - You are visible on grid but not on map, map is inaccessible', meetUp: 'Meet up - You are visible on grid and map', saveProfile: 'Save Profile & Continue', whosNearby: "Who's Nearby", filter: 'Filter', refresh: 'Refresh', grid: 'Grid', chat: 'Chat', map: 'Map', wallet: 'Wallet', filterUsers: 'Filter Users', ageRange: 'Age Range', preferenceMatcher: 'Preference Matcher', rolePreference: 'Role Preference', safetyPreference: 'Safety Preference', playstylePreference: 'Playstyle Preference', groupSize: 'Group Size', applyFilters: 'Apply Filters', ageHidden: 'Age Hidden (Click to Show)', ageShown: 'Age Shown (Click to Hide)', expires: 'Expires:', sendMessage: 'Send Message', unlockPreference: 'Change Profile & Preferences', iGotStuff: 'I got stuff', unlockPreferencePrompt: 'Changing your profile/preferences requires a one-time payment of 1000 Telegram Stars. Proceed to payment?', invisiblePrompt: 'Going invisible requires a 30-day subscription for 3000 Telegram Stars. Proceed to payment?', hideAgePrompt: 'Hiding your age for 30 days costs 1000 Telegram Stars. Proceed to payment?', filterSubPrompt: 'Customizing this filter requires a subscription. Proceed to payment?', paymentCancelled: 'Payment was cancelled or failed.', paymentProcessing: 'Payment received; access is still updating. Please refresh shortly.', errorSaving: 'Error saving profile:', fillAll: 'Please fill in all required questions to continue.',
-    'Versatile': 'Versatile', 'Top': 'Top', 'Bottom': 'Bottom', 'Side': 'Side', 'VT': 'Vers / Top', 'VB': 'Vers / Bottom',
-    'Safe': 'Safe (Condoms)', 'Raw': 'Raw (Bareback)',
-    'Clean': 'No Drugs', 'Party': 'Party (Chemsex)', 'Party✓': 'Party✓',
-    '1on1_setup': '1-on-1 (only)', 'group_setup': 'group (only)', 'DoesntMatter_setup': "Doesn't matter",
-    '1on1': '1-on-1', 'group': 'group', 'DoesntMatter': "Doesn't matter",
-    'Host': 'Host', 'Travel': 'Travel', 'Off': 'Off', 'Anywhere': 'Anywhere', 'Role': 'Role', 'Safety': 'Safety', 'Playstyle': 'Playstyle', 'How Many': 'How Many', 'Where': 'Where',
-    you: 'You', away: 'away', online: 'Online', offline: 'Offline',
-    mAgo: '{n}m ago', hAgo: '{n}h ago', dAgo: '{n}d ago',
-    m2m: 'M2M', admin: 'Admin', unsubscribed: 'Unsubscribed',
-    subscribedUntil: 'Subscribed until {d}', expired: 'Expired',
-    privateNote: 'Private note', notePlaceholder: 'Private note (100 chars max)',
-    forceReset: 'Force reset', gamesApps: 'Games & Apps', resetProfile: 'Reset Profile',
-    selectedUser: 'Selected user: {n}', profileReset: 'Profile reset.', resetFailed: 'Reset failed.',
-    forceResetConfirm: 'Force reset profile of {n}?',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Admin Menu', adminVipList: 'Admin / VIP List', profileSetupPreview: 'Preview profile setup', owner: 'Owner', addRole: 'Add', removeRole: 'Remove', roleUsernamePlaceholder: 'username (without @)', roleUpdateFailed: 'Update failed.', ownerImmutable: 'The owner role cannot be changed.', noRolesYet: 'No admins or VIPs yet.', close: 'Close', grantVipAll: 'Grant VIP to all', revokeVipAll: 'Revoke VIP for all', forceResetAll: 'Force reset all users', forceResetAllConfirm: 'Reset ALL users? Everyone will see the "complete your info" screen on next login.', resetAllDone: 'All users reset.', period_1w: '1 week', period_1mo: '1 month', period_3mo: '3 months', period_6mo: '6 months', period_1y: '1 year', roleTypeLabel: 'Role', vipDurationLabel: 'Duration', noExpiry: 'No expiry', vipNoExpiry: 'No expiry', vipExpires: 'Expires', vipExpired: 'Expired'
-  },
-  'zh-CN': {
-    profileImage: '个人资料图片',
-    paymentProcessing: '已收到付款，访问权限仍在更新。请稍后刷新。',
-    resetProfile: '重置个人资料',
-    period_1d: '1 天', period_3d: '3 天',
-    loading: '正在加载应用...', locationRequired: '需要位置权限', locationMessage: '使用"附近"功能必须获得位置权限。请在浏览器或 Telegram 设置中启用位置访问并重新启动应用。', accessDenied: '拒绝访问', underageMessage: '本应用仅限成年人使用。由于年龄限制，该账户已被锁定。', completeProfile: '完善您的个人资料', profileWarning: '警告：此信息将来无法更改。此处填写的内容会影响您可以看到和互动的用户。', dob: '出生日期：', imA: '我是', seeking: '寻找', man: '男性', woman: '女性', nonBinary: '非二元性别', men: '男性', women: '女性', everyone: '所有人', height: '身高：', selectHeight: '选择身高', weight: '体重：', selectWeight: '选择体重', tapToChange: '点击更改您的偏好：', mode: '模式：', browsingOnly: '仅浏览', onlineOnly: '仅在线', meetUp: '约会中', saveProfile: '保存资料并继续', whosNearby: '附近的人', filter: '筛选', refresh: '刷新', grid: '网格', chat: '聊天', map: '地图', wallet: '钱包', filterUsers: '筛选用户', ageRange: '年龄范围', preferenceMatcher: '偏好匹配器', rolePreference: '角色偏好', safetyPreference: '安全偏好', playstylePreference: '游戏风格偏好', groupSize: '群组人数', applyFilters: '应用筛选', ageHidden: '年龄已隐藏', ageShown: '年龄已显示', expires: '到期时间：', sendMessage: '发送消息', unlockPreference: '更改资料与偏好', iGotStuff: '我有货', unlockPreferencePrompt: '更改个人资料与偏好需要支付 1000 Telegram Stars。是否继续支付？', invisiblePrompt: '隐身需要订阅 30 天，费用为 3000 Telegram Stars。是否继续支付？', hideAgePrompt: '隐藏年龄需要订阅 30 天，费用为 1000 Telegram Stars。是否继续支付？', filterSubPrompt: '自定义此筛选条件需要订阅。是否继续支付？', paymentCancelled: '支付已取消或失败。', errorSaving: '保存资料出错：', fillAll: '请填写所有必填问题以继续。',
-    'Versatile': '0.5 (可攻可受)', 'Top': '1 (攻)', 'Bottom': '0 (受)', 'Side': 'Side (边缘)', 'VT': '可攻可受 / 攻', 'VB': '可攻可受 / 受',
-    'Safe': 'Safe (戴套)', 'Raw': 'Raw (无套)',
-    'Clean': '不使用毒品', 'Party': 'Party (嗨药)', 'Party✓': 'Party✓',
-    '1on1_setup': '单对单 (仅限1on1)', 'group_setup': '群组 (仅限群组)', 'DoesntMatter_setup': '无所谓',
-    '1on1': '一对一', 'group': '群组', 'DoesntMatter': '无所谓',
-    'Host': '提供场地 (Host)', 'Travel': '上门 (Travel)', 'Off': '关闭', 'Anywhere': '任意', 'Role': '角色', 'Safety': '安全', 'Playstyle': '风格', 'How Many': '人数', 'Where': '地点',
-    you: '你', away: '远', online: '在线', offline: '离线',
-    mAgo: '{n}分钟前', hAgo: '{n}小时前', dAgo: '{n}天前',
-    m2m: '男找男 (M2M)', admin: '管理员', unsubscribed: '未订阅',
-    subscribedUntil: '已订阅至 {d}', expired: '已过期',
-    privateNote: '私密备注', notePlaceholder: '私密备注 (最多100字)',
-    forceReset: '强制重置', gamesApps: '游戏和应用',
-    selectedUser: '已选中用户：{n}', profileReset: '资料已重置。', resetFailed: '重置失败。',
-    forceResetConfirm: '强制重置 {n} 的资料？',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理菜单', adminVipList: '管理员 / VIP 列表', profileSetupPreview: '预览资料设置', owner: '拥有者', addRole: '添加', removeRole: '移除', roleUsernamePlaceholder: '用户名（不含 @）', roleUpdateFailed: '更新失败。', ownerImmutable: '拥有者角色无法更改。', noRolesYet: '暂无管理员或 VIP。', close: '关闭', grantVipAll: '为所有用户授予 VIP', revokeVipAll: '取消所有用户 VIP', forceResetAll: '强制重置所有用户', forceResetAllConfirm: '重置所有用户？所有人下次登录时都会看到"完善资料"页面。', resetAllDone: '所有用户已重置。', period_1w: '1 周', period_1mo: '1 个月', period_3mo: '3 个月', period_6mo: '6 个月', period_1y: '1 年', roleTypeLabel: '类型', vipDurationLabel: '时长', noExpiry: '永不过期', vipNoExpiry: '永不过期', vipExpires: '到期', vipExpired: '已过期'
-  },
-  'zh-TW': {
-    profileImage: '個人資料照片',
-    paymentProcessing: '已收到付款，存取權限仍在更新。請稍後重新整理。',
-    resetProfile: '重設個人資料',
-    period_1d: '1 天', period_3d: '3 天',
-    loading: '正在載入應用程式...', locationRequired: '需要位置權限', locationMessage: '使用「附近」功能必須獲得位置權限。請在瀏覽器或 Telegram 設定中啟用位置存取並重新啟動應用程式。', accessDenied: '存取被拒', underageMessage: '本應用程式僅限成年人使用。由於年齡限制，該帳戶已被鎖定。', completeProfile: '完善您的個人資料', profileWarning: '警告：此資訊未來無法更改。此處填寫的內容會影響您可以看到和互動的使用者。', dob: '出生日期：', imA: '我是', seeking: '尋找', man: '男性', woman: '女性', nonBinary: '非二元性別', men: '男性', women: '女性', everyone: '所有人', height: '身高：', selectHeight: '選擇身高', weight: '體重：', selectWeight: '選擇體重', tapToChange: '點擊更改您的偏好：', mode: '模式：', browsingOnly: '僅瀏覽', onlineOnly: '僅線上', meetUp: '見面中', saveProfile: '儲存資料並繼續', whosNearby: '附近的人', filter: '篩選', refresh: '重新整理', grid: '網格', chat: '聊天', map: '地圖', wallet: '錢包', filterUsers: '篩選使用者', ageRange: '年齡範圍', preferenceMatcher: '偏好匹配器', rolePreference: '角色偏好', safetyPreference: '安全偏好', playstylePreference: '風格偏好', groupSize: '群組人數', applyFilters: '套用篩選', ageHidden: '年齡已隱藏', ageShown: '年齡已顯示', expires: '到期時間：', sendMessage: '傳送訊息', unlockPreference: '更改資料與偏好', iGotStuff: '我有貨', unlockPreferencePrompt: '更改個人資料與偏好需要支付 1000 Telegram Stars。是否繼續支付？', invisiblePrompt: '隱身需要訂閱 30 天，費用為 3000 Telegram Stars。是否繼續支付？', hideAgePrompt: '隱藏年齡需要訂閱 30 天，費用為 1000 Telegram Stars。是否繼續支付？', filterSubPrompt: '自訂此篩選條件需要訂閱。是否繼續支付？', paymentCancelled: '付款已取消或失敗。', errorSaving: '儲存資料出錯：', fillAll: '請填寫所有必填問題以繼續。',
-    'Versatile': '0.5 (不分)', 'Top': '1 (頂)', 'Bottom': '0 (底)', 'Side': 'Side (邊緣)', 'VT': '不分 / 頂', 'VB': '不分 / 底',
-    'Safe': 'Safe (戴套)', 'Raw': 'Raw (無套)',
-    'Clean': '不使用毒品', 'Party': 'Party (嗨藥/煙)', 'Party✓': 'Party✓',
-    '1on1_setup': '單對單 (僅限1on1)', 'group_setup': '群組 (僅限群組)', 'DoesntMatter_setup': '無所謂',
-    '1on1': '單對單', 'group': '群組', 'DoesntMatter': '無所謂',
-    'Host': '提供場地 (Host)', 'Travel': '上門 (Travel)', 'Off': '關閉', 'Anywhere': '任意', 'Role': '角色', 'Safety': '安全', 'Playstyle': '風格', 'How Many': '人數', 'Where': '地點',
-    you: '你', away: '遠', online: '在線', offline: '離線',
-    mAgo: '{n}分鐘前', hAgo: '{n}小時前', dAgo: '{n}天前',
-    m2m: '男找男 (M2M)', admin: '管理員', unsubscribed: '未訂閱',
-    subscribedUntil: '已訂閱至 {d}', expired: '已過期',
-    privateNote: '私密備註', notePlaceholder: '私密備註 (最多100字)',
-    forceReset: '強制重置', gamesApps: '遊戲和應用',
-    selectedUser: '已選中用戶: {n}', profileReset: '資料已重置。', resetFailed: '重置失敗。',
-    forceResetConfirm: '強制重置 {n} 的資料？',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理選單', adminVipList: '管理員 / VIP 列表', profileSetupPreview: '預覽資料設定', owner: '擁有者', addRole: '新增', removeRole: '移除', roleUsernamePlaceholder: '用戶名（不含 @）', roleUpdateFailed: '更新失敗。', ownerImmutable: '擁有者角色無法更改。', noRolesYet: '暫無管理員或 VIP。', close: '關閉', grantVipAll: '為所有用戶授予 VIP', revokeVipAll: '取消所有用戶 VIP', forceResetAll: '強制重置所有用戶', forceResetAllConfirm: '重置所有用戶？所有人下次登入時都會看到「完善資料」頁面。', resetAllDone: '所有用戶已重置。', period_1w: '1 週', period_1mo: '1 個月', period_3mo: '3 個月', period_6mo: '6 個月', period_1y: '1 年', roleTypeLabel: '類型', vipDurationLabel: '時長', noExpiry: '永不過期', vipNoExpiry: '永不過期', vipExpires: '到期', vipExpired: '已過期'
-  },
-  'ja': {
-    profileImage: 'プロフィール画像',
-    paymentProcessing: '支払いを受け付けました。アクセス権を更新中です。しばらくしてから再読み込みしてください。',
-    resetProfile: 'プロフィールをリセット',
-    period_1d: '1 日', period_3d: '3 日',
-    loading: 'アプリを読み込んでいます...', locationRequired: '位置情報のアクセスが必要です', locationMessage: '位置情報の許可が必須です。ブラウザまたは Telegram の設定で位置情報を有効にし、アプリを再起動してください。', accessDenied: 'アクセスが拒否されました', underageMessage: 'このアプリは成人向けです。年齢制限により、このアカウントのアクセスはロックされました。', completeProfile: 'プロフィールを完成させる', profileWarning: '警告：これは後から変更できません。ここで入力した情報は、表示・交流できる相手に影響します。', dob: '生年月日：', imA: '私は', seeking: '探しています：', man: '男性', woman: '女性', nonBinary: 'ノンバイナリー', men: '男性', women: '女性', everyone: 'すべての人', height: '身長：', selectHeight: '身長を選択', weight: '体重：', selectWeight: '体重を選択', tapToChange: 'タップして好みを変更：', mode: 'モード：', browsingOnly: '閲覧のみ', onlineOnly: 'オンラインのみ', meetUp: 'ミートアップ', saveProfile: 'プロフィールを保存して続ける', whosNearby: '近くの人', filter: 'フィルター', refresh: '更新', grid: 'グリッド', chat: 'チャット', map: 'マップ', wallet: 'ウォレット', filterUsers: 'ユーザーをフィルター', ageRange: '年齢層', preferenceMatcher: '好みマッチング', rolePreference: 'ロールの好み', safetyPreference: '安全の好み', playstylePreference: 'プレイスタイルの好み', groupSize: 'グループサイズ', applyFilters: 'フィルターを適用', ageHidden: '年齢非表示', ageShown: '年齢表示', expires: '有効期限：', sendMessage: 'メッセージを送る', unlockPreference: 'プロフィールと好みを変更', iGotStuff: '持ってるよ', unlockPreferencePrompt: 'プロフィールの変更には1000 Starsが必要です。', invisiblePrompt: '透明化には3000 Starsが必要です。', hideAgePrompt: '年齢非表示には1000 Starsが必要です。', filterSubPrompt: 'フィルターのカスタマイズにはサブスクリプションが必要です。', paymentCancelled: '支払いがキャンセルされました。', errorSaving: 'エラー：', fillAll: 'すべての必須項目を入力してください。',
-    'Versatile': 'リバ (Vers)', 'Top': 'タチ (Top)', 'Bottom': 'ネコ (Btm)', 'Side': 'サイド (Side)', 'VT': 'リバ/タチ (VT)', 'VB': 'リバ/ネコ (VB)',
-    'Safe': 'ゴムあり (Safe)', 'Raw': '生/中出し (Raw)',
-    'Clean': '薬物なし', 'Party': 'ケミ (Party)', 'Party✓': 'Party✓',
-    '1on1_setup': '1対1のみ', 'group_setup': 'グループのみ', 'DoesntMatter_setup': 'こだわらない',
-    '1on1': '1対1', 'group': 'グループ', 'DoesntMatter': 'こだわらない',
-    'Host': '部屋あり (Host)', 'Travel': '訪問 (Travel)', 'Off': 'オフ', 'Anywhere': 'どこでも', 'Role': '役割', 'Safety': '安全', 'Playstyle': 'スタイル', 'How Many': '人数', 'Where': '場所',
-    you: 'あなた', away: '先', online: 'オンライン', offline: 'オフライン',
-    mAgo: '{n}分前', hAgo: '{n}時間前', dAgo: '{n}日前',
-    m2m: '男×男 (M2M)', admin: '管理者', unsubscribed: '未購読',
-    subscribedUntil: '購読期限: {d}', expired: '期限切れ',
-    privateNote: 'プライベートメモ', notePlaceholder: 'プライベートメモ（最大100文字）',
-    forceReset: '強制リセット', gamesApps: 'ゲーム&アプリ',
-    selectedUser: '選択したユーザー: {n}', profileReset: 'プロフィールをリセットしました。', resetFailed: 'リセットに失敗しました。',
-    forceResetConfirm: '{n} のプロフィールを強制リセットしますか？',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理メニュー', adminVipList: '管理者 / VIP リスト', profileSetupPreview: 'プロフィール設定をプレビュー', owner: 'オーナー', addRole: '追加', removeRole: '削除', roleUsernamePlaceholder: 'ユーザー名（@なし）', roleUpdateFailed: '更新に失敗しました。', ownerImmutable: 'オーナー権限は変更できません。', noRolesYet: '管理者または VIP はまだいません。', close: '閉じる', grantVipAll: '全ユーザーに VIP を付与', revokeVipAll: '全ユーザーの VIP を取消', forceResetAll: '全ユーザーを強制リセット', forceResetAllConfirm: '全ユーザーをリセットしますか？全員が次回ログイン時に「情報入力」画面を見ます。', resetAllDone: '全ユーザーをリセットしました。', period_1w: '1 週間', period_1mo: '1 か月', period_3mo: '3 か月', period_6mo: '6 か月', period_1y: '1 年', roleTypeLabel: '種類', vipDurationLabel: '期間', noExpiry: '無期限', vipNoExpiry: '無期限', vipExpires: '有効期限', vipExpired: '期限切れ'
-  },
-  'ko': {
-    profileImage: '프로필 사진',
-    paymentProcessing: '결제가 확인되었습니다. 이용 권한이 업데이트 중입니다. 잠시 후 새로고침해 주세요.',
-    resetProfile: '프로필 초기화',
-    period_1d: '1일', period_3d: '3일',
-    loading: '앱 로딩 중...', locationRequired: '위치 접근 권한 필요', locationMessage: '위치 권한이 필수입니다. 브라우저 또는 Telegram 설정에서 위치 접근을 허용하고 앱을 다시 시작하세요.', accessDenied: '접근 거부됨', underageMessage: '이 앱은 성인 전용입니다. 연령 제한으로 이 계정은 잠겼습니다.', completeProfile: '프로필 완성하기', profileWarning: '경고: 이는 나중에 변경할 수 없습니다. 여기 입력한 정보는 볼 수 있고 상호작용할 수 있는 상대에게 영향을 줍니다.', dob: '생년월일:', imA: '나는', seeking: '찾는 대상:', man: '남성', woman: '여성', nonBinary: '논바이너리', men: '남성', women: '여성', everyone: '모두', height: '키:', selectHeight: '키 선택', weight: '체중:', selectWeight: '체중 선택', tapToChange: '탭하여 선호도 변경:', mode: '모드:', browsingOnly: '브라우징 전용', onlineOnly: '온라인 전용', meetUp: '만남', saveProfile: '프로필 저장 및 계속', whosNearby: '내 주변', filter: '필터', refresh: '새로고침', grid: '그리드', chat: '채팅', map: '지도', wallet: '지갑', filterUsers: '사용자 필터', ageRange: '연령대', preferenceMatcher: '취향 매칭', rolePreference: '포지션 선호', safetyPreference: '안전 선호', playstylePreference: '플레이스타일 선호', groupSize: '그룹 인원', applyFilters: '필터 적용', ageHidden: '나이 숨김', ageShown: '나이 표시', expires: '만료일:', sendMessage: '메시지 보내기', unlockPreference: '프로필 변경', iGotStuff: '나 있음', unlockPreferencePrompt: '프로필 변경 1000 Stars 결제?', invisiblePrompt: '숨김 모드 3000 Stars 결제?', hideAgePrompt: '나이 숨기기 1000 Stars 결제?', filterSubPrompt: '필터 변경 구독 필요.', paymentCancelled: '결제 취소됨.', errorSaving: '오류:', fillAll: '필수 항목을 입력해주세요.',
-    'Versatile': '올 (Vers)', 'Top': '탑 (Top)', 'Bottom': '바텀 (Btm)', 'Side': '사이드 (Side)', 'VT': '버스/탑 (VT)', 'VB': '버스/바텀 (VB)',
-    'Safe': '안전/콘돔 (Safe)', 'Raw': '노콘 (Raw)',
-    'Clean': '약물 사용 안 함', 'Party': '파티/약 (Party)', 'Party✓': 'Party✓',
-    '1on1_setup': '1대1 (전용)', 'group_setup': '그룹 (전용)', 'DoesntMatter_setup': '상관없음',
-    '1on1': '1대1', 'group': '그룹', 'DoesntMatter': '상관없음',
-    'Host': '호스트 (방 있음)', 'Travel': '이동가능 (Travel)', 'Off': '꺼짐', 'Anywhere': '상관없음', 'Role': '포지션', 'Safety': '안전', 'Playstyle': '스타일', 'How Many': '인원', 'Where': '장소',
-    you: '나', away: '거리', online: '온라인', offline: '오프라인',
-    mAgo: '{n}분 전', hAgo: '{n}시간 전', dAgo: '{n}일 전',
-    m2m: '남↔남 (M2M)', admin: '관리자', unsubscribed: '미구독',
-    subscribedUntil: '구독 만료: {d}', expired: '만료됨',
-    privateNote: '개인 메모', notePlaceholder: '개인 메모 (최대 100자)',
-    forceReset: '강제 초기화', gamesApps: '게임 & 앱',
-    selectedUser: '선택한 사용자: {n}', profileReset: '프로필이 초기화되었습니다.', resetFailed: '초기화에 실패했습니다.',
-    forceResetConfirm: '{n} 님의 프로필을 강제 초기화할까요?',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '관리자 메뉴', adminVipList: '관리자 / VIP 목록', profileSetupPreview: '프로필 설정 미리보기', owner: '소유자', addRole: '추가', removeRole: '삭제', roleUsernamePlaceholder: '사용자명 (@ 제외)', roleUpdateFailed: '업데이트 실패.', ownerImmutable: '소유자 권한은 변경할 수 없습니다.', noRolesYet: '아직 관리자나 VIP가 없습니다.', close: '닫기', grantVipAll: '모든 사용자에게 VIP 부여', revokeVipAll: '모든 사용자 VIP 해제', forceResetAll: '모든 사용자 강제 초기화', forceResetAllConfirm: '모든 사용자를 초기화할까요? 모두 다음 로그인 시 "정보 입력" 화면을 보게 됩니다.', resetAllDone: '모든 사용자가 초기화되었습니다.', period_1w: '1주', period_1mo: '1개월', period_3mo: '3개월', period_6mo: '6개월', period_1y: '1년', roleTypeLabel: '유형', vipDurationLabel: '기간', noExpiry: '만료 없음', vipNoExpiry: '만료 없음', vipExpires: '만료', vipExpired: '만료됨'
-  },
-  'ru': {
-    profileImage: 'Фото профиля',
-    paymentProcessing: 'Платёж получен, доступ ещё обновляется. Обновите страницу немного позже.',
-    resetProfile: 'Сбросить профиль',
-    period_1d: '1 день', period_3d: '3 дня',
-    loading: 'Загрузка...', locationRequired: 'Требуется геолокация', locationMessage: 'Разрешение на геолокацию обязательно. Включите доступ к местоположению в браузере или настройках Telegram и перезапустите приложение.', accessDenied: 'Доступ запрещен', underageMessage: 'Приложение только для взрослых. Доступ к этому аккаунту заблокирован из-за возрастных ограничений.', completeProfile: 'Заполните профиль', profileWarning: 'Предупреждение: это нельзя изменить. Введённые здесь данные влияют на то, кого вы видите и с кем взаимодействуете.', dob: 'Дата рождения:', imA: 'Я', seeking: 'ищу', man: 'мужчину', woman: 'женщину', nonBinary: 'небинарную', men: 'мужчин', women: 'женщин', everyone: 'всех', height: 'Рост:', selectHeight: 'Выберите рост', weight: 'Вес:', selectWeight: 'Выберите вес', tapToChange: 'нажмите, чтобы изменить:', mode: 'Режим:', browsingOnly: 'Только просмотр', onlineOnly: 'Только онлайн', meetUp: 'Встреча', saveProfile: 'Сохранить', whosNearby: 'Рядом', filter: 'Фильтр', refresh: 'Обновить', grid: 'Сетка', chat: 'Чат', map: 'Карта', wallet: 'Кошелек', filterUsers: 'Фильтры', ageRange: 'Возраст', preferenceMatcher: 'Подбор по предпочтениям', rolePreference: 'Роль', safetyPreference: 'Безопасность', playstylePreference: 'Стиль', groupSize: 'Размер группы', applyFilters: 'Применить', ageHidden: 'Возраст скрыт', ageShown: 'Возраст виден', expires: 'Истекает:', sendMessage: 'Сообщение', unlockPreference: 'Изменить профиль', iGotStuff: 'У меня есть стафф', unlockPreferencePrompt: 'Изменить профиль за 1000 Stars?', invisiblePrompt: 'Невидимка за 3000 Stars?', hideAgePrompt: 'Скрыть возраст за 1000 Stars?', filterSubPrompt: 'Требуется подписка на фильтры.', paymentCancelled: 'Оплата отменена.', errorSaving: 'Ошибка:', fillAll: 'Заполните все поля.',
-    'Versatile': 'Универсал (Vers)', 'Top': 'Актив (Top)', 'Bottom': 'Пассив (Btm)', 'Side': 'Без пенетрации (Side)', 'VT': 'Универсал/Актив (VT)', 'VB': 'Универсал/Пассив (VB)',
-    'Safe': 'С резинкой (Safe)', 'Raw': 'Без резинки (Raw)',
-    'Clean': 'Без наркотиков', 'Party': 'Химсекс (Party)', 'Party✓': 'Party✓',
-    '1on1_setup': '1 на 1 (только)', 'group_setup': 'группа (только)', 'DoesntMatter_setup': 'Неважно',
-    '1on1': '1 на 1', 'group': 'группа', 'DoesntMatter': 'Неважно',
-    'Host': 'Принимаю (Host)', 'Travel': 'Приеду (Travel)', 'Off': 'Выкл', 'Anywhere': 'Везде', 'Role': 'Роль', 'Safety': 'Безопасность', 'Playstyle': 'Стиль', 'How Many': 'Сколько', 'Where': 'Где',
-    you: 'Вы', away: 'от вас', online: 'Онлайн', offline: 'Офлайн',
-    mAgo: '{n} мин назад', hAgo: '{n} ч назад', dAgo: '{n} дн назад',
-    m2m: 'М+М (M2M)', admin: 'Админ', unsubscribed: 'Без подписки',
-    subscribedUntil: 'Подписка до {d}', expired: 'Истекла',
-    privateNote: 'Личная заметка', notePlaceholder: 'Личная заметка (макс. 100 симв.)',
-    forceReset: 'Принуд. сброс', gamesApps: 'Игры и приложения',
-    selectedUser: 'Выбран пользователь: {n}', profileReset: 'Профиль сброшен.', resetFailed: 'Ошибка сброса.',
-    forceResetConfirm: 'Сбросить профиль {n}?',
-    vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Меню админа', adminVipList: 'Список админ / VIP', profileSetupPreview: 'Предпросмотр настройки профиля', owner: 'Владелец', addRole: 'Добавить', removeRole: 'Удалить', roleUsernamePlaceholder: 'имя пользователя (без @)', roleUpdateFailed: 'Ошибка обновления.', ownerImmutable: 'Роль владельца изменить нельзя.', noRolesYet: 'Пока нет админов или VIP.', close: 'Закрыть', grantVipAll: 'Выдать VIP всем', revokeVipAll: 'Отозвать VIP у всех', forceResetAll: 'Сбросить всех пользователей', forceResetAllConfirm: 'Сбросить ВСЕХ пользователей? При следующем входе все увидят экран «заполните профиль».', resetAllDone: 'Все пользователи сброшены.', period_1w: '1 неделя', period_1mo: '1 месяц', period_3mo: '3 месяца', period_6mo: '6 месяцев', period_1y: '1 год', roleTypeLabel: 'Тип', vipDurationLabel: 'Срок', noExpiry: 'Без срока', vipNoExpiry: 'Без срока', vipExpires: 'Истекает', vipExpired: 'Истёк'
+    profileImage: 'Profile image', period_1d: '1 day', loading: 'Loading app...', locationRequired: 'Location Access Required', locationMessage: "Location permission is mandatory to use Who's Nearby. Please enable location access in your browser or Telegram settings and restart the app.", accessDenied: 'Access Denied', underageMessage: 'The app is for adults only. Access has been locked for this account due to age restrictions.', completeProfile: 'Complete Your Profile', profileWarning: 'Warning: This cannot be changed in the future. Information entered here affects who you can see and interact with.', dob: 'Date of Birth:', imA: "I'm a", seeking: 'seeking', man: 'man', woman: 'woman', nonBinary: 'non-binary', men: 'men', women: 'women', everyone: 'everyone', height: 'Height:', selectHeight: 'Select height', weight: 'Weight:', selectWeight: 'Select weight', tapToChange: 'tap to change your preference:', mode: 'Mode:', browsingOnly: 'Browsing only - You cannot send not receive private message from others', onlineOnly: 'Online only - You are visible on grid but not on map, map is inaccessible', meetUp: 'Meet up - You are visible on grid and map', saveProfile: 'Save Profile & Continue', whosNearby: "Who's Nearby", filter: 'Filter', refresh: 'Refresh', grid: 'Grid', chat: 'Chat', map: 'Map', wallet: 'Wallet', filterUsers: 'Filter Users', ageRange: 'Age Range', preferenceMatcher: 'Preference Matcher', rolePreference: 'Role Preference', safetyPreference: 'Safety Preference', playstylePreference: 'Playstyle Preference', groupSize: 'Group Size', ageHidden: 'Age Hidden (Click to Show)', ageShown: 'Age Shown (Click to Hide)', expires: 'Expires:', sendMessage: 'Send Message', iGotStuff: 'I got stuff', unlockPreferencePrompt: 'Changing your profile/preferences requires a one-time payment of 1000 Telegram Stars. Proceed to payment?', invisiblePrompt: 'Going invisible requires a 30-day subscription for 3000 Telegram Stars. Proceed to payment?', hideAgePrompt: 'Hiding your age for 30 days costs 1000 Telegram Stars. Proceed to payment?', filterSubPrompt: 'Customizing this filter requires a subscription. Proceed to payment?', paymentCancelled: 'Payment was cancelled or failed.', paymentProcessing: 'Payment received; access is still updating. Please refresh shortly.', errorSaving: 'Error saving profile:', fillAll: 'Please fill in all required questions to continue.', 'Versatile': 'Versatile', 'Top': 'Top', 'Bottom': 'Bottom', 'Side': 'Side', 'VT': 'Vers / Top', 'VB': 'Vers / Bottom', 'Safe': 'Safe (Condoms)', 'Raw': 'Raw (Bareback)', 'Clean': 'No Drugs', 'Party': 'Party (Chemsex)', 'Party✓': 'Party✓', '1on1_setup': '1-on-1 (only)', 'group_setup': 'group (only)', 'DoesntMatter_setup': "Doesn't matter", '1on1': '1-on-1', 'group': 'group', 'DoesntMatter': "Doesn't matter", 'Host': 'Host', 'Travel': 'Travel', 'Off': 'Off', 'Anywhere': 'Anywhere', 'Role': 'Role', 'Safety': 'Safety', 'Playstyle': 'Playstyle', 'How Many': 'How Many', 'Where': 'Where', you: 'You', away: 'away', online: 'Online', offline: 'Offline', mAgo: '{n}m ago', hAgo: '{n}h ago', dAgo: '{n}d ago', m2m: 'M2M', admin: 'Admin', unsubscribed: 'Unsubscribed', subscribedUntil: 'Subscribed until {d}', expired: 'Expired', privateNote: 'Private note', notePlaceholder: 'Private note (100 chars max)', gamesApps: 'Games & Apps', resetProfile: 'Reset Profile', selectedUser: 'Selected user: {n}', resetFailed: 'Reset failed.', vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Admin Menu', adminVipList: 'Admin / VIP List', owner: 'Owner', addRole: 'Add', removeRole: 'Remove', roleUsernamePlaceholder: 'username (without @)', roleUpdateFailed: 'Update failed.', ownerImmutable: 'The owner role cannot be changed.', noRolesYet: 'No admins or VIPs yet.', close: 'Close', period_1w: '1 week', period_1mo: '1 month', period_1y: '1 year', roleTypeLabel: 'Role', vipDurationLabel: 'Duration', noExpiry: 'No expiry', vipNoExpiry: 'No expiry', vipExpires: 'Expires', vipExpired: 'Expired'
+  }, 'zh-CN': {
+    profileImage: '个人资料图片', paymentProcessing: '已收到付款，访问权限仍在更新。请稍后刷新。', resetProfile: '重置个人资料', period_1d: '1 天', loading: '正在加载应用...', locationRequired: '需要位置权限', locationMessage: '使用"附近"功能必须获得位置权限。请在浏览器或 Telegram 设置中启用位置访问并重新启动应用。', accessDenied: '拒绝访问', underageMessage: '本应用仅限成年人使用。由于年龄限制，该账户已被锁定。', completeProfile: '完善您的个人资料', profileWarning: '警告：此信息将来无法更改。此处填写的内容会影响您可以看到和互动的用户。', dob: '出生日期：', imA: '我是', seeking: '寻找', man: '男性', woman: '女性', nonBinary: '非二元性别', men: '男性', women: '女性', everyone: '所有人', height: '身高：', selectHeight: '选择身高', weight: '体重：', selectWeight: '选择体重', tapToChange: '点击更改您的偏好：', mode: '模式：', browsingOnly: '仅浏览', onlineOnly: '仅在线', meetUp: '约会中', saveProfile: '保存资料并继续', whosNearby: '附近的人', filter: '筛选', refresh: '刷新', grid: '网格', chat: '聊天', map: '地图', wallet: '钱包', filterUsers: '筛选用户', ageRange: '年龄范围', preferenceMatcher: '偏好匹配器', rolePreference: '角色偏好', safetyPreference: '安全偏好', playstylePreference: '游戏风格偏好', groupSize: '群组人数', ageHidden: '年龄已隐藏', ageShown: '年龄已显示', expires: '到期时间：', sendMessage: '发送消息', iGotStuff: '我有货', unlockPreferencePrompt: '更改个人资料与偏好需要支付 1000 Telegram Stars。是否继续支付？', invisiblePrompt: '隐身需要订阅 30 天，费用为 3000 Telegram Stars。是否继续支付？', hideAgePrompt: '隐藏年龄需要订阅 30 天，费用为 1000 Telegram Stars。是否继续支付？', filterSubPrompt: '自定义此筛选条件需要订阅。是否继续支付？', paymentCancelled: '支付已取消或失败。', errorSaving: '保存资料出错：', fillAll: '请填写所有必填问题以继续。', 'Versatile': '0.5 (可攻可受)', 'Top': '1 (攻)', 'Bottom': '0 (受)', 'Side': 'Side (边缘)', 'VT': '可攻可受 / 攻', 'VB': '可攻可受 / 受', 'Safe': 'Safe (戴套)', 'Raw': 'Raw (无套)', 'Clean': '不使用毒品', 'Party': 'Party (嗨药)', 'Party✓': 'Party✓', '1on1_setup': '单对单 (仅限1on1)', 'group_setup': '群组 (仅限群组)', 'DoesntMatter_setup': '无所谓', '1on1': '一对一', 'group': '群组', 'DoesntMatter': '无所谓', 'Host': '提供场地 (Host)', 'Travel': '上门 (Travel)', 'Off': '关闭', 'Anywhere': '任意', 'Role': '角色', 'Safety': '安全', 'Playstyle': '风格', 'How Many': '人数', 'Where': '地点', you: '你', away: '远', online: '在线', offline: '离线', mAgo: '{n}分钟前', hAgo: '{n}小时前', dAgo: '{n}天前', m2m: '男找男 (M2M)', admin: '管理员', unsubscribed: '未订阅', subscribedUntil: '已订阅至 {d}', expired: '已过期', privateNote: '私密备注', notePlaceholder: '私密备注 (最多100字)', gamesApps: '游戏和应用', selectedUser: '已选中用户：{n}', resetFailed: '重置失败。', vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理菜单', adminVipList: '管理员 / VIP 列表', owner: '拥有者', addRole: '添加', removeRole: '移除', roleUsernamePlaceholder: '用户名（不含 @）', roleUpdateFailed: '更新失败。', ownerImmutable: '拥有者角色无法更改。', noRolesYet: '暂无管理员或 VIP。', close: '关闭', period_1w: '1 周', period_1mo: '1 个月', period_1y: '1 年', roleTypeLabel: '类型', vipDurationLabel: '时长', noExpiry: '永不过期', vipNoExpiry: '永不过期', vipExpires: '到期', vipExpired: '已过期'
+  }, 'zh-TW': {
+    profileImage: '個人資料照片', paymentProcessing: '已收到付款，存取權限仍在更新。請稍後重新整理。', resetProfile: '重設個人資料', period_1d: '1 天', loading: '正在載入應用程式...', locationRequired: '需要位置權限', locationMessage: '使用「附近」功能必須獲得位置權限。請在瀏覽器或 Telegram 設定中啟用位置存取並重新啟動應用程式。', accessDenied: '存取被拒', underageMessage: '本應用程式僅限成年人使用。由於年齡限制，該帳戶已被鎖定。', completeProfile: '完善您的個人資料', profileWarning: '警告：此資訊未來無法更改。此處填寫的內容會影響您可以看到和互動的使用者。', dob: '出生日期：', imA: '我是', seeking: '尋找', man: '男性', woman: '女性', nonBinary: '非二元性別', men: '男性', women: '女性', everyone: '所有人', height: '身高：', selectHeight: '選擇身高', weight: '體重：', selectWeight: '選擇體重', tapToChange: '點擊更改您的偏好：', mode: '模式：', browsingOnly: '僅瀏覽', onlineOnly: '僅線上', meetUp: '見面中', saveProfile: '儲存資料並繼續', whosNearby: '附近的人', filter: '篩選', refresh: '重新整理', grid: '網格', chat: '聊天', map: '地圖', wallet: '錢包', filterUsers: '篩選使用者', ageRange: '年齡範圍', preferenceMatcher: '偏好匹配器', rolePreference: '角色偏好', safetyPreference: '安全偏好', playstylePreference: '風格偏好', groupSize: '群組人數', ageHidden: '年齡已隱藏', ageShown: '年齡已顯示', expires: '到期時間：', sendMessage: '傳送訊息', iGotStuff: '我有貨', unlockPreferencePrompt: '更改個人資料與偏好需要支付 1000 Telegram Stars。是否繼續支付？', invisiblePrompt: '隱身需要訂閱 30 天，費用為 3000 Telegram Stars。是否繼續支付？', hideAgePrompt: '隱藏年齡需要訂閱 30 天，費用為 1000 Telegram Stars。是否繼續支付？', filterSubPrompt: '自訂此篩選條件需要訂閱。是否繼續支付？', paymentCancelled: '付款已取消或失敗。', errorSaving: '儲存資料出錯：', fillAll: '請填寫所有必填問題以繼續。', 'Versatile': '0.5 (不分)', 'Top': '1 (頂)', 'Bottom': '0 (底)', 'Side': 'Side (邊緣)', 'VT': '不分 / 頂', 'VB': '不分 / 底', 'Safe': 'Safe (戴套)', 'Raw': 'Raw (無套)', 'Clean': '不使用毒品', 'Party': 'Party (嗨藥/煙)', 'Party✓': 'Party✓', '1on1_setup': '單對單 (僅限1on1)', 'group_setup': '群組 (僅限群組)', 'DoesntMatter_setup': '無所謂', '1on1': '單對單', 'group': '群組', 'DoesntMatter': '無所謂', 'Host': '提供場地 (Host)', 'Travel': '上門 (Travel)', 'Off': '關閉', 'Anywhere': '任意', 'Role': '角色', 'Safety': '安全', 'Playstyle': '風格', 'How Many': '人數', 'Where': '地點', you: '你', away: '遠', online: '在線', offline: '離線', mAgo: '{n}分鐘前', hAgo: '{n}小時前', dAgo: '{n}天前', m2m: '男找男 (M2M)', admin: '管理員', unsubscribed: '未訂閱', subscribedUntil: '已訂閱至 {d}', expired: '已過期', privateNote: '私密備註', notePlaceholder: '私密備註 (最多100字)', gamesApps: '遊戲和應用', selectedUser: '已選中用戶: {n}', resetFailed: '重置失敗。', vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理選單', adminVipList: '管理員 / VIP 列表', owner: '擁有者', addRole: '新增', removeRole: '移除', roleUsernamePlaceholder: '用戶名（不含 @）', roleUpdateFailed: '更新失敗。', ownerImmutable: '擁有者角色無法更改。', noRolesYet: '暫無管理員或 VIP。', close: '關閉', period_1w: '1 週', period_1mo: '1 個月', period_1y: '1 年', roleTypeLabel: '類型', vipDurationLabel: '時長', noExpiry: '永不過期', vipNoExpiry: '永不過期', vipExpires: '到期', vipExpired: '已過期'
+  }, 'ja': {
+    profileImage: 'プロフィール画像', paymentProcessing: '支払いを受け付けました。アクセス権を更新中です。しばらくしてから再読み込みしてください。', resetProfile: 'プロフィールをリセット', period_1d: '1 日', loading: 'アプリを読み込んでいます...', locationRequired: '位置情報のアクセスが必要です', locationMessage: '位置情報の許可が必須です。ブラウザまたは Telegram の設定で位置情報を有効にし、アプリを再起動してください。', accessDenied: 'アクセスが拒否されました', underageMessage: 'このアプリは成人向けです。年齢制限により、このアカウントのアクセスはロックされました。', completeProfile: 'プロフィールを完成させる', profileWarning: '警告：これは後から変更できません。ここで入力した情報は、表示・交流できる相手に影響します。', dob: '生年月日：', imA: '私は', seeking: '探しています：', man: '男性', woman: '女性', nonBinary: 'ノンバイナリー', men: '男性', women: '女性', everyone: 'すべての人', height: '身長：', selectHeight: '身長を選択', weight: '体重：', selectWeight: '体重を選択', tapToChange: 'タップして好みを変更：', mode: 'モード：', browsingOnly: '閲覧のみ', onlineOnly: 'オンラインのみ', meetUp: 'ミートアップ', saveProfile: 'プロフィールを保存して続ける', whosNearby: '近くの人', filter: 'フィルター', refresh: '更新', grid: 'グリッド', chat: 'チャット', map: 'マップ', wallet: 'ウォレット', filterUsers: 'ユーザーをフィルター', ageRange: '年齢層', preferenceMatcher: '好みマッチング', rolePreference: 'ロールの好み', safetyPreference: '安全の好み', playstylePreference: 'プレイスタイルの好み', groupSize: 'グループサイズ', ageHidden: '年齢非表示', ageShown: '年齢表示', expires: '有効期限：', sendMessage: 'メッセージを送る', iGotStuff: '持ってるよ', unlockPreferencePrompt: 'プロフィールの変更には1000 Starsが必要です。', invisiblePrompt: '透明化には3000 Starsが必要です。', hideAgePrompt: '年齢非表示には1000 Starsが必要です。', filterSubPrompt: 'フィルターのカスタマイズにはサブスクリプションが必要です。', paymentCancelled: '支払いがキャンセルされました。', errorSaving: 'エラー：', fillAll: 'すべての必須項目を入力してください。', 'Versatile': 'リバ (Vers)', 'Top': 'タチ (Top)', 'Bottom': 'ネコ (Btm)', 'Side': 'サイド (Side)', 'VT': 'リバ/タチ (VT)', 'VB': 'リバ/ネコ (VB)', 'Safe': 'ゴムあり (Safe)', 'Raw': '生/中出し (Raw)', 'Clean': '薬物なし', 'Party': 'ケミ (Party)', 'Party✓': 'Party✓', '1on1_setup': '1対1のみ', 'group_setup': 'グループのみ', 'DoesntMatter_setup': 'こだわらない', '1on1': '1対1', 'group': 'グループ', 'DoesntMatter': 'こだわらない', 'Host': '部屋あり (Host)', 'Travel': '訪問 (Travel)', 'Off': 'オフ', 'Anywhere': 'どこでも', 'Role': '役割', 'Safety': '安全', 'Playstyle': 'スタイル', 'How Many': '人数', 'Where': '場所', you: 'あなた', away: '先', online: 'オンライン', offline: 'オフライン', mAgo: '{n}分前', hAgo: '{n}時間前', dAgo: '{n}日前', m2m: '男×男 (M2M)', admin: '管理者', unsubscribed: '未購読', subscribedUntil: '購読期限: {d}', expired: '期限切れ', privateNote: 'プライベートメモ', notePlaceholder: 'プライベートメモ（最大100文字）', gamesApps: 'ゲーム&アプリ', selectedUser: '選択したユーザー: {n}', resetFailed: 'リセットに失敗しました。', vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '管理メニュー', adminVipList: '管理者 / VIP リスト', owner: 'オーナー', addRole: '追加', removeRole: '削除', roleUsernamePlaceholder: 'ユーザー名（@なし）', roleUpdateFailed: '更新に失敗しました。', ownerImmutable: 'オーナー権限は変更できません。', noRolesYet: '管理者または VIP はまだいません。', close: '閉じる', period_1w: '1 週間', period_1mo: '1 か月', period_1y: '1 年', roleTypeLabel: '種類', vipDurationLabel: '期間', noExpiry: '無期限', vipNoExpiry: '無期限', vipExpires: '有効期限', vipExpired: '期限切れ'
+  }, 'ko': {
+    profileImage: '프로필 사진', paymentProcessing: '결제가 확인되었습니다. 이용 권한이 업데이트 중입니다. 잠시 후 새로고침해 주세요.', resetProfile: '프로필 초기화', period_1d: '1일', loading: '앱 로딩 중...', locationRequired: '위치 접근 권한 필요', locationMessage: '위치 권한이 필수입니다. 브라우저 또는 Telegram 설정에서 위치 접근을 허용하고 앱을 다시 시작하세요.', accessDenied: '접근 거부됨', underageMessage: '이 앱은 성인 전용입니다. 연령 제한으로 이 계정은 잠겼습니다.', completeProfile: '프로필 완성하기', profileWarning: '경고: 이는 나중에 변경할 수 없습니다. 여기 입력한 정보는 볼 수 있고 상호작용할 수 있는 상대에게 영향을 줍니다.', dob: '생년월일:', imA: '나는', seeking: '찾는 대상:', man: '남성', woman: '여성', nonBinary: '논바이너리', men: '남성', women: '여성', everyone: '모두', height: '키:', selectHeight: '키 선택', weight: '체중:', selectWeight: '체중 선택', tapToChange: '탭하여 선호도 변경:', mode: '모드:', browsingOnly: '브라우징 전용', onlineOnly: '온라인 전용', meetUp: '만남', saveProfile: '프로필 저장 및 계속', whosNearby: '내 주변', filter: '필터', refresh: '새로고침', grid: '그리드', chat: '채팅', map: '지도', wallet: '지갑', filterUsers: '사용자 필터', ageRange: '연령대', preferenceMatcher: '취향 매칭', rolePreference: '포지션 선호', safetyPreference: '안전 선호', playstylePreference: '플레이스타일 선호', groupSize: '그룹 인원', ageHidden: '나이 숨김', ageShown: '나이 표시', expires: '만료일:', sendMessage: '메시지 보내기', iGotStuff: '나 있음', unlockPreferencePrompt: '프로필 변경 1000 Stars 결제?', invisiblePrompt: '숨김 모드 3000 Stars 결제?', hideAgePrompt: '나이 숨기기 1000 Stars 결제?', filterSubPrompt: '필터 변경 구독 필요.', paymentCancelled: '결제 취소됨.', errorSaving: '오류:', fillAll: '필수 항목을 입력해주세요.', 'Versatile': '올 (Vers)', 'Top': '탑 (Top)', 'Bottom': '바텀 (Btm)', 'Side': '사이드 (Side)', 'VT': '버스/탑 (VT)', 'VB': '버스/바텀 (VB)', 'Safe': '안전/콘돔 (Safe)', 'Raw': '노콘 (Raw)', 'Clean': '약물 사용 안 함', 'Party': '파티/약 (Party)', 'Party✓': 'Party✓', '1on1_setup': '1대1 (전용)', 'group_setup': '그룹 (전용)', 'DoesntMatter_setup': '상관없음', '1on1': '1대1', 'group': '그룹', 'DoesntMatter': '상관없음', 'Host': '호스트 (방 있음)', 'Travel': '이동가능 (Travel)', 'Off': '꺼짐', 'Anywhere': '상관없음', 'Role': '포지션', 'Safety': '안전', 'Playstyle': '스타일', 'How Many': '인원', 'Where': '장소', you: '나', away: '거리', online: '온라인', offline: '오프라인', mAgo: '{n}분 전', hAgo: '{n}시간 전', dAgo: '{n}일 전', m2m: '남↔남 (M2M)', admin: '관리자', unsubscribed: '미구독', subscribedUntil: '구독 만료: {d}', expired: '만료됨', privateNote: '개인 메모', notePlaceholder: '개인 메모 (최대 100자)', gamesApps: '게임 & 앱', selectedUser: '선택한 사용자: {n}', resetFailed: '초기화에 실패했습니다.', vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: '관리자 메뉴', adminVipList: '관리자 / VIP 목록', owner: '소유자', addRole: '추가', removeRole: '삭제', roleUsernamePlaceholder: '사용자명 (@ 제외)', roleUpdateFailed: '업데이트 실패.', ownerImmutable: '소유자 권한은 변경할 수 없습니다.', noRolesYet: '아직 관리자나 VIP가 없습니다.', close: '닫기', period_1w: '1주', period_1mo: '1개월', period_1y: '1년', roleTypeLabel: '유형', vipDurationLabel: '기간', noExpiry: '만료 없음', vipNoExpiry: '만료 없음', vipExpires: '만료', vipExpired: '만료됨'
+  }, 'ru': {
+    profileImage: 'Фото профиля', paymentProcessing: 'Платёж получен, доступ ещё обновляется. Обновите страницу немного позже.', resetProfile: 'Сбросить профиль', period_1d: '1 день', loading: 'Загрузка...', locationRequired: 'Требуется геолокация', locationMessage: 'Разрешение на геолокацию обязательно. Включите доступ к местоположению в браузере или настройках Telegram и перезапустите приложение.', accessDenied: 'Доступ запрещен', underageMessage: 'Приложение только для взрослых. Доступ к этому аккаунту заблокирован из-за возрастных ограничений.', completeProfile: 'Заполните профиль', profileWarning: 'Предупреждение: это нельзя изменить. Введённые здесь данные влияют на то, кого вы видите и с кем взаимодействуете.', dob: 'Дата рождения:', imA: 'Я', seeking: 'ищу', man: 'мужчину', woman: 'женщину', nonBinary: 'небинарную', men: 'мужчин', women: 'женщин', everyone: 'всех', height: 'Рост:', selectHeight: 'Выберите рост', weight: 'Вес:', selectWeight: 'Выберите вес', tapToChange: 'нажмите, чтобы изменить:', mode: 'Режим:', browsingOnly: 'Только просмотр', onlineOnly: 'Только онлайн', meetUp: 'Встреча', saveProfile: 'Сохранить', whosNearby: 'Рядом', filter: 'Фильтр', refresh: 'Обновить', grid: 'Сетка', chat: 'Чат', map: 'Карта', wallet: 'Кошелек', filterUsers: 'Фильтры', ageRange: 'Возраст', preferenceMatcher: 'Подбор по предпочтениям', rolePreference: 'Роль', safetyPreference: 'Безопасность', playstylePreference: 'Стиль', groupSize: 'Размер группы', ageHidden: 'Возраст скрыт', ageShown: 'Возраст виден', expires: 'Истекает:', sendMessage: 'Сообщение', iGotStuff: 'У меня есть стафф', unlockPreferencePrompt: 'Изменить профиль за 1000 Stars?', invisiblePrompt: 'Невидимка за 3000 Stars?', hideAgePrompt: 'Скрыть возраст за 1000 Stars?', filterSubPrompt: 'Требуется подписка на фильтры.', paymentCancelled: 'Оплата отменена.', errorSaving: 'Ошибка:', fillAll: 'Заполните все поля.', 'Versatile': 'Универсал (Vers)', 'Top': 'Актив (Top)', 'Bottom': 'Пассив (Btm)', 'Side': 'Без пенетрации (Side)', 'VT': 'Универсал/Актив (VT)', 'VB': 'Универсал/Пассив (VB)', 'Safe': 'С резинкой (Safe)', 'Raw': 'Без резинки (Raw)', 'Clean': 'Без наркотиков', 'Party': 'Химсекс (Party)', 'Party✓': 'Party✓', '1on1_setup': '1 на 1 (только)', 'group_setup': 'группа (только)', 'DoesntMatter_setup': 'Неважно', '1on1': '1 на 1', 'group': 'группа', 'DoesntMatter': 'Неважно', 'Host': 'Принимаю (Host)', 'Travel': 'Приеду (Travel)', 'Off': 'Выкл', 'Anywhere': 'Везде', 'Role': 'Роль', 'Safety': 'Безопасность', 'Playstyle': 'Стиль', 'How Many': 'Сколько', 'Where': 'Где', you: 'Вы', away: 'от вас', online: 'Онлайн', offline: 'Офлайн', mAgo: '{n} мин назад', hAgo: '{n} ч назад', dAgo: '{n} дн назад', m2m: 'М+М (M2M)', admin: 'Админ', unsubscribed: 'Без подписки', subscribedUntil: 'Подписка до {d}', expired: 'Истекла', privateNote: 'Личная заметка', notePlaceholder: 'Личная заметка (макс. 100 симв.)', gamesApps: 'Игры и приложения', selectedUser: 'Выбран пользователь: {n}', resetFailed: 'Ошибка сброса.', vip: 'VIP', vipUnlimited: 'VIP · ∞', adminMenu: 'Меню админа', adminVipList: 'Список админ / VIP', owner: 'Владелец', addRole: 'Добавить', removeRole: 'Удалить', roleUsernamePlaceholder: 'имя пользователя (без @)', roleUpdateFailed: 'Ошибка обновления.', ownerImmutable: 'Роль владельца изменить нельзя.', noRolesYet: 'Пока нет админов или VIP.', close: 'Закрыть', period_1w: '1 неделя', period_1mo: '1 месяц', period_1y: '1 год', roleTypeLabel: 'Тип', vipDurationLabel: 'Срок', noExpiry: 'Без срока', vipNoExpiry: 'Без срока', vipExpires: 'Истекает', vipExpired: 'Истёк'
   }
 };
 
@@ -2462,15 +2348,11 @@ const formatTagText = (str: string) => {
 };
 
 // Tag-match helpers: when viewing another user's card, a tag lights up only if
-// it matches the viewer's own preference filter. Versatile matches all roles
-// except Side; "Doesn't matter"/Anywhere (or Off/null) matches everything.
-const tagMatchesRole = (filterVal: string | null, userRole: string | null) => {
-  if (!filterVal || filterVal === 'Off') return true;
-  if (filterVal === 'Versatile') return userRole !== 'Side';
-  if (filterVal === 'VT') return userRole === 'Versatile' || userRole === 'Top';
-  if (filterVal === 'VB') return userRole === 'Versatile' || userRole === 'Bottom';
-  return filterVal === userRole;
-};
+// it matches the viewer's own preference filter. "Versatile"/"Doesn't matter"
+// (or Off/null) matches everything. Role matching is shared with the grid
+// filter so a pill cannot dim on a profile the filter let through.
+const tagMatchesRole = (filterVal: string | null, userRole: string | null) =>
+  matchesRoleFilter(filterVal, userRole);
 const tagMatchesSafety = (filterVal: string | null, userPref: string | null) => {
   if (!filterVal || filterVal === 'Off') return true;
   return filterVal === userPref;
@@ -2488,33 +2370,17 @@ const tagMatchesWhere = (filterVal: string | null, userWhere: string | null) => 
 
 const calculateAge = (dobString?: string | null) => {
   if (!dobString) return null;
-  try {
-    const birthDate = new Date(dobString);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
-  } catch {
-    return null;
+  const birthDate = new Date(dobString);
+  // An unreadable date yields NaN and a future date yields a negative age;
+  // both used to reach the age filter and the card, so reject them here.
+  if (!Number.isFinite(birthDate.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const m = today.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
   }
-};
-
-const parseHeightMeters = (height?: string | null): number | null => {
-  if (!height) return null;
-  const m = String(height).match(/(\d+(?:\.\d+)?)\s*m/i);
-  if (m) {
-    const v = parseFloat(m[1]);
-    return v >= 0.5 && v <= 3 ? v : null;
-  }
-  const cm = String(height).match(/(\d+(?:\.\d+)?)\s*cm/i);
-  if (cm) {
-    const v = parseFloat(cm[1]);
-    return v >= 50 && v <= 300 ? v / 100 : null;
-  }
-  return null;
+  return age >= 0 && age <= 120 ? age : null;
 };
 
 const getZodiacSignEmoji = (dobString?: string | null) => {
@@ -2542,19 +2408,18 @@ const getZodiacSignEmoji = (dobString?: string | null) => {
 
 const formatLastSeenBigUnit = (isoString?: string | null) => {
   if (!isoString) return 'offline';
-  try {
-    const date = new Date(isoString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return 'online';
-    if (diffMins < 60) return `mAgo:${diffMins}`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `hAgo:${diffHours}`;
-    return `dAgo:${Math.floor(diffHours / 24)}`;
-  } catch {
-    return 'offline';
-  }
+  const date = new Date(isoString);
+  // Invalid dates used to render "dAgo:NaN"; a clock skew into the future now
+  // reads as online rather than as a negative counter.
+  if (!Number.isFinite(date.getTime())) return 'offline';
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 1) return 'online';
+  if (diffMins < 60) return `mAgo:${diffMins}`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `hAgo:${diffHours}`;
+  return `dAgo:${Math.floor(diffHours / 24)}`;
 };
 
 // Render a formatLastSeenBigUnit token with the current language
@@ -3816,8 +3681,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     const lastRefreshTime = Number(localStorage.getItem(lastRefreshKey) || 0);
     const now = Date.now();
     if (now - lastRefreshTime < 5 * 60 * 1000) return;
-    localStorage.setItem(lastRefreshKey, now.toString());
-    await fetchUsersData();
+    // Record the throttle only after a successful fetch. Writing it first meant
+    // one network error locked the refresh button out for five minutes, so a
+    // user with an empty deck could not retry.
+    const refreshed = await fetchUsersData();
+    if (refreshed) localStorage.setItem(lastRefreshKey, now.toString());
   };
 
   const handleToggleFilterDropdown = () => setShowFilterDropdown(!showFilterDropdown);
@@ -5230,14 +5098,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     if ((filterAccessActive || hkmoMenOnlyFilterLocked) &&
         !matchesGenderFilter(effectiveFilterGenderVals, user.gender)) return false;
     if (filterAgeOn) { const age = typeof user.age === 'number' ? user.age : calculateAge(user.dob); if (age === null || age < filterAgeMin || age > filterAgeMax) return false; }
-    if (filterHeightOn) { const h = parseHeightMeters(user.height); if (h === null || h < filterHeightMin || h > filterHeightMax) return false; }
+    if (filterHeightOn) { if (!matchesHeightFilter(user.height, filterHeightMin, filterHeightMax)) return false; }
     const userIsManSeekingMan = user.gender === 'man' && user.seeking === 'men';
     if (filterPrefMatcherOn && userIsManSeekingMan) {
-      if (filterRoleVal && filterRoleVal !== 'Off') {
-        if (filterRoleVal === 'VT') { if (user.role_pref !== 'Versatile' && user.role_pref !== 'Top') return false; }
-        else if (filterRoleVal === 'VB') { if (user.role_pref !== 'Versatile' && user.role_pref !== 'Bottom') return false; }
-        else { if (user.role_pref !== filterRoleVal && user.role_pref !== 'Versatile') return false; }
-      }
+      if (!matchesRoleFilter(filterRoleVal, user.role_pref)) return false;
       if (filterSafetyVal && filterSafetyVal !== 'Off') { if (user.safety_pref !== filterSafetyVal) return false; }
       if (filterPlaystyleVal && filterPlaystyleVal !== 'Off') {
         if (filterPlaystyleVal === 'Party') { if (user.playstyle_pref !== 'Party' && user.playstyle_pref !== 'Party✓') return false; }
@@ -5458,12 +5322,13 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
 
   // On app load: read ALL existing private notes from Telegram CloudStorage
   // (falling back to localStorage) so each profile card shows its saved note.
-  const NOTE_PREFIX = 'whos_nearby_private_note_';
+  const NOTE_PREFIX = PRIVATE_NOTE_PREFIX;
   useEffect(() => {
+    const viewerId = currentUser?.id;
     const hydrate = (k: string, val: string | null | undefined) => {
       const text = parseNotePayload(val);
       if (text === null) return;
-      const targetId = k.slice(NOTE_PREFIX.length).split('_').slice(1).join('_');
+      const targetId = parsePrivateNoteTargetId(k, viewerId || '');
       if (!targetId) return;
       setNotesMap((m) => (m[targetId] === text ? m : { ...m, [targetId]: text }));
     };
@@ -5531,7 +5396,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
 
   const noteKeyFor = (targetId: string | undefined) => {
     const viewerId = currentUser?.id || localStorage.getItem('whos_nearby_user_id') || 'anon';
-    return `whos_nearby_private_note_${viewerId}_${targetId}`;
+    return buildPrivateNoteKey(viewerId, targetId || '') || '';
   };
 
   // Private notes are stored ONLY in Telegram CloudStorage (bot-scoped, per-user)

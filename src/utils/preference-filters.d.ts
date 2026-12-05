@@ -51,6 +51,11 @@ export function nextFilterCycleValue(
   options: readonly string[],
 ): string | null;
 
+export function matchesRoleFilter(
+  filterValue: string | null | undefined,
+  profileRole: string | null | undefined,
+): boolean;
+
 export function matchesPlaystyleFilter(
   filterValue: string | null,
   profileValue: string | null,

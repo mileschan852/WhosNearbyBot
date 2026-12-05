@@ -84,6 +84,25 @@ export function nextFilterCycleValue(current, options) {
   return index < 0 || index === options.length - 1 ? null : options[index + 1];
 }
 
+/**
+ * Role matching, shared by the grid filter and the role pill on a profile card.
+ *
+ * A profile whose own role is Versatile matches every role filter, because it
+ * is willing to play either part. VT/VB mean "Top or Versatile" and "Bottom or
+ * Versatile". The pill used to apply a different rule, so with filter "Top" a
+ * Versatile profile passed the filter but its pill rendered dimmed, and with
+ * filter "Versatile" every non-Versatile pill lit up on profiles the filter had
+ * already removed. This is the rule the filter has always used; the pill now
+ * follows it.
+ */
+export function matchesRoleFilter(filterValue, profileRole) {
+  if (!filterValue || filterValue === 'Off') return true;
+  if (profileRole === 'Versatile') return true;
+  if (filterValue === 'VT') return profileRole === 'Top';
+  if (filterValue === 'VB') return profileRole === 'Bottom';
+  return filterValue === profileRole;
+}
+
 export function matchesPlaystyleFilter(filterValue, profileValue) {
   if (!filterValue || filterValue === 'Off') return true;
   if (filterValue === 'Party') return profileValue === 'Party' || profileValue === 'Party✓';

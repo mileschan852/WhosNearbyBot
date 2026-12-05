@@ -7,6 +7,7 @@ import {
   type DailySwipeProgress,
 } from '../../utils/daily-swipe-session.js';
 import { hasUploadedMainProfileImage } from '../../utils/profile-image.js';
+import { resolveGridVisibility } from '../../utils/invisibility-expiry.js';
 
 interface DailySwipeModuleProps {
   users: UserProfile[];
@@ -91,7 +92,9 @@ export default function DailySwipeModule({
     () => users
       .filter((user) =>
         user.id !== accountId &&
-        user.grid_visible !== false &&
+        // An invisibility pass that has already expired should not keep the
+        // profile out of the deck; resolve it the same way the grid does.
+        resolveGridVisibility(user.grid_visible, user.invisible_expiry) &&
         user.known_review_state_known === true &&
         user.known_reviewed !== true &&
         hasUploadedMainProfileImage(user.avatar),
