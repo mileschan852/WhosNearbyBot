@@ -10,7 +10,6 @@ import {
   getFlyingMessageNoticeAfterMessage,
   getFlyingMessagePurchaseResolution,
   getPurchaseFulfillmentOutcome,
-  getRafflePurchaseOutcome,
   shouldAutoDismissFlyingMessageNotice,
   shouldPersistFlyingMessageOutcome,
 } from '../src/utils/purchase-fulfillment.js';
@@ -22,7 +21,7 @@ const flyingMessage = {
   id: 'flying-message-1',
   tg_id: '123456',
   text: 'Hello nearby',
-  from_name: 'Raffle',
+  from_name: 'Nearby user',
   created_at: '2026-10-11T00:00:00.000Z',
   audience_bot: 'botA',
 };
@@ -212,34 +211,5 @@ test('a confirmed flying message clears only the unchanged submitted draft', () 
   assert.equal(
     getFlyingMessageDraftAfterOutcome('My edited draft', 'Hello nearby', 'fulfilled'),
     'My edited draft',
-  );
-});
-
-test('only the matching Worker intent can report a terminal refund or rejection', () => {
-  assert.equal(
-    getRafflePurchaseOutcome('paid', intentId, { intentId, status: 'refunded' }),
-    'refunded',
-  );
-  assert.equal(
-    getRafflePurchaseOutcome('paid', intentId, { intentId, status: 'rejected' }),
-    'rejected',
-  );
-  assert.equal(
-    getRafflePurchaseOutcome('paid', intentId, {
-      intentId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-      status: 'refunded',
-    }),
-    'pending',
-  );
-  assert.equal(
-    getRafflePurchaseOutcome('paid', intentId, {
-      intentId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-      status: 'rejected',
-    }),
-    'pending',
-  );
-  assert.equal(
-    getPurchaseFulfillmentOutcome('paid', intentId, { intentId, status: 'refunded' }),
-    'pending',
   );
 });

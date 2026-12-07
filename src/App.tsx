@@ -12,10 +12,6 @@ import type {
   PaymentReviewCopy,
 } from './components/PaymentReviewPanel';
 import type {
-  RafflePaymentReviewCopy,
-  RafflePaymentReviewIntent,
-} from './components/RafflePaymentReviewPanel';
-import type {
   SpinOddsSlice,
   SpinPrizeKey,
   SpinResult,
@@ -686,6 +682,50 @@ const NEARBY_REFRESH_INTERVAL_MS = 15 * 60_000;
 const WORKER_REQUEST_TIMEOUT_MS = 12_000;
 
 type LangKey = 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'ru';
+
+// The language the user picked with the header button outranks the Telegram
+// locale on every later start, so a manual choice survives a reload.
+const LANG_STORAGE_KEY = 'whos_nearby_lang';
+const SUPPORTED_LANGS: readonly LangKey[] = ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'ru'];
+
+function readStoredLang(): LangKey | null {
+  try {
+    const raw = localStorage.getItem(LANG_STORAGE_KEY);
+    return SUPPORTED_LANGS.includes(raw as LangKey) ? (raw as LangKey) : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeLang(value: LangKey) {
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, value);
+  } catch {
+    /* a blocked storage must never break the language switch */
+  }
+}
+
+function resolveTelegramLang(code: string): LangKey {
+  const value = code.toLowerCase();
+  if (value.startsWith('zh')) {
+    return value.includes('tw') || value.includes('hk') || value.includes('hant')
+      ? 'zh-TW'
+      : 'zh-CN';
+  }
+  if (value.startsWith('ja')) return 'ja';
+  if (value.startsWith('ko')) return 'ko';
+  if (value.startsWith('ru')) return 'ru';
+  return 'en';
+}
+
+const LANG_MENU_LABELS: Record<LangKey, { name: string; aria: string }> = {
+  en: { name: 'English', aria: 'Language' },
+  'zh-CN': { name: '简体中文', aria: '语言' },
+  'zh-TW': { name: '繁體中文', aria: '語言' },
+  ja: { name: '日本語', aria: '言語' },
+  ko: { name: '한국어', aria: '언어' },
+  ru: { name: 'Русский', aria: 'Язык' },
+};
 type FilterRenewalLocation = 'filter_expiry_notice' | 'filter_access_prompt' | 'filter_option' | 'active_filter_subscription';
 type ProfileInterestCopy = {
   send: string;
@@ -795,7 +835,7 @@ const SCREEN_HELP_COPY: Record<LangKey, ScreenHelpCopy> = {
     swipe: { title: 'Swipe discovery', description: 'Swipe left or tap Pass to skip. Swipe right or tap Interested to send a heart. Today’s deck is available once per day.' },
     map: { title: 'Map', description: 'Move around the map and tap a profile marker to open that person’s profile.' },
     invisibility: { title: 'Go invisible', description: 'Tap Grid in the bottom bar to turn your profile visibility off. If Invisibility access is not active, the app will prompt you to activate or renew it. While invisible, other users will not see you in Grid or Map, even if your Map indicator is on. You will still see your own marker on your map.' },
-    star: { title: 'Star menu', description: 'Open the star button to see the raffle ticket and other configured features.' },
+    star: { title: 'Star menu', description: 'Open the star button to see the wheel and the other configured features.' },
     flying: { title: 'Flying message', description: 'Use the message bar below the navigation bar to send text that moves across the screen.' },
     navigation: { title: 'Bottom navigation', description: 'Grid and Map switch views. Chat opens the bot chat, and Wallet opens the wallet connection.' },
   },
@@ -1217,7 +1257,6 @@ const paymentReviewCopy: Record<LangKey, PaymentReviewCopy> = {
       edit_profile: 'Edit Profile Pass',
       change_filter: 'Filter Subscription',
       change_preference: 'Preference Change',
-      raffle_ticket: 'Raffle Ticket',
       flying_message: 'Flying Message',
     },
   },
@@ -1271,7 +1310,6 @@ const paymentReviewCopy: Record<LangKey, PaymentReviewCopy> = {
       edit_profile: '编辑个人资料通行证',
       change_filter: '筛选订阅',
       change_preference: '更改偏好',
-      raffle_ticket: '抽奖券',
       flying_message: '飞行消息',
     },
   },
@@ -1325,7 +1363,6 @@ const paymentReviewCopy: Record<LangKey, PaymentReviewCopy> = {
       edit_profile: '編輯個人資料通行證',
       change_filter: '篩選訂閱',
       change_preference: '更改偏好',
-      raffle_ticket: '抽獎券',
       flying_message: '飛行訊息',
     },
   },
@@ -1379,7 +1416,6 @@ const paymentReviewCopy: Record<LangKey, PaymentReviewCopy> = {
       edit_profile: 'プロフィール編集パス',
       change_filter: 'フィルター購読',
       change_preference: '設定変更',
-      raffle_ticket: '抽選チケット',
       flying_message: 'フライングメッセージ',
     },
   },
@@ -1433,7 +1469,6 @@ const paymentReviewCopy: Record<LangKey, PaymentReviewCopy> = {
       edit_profile: '프로필 수정 패스',
       change_filter: '필터 구독',
       change_preference: '선호도 변경',
-      raffle_ticket: '추첨 티켓',
       flying_message: '플라잉 메시지',
     },
   },
@@ -1487,149 +1522,7 @@ const paymentReviewCopy: Record<LangKey, PaymentReviewCopy> = {
       edit_profile: 'Доступ к редактированию профиля',
       change_filter: 'Подписка на фильтры',
       change_preference: 'Изменение предпочтений',
-      raffle_ticket: 'Билет розыгрыша',
       flying_message: 'Летающее сообщение',
-    },
-  },
-};
-
-const rafflePaymentReviewCopy: Record<LangKey, RafflePaymentReviewCopy> = {
-  en: {
-    title: 'Raffle payment recovery',
-    hint: 'Admin-only. Recover a missing ticket from its verified paid receipt, or refund a paid ticket with no issued ticket. No new charge is created.',
-    searchPlaceholder: 'Intent reference or Telegram user ID',
-    empty: 'No raffle payment intents found.',
-    issued: 'Ticket issued',
-    missing: 'No ticket issued',
-    fulfill: 'Issue missing ticket',
-    refund: 'Refund payment',
-    confirmRefund: 'This will refund the payment through the bot that received it. Continue?',
-    history: 'Recovery history',
-    noHistory: 'No recovery actions recorded.',
-    actionLabel: { fulfill: 'Issue ticket', refund: 'Refund' },
-    statusLabels: {
-      in_progress: 'In progress',
-      fulfilled: 'Ticket issued',
-      already_fulfilled: 'Already issued',
-      refunded: 'Refunded',
-      failed: 'Failed',
-      uncertain: 'Uncertain',
-      ineligible: 'Not eligible',
-    },
-  },
-  'zh-CN': {
-    title: '抽奖付款恢复',
-    hint: '仅管理员可用。可根据已验证的付款记录补发漏发的抽奖券，或退款给已付款但未出票的订单；不会再次扣款。',
-    searchPlaceholder: '订单参考号或 Telegram 用户 ID',
-    empty: '未找到抽奖付款记录。',
-    issued: '已出票',
-    missing: '未出票',
-    fulfill: '补发抽奖券',
-    refund: '退款',
-    confirmRefund: '将通过收款的机器人退款。是否继续？',
-    history: '恢复记录',
-    noHistory: '暂无恢复操作。',
-    actionLabel: { fulfill: '补发抽奖券', refund: '退款' },
-    statusLabels: {
-      in_progress: '处理中',
-      fulfilled: '已出票',
-      already_fulfilled: '已出票',
-      refunded: '已退款',
-      failed: '失败',
-      uncertain: '结果待确认',
-      ineligible: '不符合条件',
-    },
-  },
-  'zh-TW': {
-    title: '抽獎付款恢復',
-    hint: '僅管理員可用。可根據已驗證的付款紀錄補發漏發的抽獎券，或退款給已付款但未出票的訂單；不會再次扣款。',
-    searchPlaceholder: '訂單參考號或 Telegram 使用者 ID',
-    empty: '找不到抽獎付款紀錄。',
-    issued: '已出票',
-    missing: '未出票',
-    fulfill: '補發抽獎券',
-    refund: '退款',
-    confirmRefund: '將透過收款的機器人退款。要繼續嗎？',
-    history: '恢復紀錄',
-    noHistory: '目前沒有恢復操作。',
-    actionLabel: { fulfill: '補發抽獎券', refund: '退款' },
-    statusLabels: {
-      in_progress: '處理中',
-      fulfilled: '已出票',
-      already_fulfilled: '已出票',
-      refunded: '已退款',
-      failed: '失敗',
-      uncertain: '結果待確認',
-      ineligible: '不符合資格',
-    },
-  },
-  ja: {
-    title: '抽選支払いの復旧',
-    hint: '管理者専用。確認済みの支払い記録から未発行チケットを復旧するか、未発行の支払いを返金します。再請求は行いません。',
-    searchPlaceholder: '注文番号または Telegram ユーザー ID',
-    empty: '抽選の支払い記録がありません。',
-    issued: 'チケット発行済み',
-    missing: 'チケット未発行',
-    fulfill: 'チケットを発行',
-    refund: '返金',
-    confirmRefund: '受け取り元のボットを通じて返金します。続行しますか？',
-    history: '復旧履歴',
-    noHistory: '復旧操作はありません。',
-    actionLabel: { fulfill: 'チケット発行', refund: '返金' },
-    statusLabels: {
-      in_progress: '処理中',
-      fulfilled: '発行済み',
-      already_fulfilled: '発行済み',
-      refunded: '返金済み',
-      failed: '失敗',
-      uncertain: '結果未確認',
-      ineligible: '対象外',
-    },
-  },
-  ko: {
-    title: '추첨 결제 복구',
-    hint: '관리자 전용입니다. 확인된 결제 기록으로 누락된 티켓을 복구하거나, 티켓이 발급되지 않은 결제를 환불합니다. 다시 청구하지 않습니다.',
-    searchPlaceholder: '주문 참조 또는 Telegram 사용자 ID',
-    empty: '추첨 결제 기록이 없습니다.',
-    issued: '티켓 발급됨',
-    missing: '티켓 미발급',
-    fulfill: '누락된 티켓 발급',
-    refund: '결제 환불',
-    confirmRefund: '결제를 받은 봇을 통해 환불합니다. 계속할까요?',
-    history: '복구 기록',
-    noHistory: '복구 작업이 없습니다.',
-    actionLabel: { fulfill: '티켓 발급', refund: '환불' },
-    statusLabels: {
-      in_progress: '진행 중',
-      fulfilled: '발급됨',
-      already_fulfilled: '이미 발급됨',
-      refunded: '환불됨',
-      failed: '실패',
-      uncertain: '결과 확인 필요',
-      ineligible: '대상 아님',
-    },
-  },
-  ru: {
-    title: 'Восстановление платежей розыгрыша',
-    hint: 'Только для администраторов. Можно выдать пропущенный билет по подтверждённой оплате или вернуть оплату без билета. Повторного списания не будет.',
-    searchPlaceholder: 'Номер заказа или Telegram ID пользователя',
-    empty: 'Платежи розыгрыша не найдены.',
-    issued: 'Билет выдан',
-    missing: 'Билет не выдан',
-    fulfill: 'Выдать пропущенный билет',
-    refund: 'Вернуть оплату',
-    confirmRefund: 'Оплата будет возвращена через бота, который её получил. Продолжить?',
-    history: 'История восстановления',
-    noHistory: 'Действий по восстановлению пока нет.',
-    actionLabel: { fulfill: 'Выдать билет', refund: 'Возврат' },
-    statusLabels: {
-      in_progress: 'Выполняется',
-      fulfilled: 'Билет выдан',
-      already_fulfilled: 'Уже выдан',
-      refunded: 'Возвращено',
-      failed: 'Ошибка',
-      uncertain: 'Результат не подтверждён',
-      ineligible: 'Недоступно',
     },
   },
 };
@@ -1671,104 +1564,6 @@ function parsePaymentReviewPage(value: unknown): {
     };
   });
   return { payments, hasMore: page.hasMore };
-}
-
-const rafflePaymentUuidPattern =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function parseRafflePaymentReviewPage(value: unknown): {
-  intents: RafflePaymentReviewIntent[];
-  hasMore: boolean;
-} {
-  const page = value as { intents?: unknown; hasMore?: unknown } | null;
-  if (!page || !Array.isArray(page.intents) || typeof page.hasMore !== 'boolean') {
-    throw new Error('Invalid raffle recovery response');
-  }
-  const intents = page.intents.map((raw): RafflePaymentReviewIntent => {
-    const row = raw as Partial<RafflePaymentReviewIntent> | null;
-    if (!row ||
-        typeof row.intentId !== 'string' ||
-        !rafflePaymentUuidPattern.test(row.intentId) ||
-        typeof row.telegramId !== 'string' ||
-        !/^[0-9]{1,20}$/.test(row.telegramId) ||
-        (typeof row.bot !== 'string' ||
-          !/^(?:botA|botB|[a-z][a-z0-9_-]{0,31})$/.test(row.bot)) ||
-        typeof row.status !== 'string' ||
-        !/^[a-z][a-z0-9_-]{0,47}$/.test(row.status) ||
-        (row.updatedAt !== null &&
-          (typeof row.updatedAt !== 'string' || !Number.isFinite(Date.parse(row.updatedAt)))) ||
-        typeof row.ticketIssued !== 'boolean' ||
-        typeof row.canRetryFulfillment !== 'boolean' ||
-        typeof row.canRefund !== 'boolean' ||
-        !Array.isArray(row.recoveryHistory) ||
-        row.recoveryHistory.length > 5 ||
-        (row.ticketIssued && (row.canRetryFulfillment || row.canRefund)) ||
-        (row.canRetryFulfillment && row.status !== 'paid') ||
-        (row.canRefund && !['paid', 'refund_pending'].includes(row.status))) {
-      throw new Error('Invalid raffle recovery record');
-    }
-    const recoveryHistory = row.recoveryHistory.map((rawEvent) => {
-      const event = rawEvent as RafflePaymentReviewIntent['recoveryHistory'][number] | null;
-      if (!event ||
-          (event.action !== 'fulfill' && event.action !== 'refund') ||
-          typeof event.status !== 'string' ||
-          !/^[a-z][a-z0-9_-]{0,47}$/.test(event.status) ||
-          (event.outcome !== null &&
-            (typeof event.outcome !== 'string' || event.outcome.length > 140)) ||
-          (event.createdAt !== null &&
-            (typeof event.createdAt !== 'string' || !Number.isFinite(Date.parse(event.createdAt))))) {
-        throw new Error('Invalid raffle recovery history record');
-      }
-      return {
-        action: event.action,
-        status: event.status,
-        outcome: event.outcome,
-        createdAt: event.createdAt,
-      };
-    });
-    return {
-      intentId: row.intentId,
-      telegramId: row.telegramId,
-      bot: row.bot,
-      status: row.status,
-      updatedAt: row.updatedAt,
-      ticketIssued: row.ticketIssued,
-      canRetryFulfillment: row.canRetryFulfillment,
-      canRefund: row.canRefund,
-      recoveryHistory,
-    };
-  });
-  return { intents, hasMore: page.hasMore };
-}
-
-function parseRaffleRecoveryResult(value: unknown): {
-  requestId: string;
-  action: 'fulfill' | 'refund';
-  status: string;
-  outcome: string | null;
-} {
-  const result = value as {
-    requestId?: unknown;
-    action?: unknown;
-    status?: unknown;
-    outcome?: unknown;
-  } | null;
-  if (!result ||
-      typeof result.requestId !== 'string' ||
-      !rafflePaymentUuidPattern.test(result.requestId) ||
-      (result.action !== 'fulfill' && result.action !== 'refund') ||
-      typeof result.status !== 'string' ||
-      !['in_progress', 'fulfilled', 'already_fulfilled', 'refunded', 'failed', 'uncertain', 'ineligible'].includes(result.status) ||
-      (result.outcome !== null &&
-        (typeof result.outcome !== 'string' || result.outcome.length > 140))) {
-    throw new Error('Invalid raffle recovery result');
-  }
-  return {
-    requestId: result.requestId,
-    action: result.action,
-    status: result.status,
-    outcome: result.outcome,
-  };
 }
 
 function parsePassPaymentLookup(value: unknown): PassPaymentLookup {
@@ -1926,7 +1721,6 @@ const translations: Record<LangKey, Record<string, string>> = {
 type VipRoleDuration = '1_day' | '1_week' | '1_month' | '1_year' | 'none';
 type VipGrantNotice = { id: string; expiresAt: string | null };
 type RewardNotice = {
-  raffleRewards: { roundKey: string; prizeKey: 'vip' | 'filter' | 'invisible' | 'hide_age'; expiresAt: string }[];
   profileUpdateOfferAt: string | null;
   vipGrants: VipGrantNotice[];
 };
@@ -1934,17 +1728,6 @@ type RewardNotice = {
 function parseRewardNotice(value: unknown): RewardNotice | null {
   if (!value || typeof value !== 'object') return null;
   const notice = value as Record<string, unknown>;
-  const raffleRewards = Array.isArray(notice.raffleRewards)
-    ? notice.raffleRewards.filter((reward): reward is RewardNotice['raffleRewards'][number] => {
-        if (!reward || typeof reward !== 'object') return false;
-        const item = reward as Record<string, unknown>;
-        return typeof item.roundKey === 'string' &&
-          /^\d{4}-\d{2}$/.test(item.roundKey) &&
-          ['vip', 'filter', 'invisible', 'hide_age'].includes(String(item.prizeKey)) &&
-          typeof item.expiresAt === 'string' &&
-          Number.isFinite(Date.parse(item.expiresAt));
-      })
-    : [];
   const profileUpdateOfferAt =
     typeof notice.profileUpdateOfferAt === 'string' &&
     Number.isFinite(Date.parse(notice.profileUpdateOfferAt))
@@ -1964,9 +1747,8 @@ function parseRewardNotice(value: unknown): RewardNotice | null {
           : null,
       }))
     : [];
-  if (!raffleRewards.length && !profileUpdateOfferAt && !vipGrants.length) return null;
+  if (!profileUpdateOfferAt && !vipGrants.length) return null;
   return {
-    raffleRewards,
     profileUpdateOfferAt,
     vipGrants,
   };
@@ -1979,10 +1761,6 @@ const vipGrantCopy: Record<LangKey, {
   popupAckFailed: string;
   popupRetry: string;
   popupSaving: string;
-  rewardRaffleVip: string;
-  rewardFilter: string;
-  rewardInvisible: string;
-  rewardHideAge: string;
   rewardProfileUpdate: string;
   rewardVipGrant: string;
   vipGrantUntil: string;
@@ -1992,10 +1770,6 @@ const vipGrantCopy: Record<LangKey, {
   en: {
     popupTitle: 'Congratulations!',
     popupBody: 'You received these rewards:',
-    rewardRaffleVip: 'Raffle prize · VIP',
-    rewardFilter: 'Raffle prize · Filter access',
-    rewardInvisible: 'Raffle prize · Invisible',
-    rewardHideAge: 'Raffle prize · Hide age',
     rewardProfileUpdate: 'Free profile update',
     rewardVipGrant: 'VIP access',
     vipGrantUntil: 'until {d}',
@@ -2009,10 +1783,6 @@ const vipGrantCopy: Record<LangKey, {
   'zh-CN': {
     popupTitle: '恭喜！',
     popupBody: '你获得了以下奖励：',
-    rewardRaffleVip: '抽奖奖励 · VIP',
-    rewardFilter: '抽奖奖励 · 筛选权限',
-    rewardInvisible: '抽奖奖励 · 隐身',
-    rewardHideAge: '抽奖奖励 · 隐藏年龄',
     rewardProfileUpdate: '免费更新个人资料',
     rewardVipGrant: 'VIP 权限',
     vipGrantUntil: '有效期至 {d}',
@@ -2026,10 +1796,6 @@ const vipGrantCopy: Record<LangKey, {
   'zh-TW': {
     popupTitle: '恭喜！',
     popupBody: '你獲得了以下獎勵：',
-    rewardRaffleVip: '抽獎獎勵 · VIP',
-    rewardFilter: '抽獎獎勵 · 篩選權限',
-    rewardInvisible: '抽獎獎勵 · 隱身',
-    rewardHideAge: '抽獎獎勵 · 隱藏年齡',
     rewardProfileUpdate: '免費更新個人資料',
     rewardVipGrant: 'VIP 權限',
     vipGrantUntil: '有效期至 {d}',
@@ -2043,10 +1809,6 @@ const vipGrantCopy: Record<LangKey, {
   ja: {
     popupTitle: 'おめでとうございます！',
     popupBody: '次の特典を受け取りました：',
-    rewardRaffleVip: '抽選特典 · VIP',
-    rewardFilter: '抽選特典 · フィルター利用',
-    rewardInvisible: '抽選特典 · 非表示',
-    rewardHideAge: '抽選特典 · 年齢を隠す',
     rewardProfileUpdate: '無料プロフィール更新',
     rewardVipGrant: 'VIP アクセス',
     vipGrantUntil: '{d} まで',
@@ -2060,10 +1822,6 @@ const vipGrantCopy: Record<LangKey, {
   ko: {
     popupTitle: '축하합니다!',
     popupBody: '다음 보상을 받았습니다:',
-    rewardRaffleVip: '추첨 보상 · VIP',
-    rewardFilter: '추첨 보상 · 필터 이용',
-    rewardInvisible: '추첨 보상 · 숨김',
-    rewardHideAge: '추첨 보상 · 나이 숨기기',
     rewardProfileUpdate: '무료 프로필 업데이트',
     rewardVipGrant: 'VIP 이용 권한',
     vipGrantUntil: '{d}까지',
@@ -2077,10 +1835,6 @@ const vipGrantCopy: Record<LangKey, {
   ru: {
     popupTitle: 'Поздравляем!',
     popupBody: 'Вы получили следующие награды:',
-    rewardRaffleVip: 'Приз розыгрыша · VIP',
-    rewardFilter: 'Приз розыгрыша · Фильтры',
-    rewardInvisible: 'Приз розыгрыша · Невидимость',
-    rewardHideAge: 'Приз розыгрыша · Скрыть возраст',
     rewardProfileUpdate: 'Бесплатное обновление профиля',
     rewardVipGrant: 'Доступ VIP',
     vipGrantUntil: 'до {d}',
@@ -2514,8 +2268,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     active: false,
   });
   const filterAccessNoticeEventRef = useRef<string | null>(null);
-  const [raffleClock, setRaffleClock] = useState<number>(Date.now());
-  const [raffleServerOffset] = useState<number>(0);
+  const [uiClock, setRaffleClock] = useState<number>(Date.now());
+  const [uiServerOffset] = useState<number>(0);
   const [globalVipUntil, setGlobalVipUntil] = useState<number>(0);
   const [filterSubUntil, setFilterSubUntil] = useState<number>(0);
   const filterSubUntilRef = useRef<number>(0);
@@ -2526,7 +2280,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     paidUnlocked,
     filterAccessActive,
   } = getActiveAccessState({
-    now: raffleClock,
+    now: uiClock,
     isAdmin,
     isVipRole: isVip,
     vipExpiry,
@@ -2566,15 +2320,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [paymentsLoading, setPaymentsLoading] = useState(false);
   const [paymentsError, setPaymentsError] = useState('');
   const [paymentsSearch, setPaymentsSearch] = useState('');
-  const [rafflePaymentIntents, setRafflePaymentIntents] =
-    useState<RafflePaymentReviewIntent[]>([]);
-  const [rafflePaymentHasMore, setRafflePaymentHasMore] = useState(false);
-  const [rafflePaymentLoading, setRafflePaymentLoading] = useState(false);
-  const [rafflePaymentError, setRafflePaymentError] = useState('');
-  const [rafflePaymentSearch, setRafflePaymentSearch] = useState('');
-  const [raffleRecoveringIntentId, setRaffleRecoveringIntentId] = useState<string | null>(null);
-  const [raffleRecoveryNotice, setRaffleRecoveryNotice] = useState('');
-  const [raffleRecoveryError, setRaffleRecoveryError] = useState('');
   const [passLookupSearch, setPassLookupSearch] = useState('');
   const [passLookupSearchBy, setPassLookupSearchBy] =
     useState<PassPaymentSearchBy>('telegram_id');
@@ -2583,8 +2328,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [passLookupResult, setPassLookupResult] = useState<PassPaymentLookup | null>(null);
   const passPaymentLookupRequestRef = useRef(0);
   const paymentReviewRequestRef = useRef(0);
-  const rafflePaymentReviewRequestRef = useRef(0);
-  const raffleRecoveryRequestRef = useRef(0);
   useEffect(() => {
     if (!adminEditTargetId) return;
     if (!isAdmin) {
@@ -2650,8 +2393,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   // are bumped here so an in-flight response can never land on a fresh screen.
   const resetPaymentReviewState = () => {
     paymentReviewRequestRef.current += 1;
-    rafflePaymentReviewRequestRef.current += 1;
-    raffleRecoveryRequestRef.current += 1;
     passPaymentLookupRequestRef.current += 1;
     setShowPaymentReview(false);
     setPaymentRecords([]);
@@ -2659,14 +2400,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setPaymentsLoading(false);
     setPaymentsError('');
     setPaymentsSearch('');
-    setRafflePaymentIntents([]);
-    setRafflePaymentHasMore(false);
-    setRafflePaymentLoading(false);
-    setRafflePaymentError('');
-    setRafflePaymentSearch('');
-    setRaffleRecoveringIntentId(null);
-    setRaffleRecoveryNotice('');
-    setRaffleRecoveryError('');
     setPassLookupSearch('');
     setPassLookupSearchBy('telegram_id');
     setPassLookupLoading(false);
@@ -2734,6 +2467,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
 
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
   const [showScreenHelp, setShowScreenHelp] = useState(false);
+  const [showLangMenu, setShowLangMenu] = useState(false);
   const [hideNonMatchingUsers, setHideNonMatchingUsers] = useState<boolean>(false);
   const [filterAgeOn, setFilterAgeOn] = useState<boolean>(false);
   const [filterAgeMin, setFilterAgeMin] = useState<number>(18);
@@ -3057,7 +2791,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   }, [isReady, spinUserId, entry.id, flyingMessageEnabled]);
 
   // The clock drives paid-entitlement expiry checks AND two on-screen second
-  // counters (the raffle ticket countdown and the interest/flying cooldowns).
+  // counters (the interest and flying cooldowns).
   // Ticking every second when none of those is visible re-rendered this whole
   // screen for nothing, so the interval drops to 15s and only tightens to 1s
   // while something actually displays seconds.
@@ -3067,28 +2801,28 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     : NaN;
   const secondsVisible = Boolean(
     isGamesMenuOpen ||
-    (Number.isFinite(interestCooldownUntil) && interestCooldownUntil > raffleClock) ||
-    (flyingCooldownUntil > raffleClock),
+    (Number.isFinite(interestCooldownUntil) && interestCooldownUntil > uiClock) ||
+    (flyingCooldownUntil > uiClock),
   );
   secondsVisibleRef.current = secondsVisible;
   useEffect(() => {
     // Snap the clock forward the instant a counter appears so it never reads
     // stale for up to one coarse tick.
-    if (secondsVisible) setRaffleClock(Date.now() + raffleServerOffset);
-  }, [secondsVisible, raffleServerOffset]);
+    if (secondsVisible) setRaffleClock(Date.now() + uiServerOffset);
+  }, [secondsVisible, uiServerOffset]);
   useEffect(() => {
     let timer: number | undefined;
     const schedule = () => {
       timer = window.setTimeout(() => {
         if (document.visibilityState === 'visible') {
-          setRaffleClock(Date.now() + raffleServerOffset);
+          setRaffleClock(Date.now() + uiServerOffset);
         }
         schedule();
       }, secondsVisibleRef.current && document.visibilityState === 'visible' ? 1000 : 15_000);
     };
     schedule();
     return () => window.clearTimeout(timer);
-  }, [raffleServerOffset]);
+  }, [uiServerOffset]);
 
   useEffect(() => {
     if (!isReady || !spinUserId) return;
@@ -3270,12 +3004,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         const activeEntry = resolveAppEntry(config, startParam, window.location.search);
         setEntryId(activeEntry.id);
         const tgLangCode = (tgUser?.language_code || navigator.language || 'en').toLowerCase();
-        if (tgLangCode.startsWith('zh')) {
-          setLang(tgLangCode.includes('tw') || tgLangCode.includes('hk') || tgLangCode.includes('hant') ? 'zh-TW' : 'zh-CN');
-        } else if (tgLangCode.startsWith('ja')) { setLang('ja'); }
-        else if (tgLangCode.startsWith('ko')) { setLang('ko'); }
-        else if (tgLangCode.startsWith('ru')) { setLang('ru'); }
-        else { setLang('en'); }
+        setLang(readStoredLang() ?? resolveTelegramLang(tgLangCode));
         if (!window.Telegram?.WebApp?.initData) throw new Error('Open Who’s Nearby from Telegram to continue.');
         const authResponse = await workerPost('/api/auth');
         setIsTelegramPremium(authResponse.telegramPremium === true);
@@ -3651,7 +3380,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setProfileUpdateOfferError('');
     try {
       await workerPost('/api/rewards/ack', {
-        raffleAwards: notice?.raffleRewards.map(({ roundKey, prizeKey }) => ({ roundKey, prizeKey })) ?? [],
         vipGrantIds: notice?.vipGrants.map(({ id }) => id) ?? [],
         profileUpdateOfferAt,
         profileUpdateDecision: decision,
@@ -4041,7 +3769,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         allowActiveRenewal ? FILTER_EARLY_RENEWAL_PROMPT_COPY[lang] : t('filterSubPrompt'),
       );
       if (!status) return false;
-      const minimumExpiry = getMinimumFilterSubscriptionExpiry(raffleClock, filterSubUntilRef.current);
+      const minimumExpiry = getMinimumFilterSubscriptionExpiry(uiClock, filterSubUntilRef.current);
       let profile: UserProfile | null = null;
       let marker: PendingAccessRecheck | null = null;
       if (status === 'paid') {
@@ -4474,7 +4202,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     try {
       let subUntil = filterSubUntilRef.current;
       // Drop expired cached subscriptions so stale localStorage can't grant access.
-      if (subUntil && subUntil <= raffleClock) {
+      if (subUntil && subUntil <= uiClock) {
         subUntil = 0;
         try { localStorage.removeItem(FILTER_SUB_KEY); } catch {}
       }
@@ -4511,7 +4239,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const persistFilterPrefs = (next: any) => {
     try {
       if (!currentUser?.id) return;
-      if (!paidUnlocked && filterSubUntilRef.current <= raffleClock) return;
+      if (!paidUnlocked && filterSubUntilRef.current <= uiClock) return;
       const saved = { hideNonMatching: next.hideNonMatching !== undefined ? next.hideNonMatching : hideNonMatchingUsers, ageOn: next.ageOn !== undefined ? next.ageOn : filterAgeOn, ageMin: next.ageMin !== undefined ? next.ageMin : filterAgeMin, ageMax: next.ageMax !== undefined ? next.ageMax : filterAgeMax, heightOn: next.heightOn !== undefined ? next.heightOn : filterHeightOn, heightMin: next.heightMin !== undefined ? next.heightMin : filterHeightMin, heightMax: next.heightMax !== undefined ? next.heightMax : filterHeightMax, genderVals: next.genderVals !== undefined ? normalizeGenderFilterValues(next.genderVals) : filterGenderVals, prefMatcherOn: next.prefMatcherOn !== undefined ? next.prefMatcherOn : filterPrefMatcherOn, roleVal: next.roleVal !== undefined ? next.roleVal : filterRoleVal, safetyVal: next.safetyVal !== undefined ? next.safetyVal : filterSafetyVal, playstyleVal: next.playstyleVal !== undefined ? next.playstyleVal : filterPlaystyleVal, howManyVal: next.howManyVal !== undefined ? next.howManyVal : filterHowManyVal, whereVal: next.whereVal !== undefined ? next.whereVal : filterWhereVal };
       saveFilterPreferences(localStorage, currentUser.id, saved);
     } catch (e) { console.error('Persist filter prefs error:', e); }
@@ -4555,7 +4283,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     const activeUserDob = currentUser?.dob;
     if (!isReady || !activeUserId || !hideAge) return;
     const hideAgeUntil = hideAgeExpiry ? Date.parse(hideAgeExpiry) : 0;
-    const paidHideAgeActive = Number.isFinite(hideAgeUntil) && hideAgeUntil > raffleClock;
+    const paidHideAgeActive = Number.isFinite(hideAgeUntil) && hideAgeUntil > uiClock;
     if (paidUnlocked || paidHideAgeActive) return;
 
     setHideAgeNotice('ended');
@@ -4573,7 +4301,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       : previous);
     void workerPostRef.current('/api/profile', { profile: { hide_age: false } })
       .catch((error) => console.warn('Could not restore age visibility after entitlement expiry:', error));
-  }, [isReady, currentUser?.id, currentUser?.dob, hideAge, hideAgeExpiry, paidUnlocked, raffleClock]);
+  }, [isReady, currentUser?.id, currentUser?.dob, hideAge, hideAgeExpiry, paidUnlocked, uiClock]);
 
   useEffect(() => {
     const activeUserId = currentUser?.id;
@@ -4971,7 +4699,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       return false;
     }
     const existingCooldown = Date.parse(targetUser.interest_cooldown_until || '');
-    if (Number.isFinite(existingCooldown) && existingCooldown > raffleClock) {
+    if (Number.isFinite(existingCooldown) && existingCooldown > uiClock) {
       setInterestFeedback({ profileId: targetUser.id, state: 'cooldown' });
       return true;
     }
@@ -5475,102 +5203,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     }
   };
 
-  const loadRafflePaymentReview = async (
-    search = rafflePaymentSearch,
-    offset = 0,
-    append = false,
-  ) => {
-    const requestSequence = ++rafflePaymentReviewRequestRef.current;
-    const viewerId = currentUser?.id;
-    if (!viewerId || !isAdmin) return;
-    setRafflePaymentLoading(true);
-    setRafflePaymentError('');
-    try {
-      const result = await workerPost('/api/admin/raffle-payments', {
-        action: 'list',
-        search,
-        offset,
-      });
-      const page = parseRafflePaymentReviewPage(result);
-      if (requestSequence !== rafflePaymentReviewRequestRef.current ||
-          currentUser?.id !== viewerId ||
-          !isAdmin) return;
-      setRafflePaymentIntents((current) => {
-        if (!append) return page.intents;
-        const combined = new Map(current.map((intent) => [intent.intentId, intent]));
-        for (const intent of page.intents) combined.set(intent.intentId, intent);
-        return Array.from(combined.values());
-      });
-      setRafflePaymentHasMore(page.hasMore);
-    } catch (error) {
-      if (requestSequence === rafflePaymentReviewRequestRef.current &&
-          currentUser?.id === viewerId &&
-          isAdmin) {
-        console.error('Could not load raffle payment recovery records:', error);
-        setRafflePaymentError(formatAdminFailure(
-          error,
-          paymentReviewCopy[lang].loadError,
-        ));
-      }
-    } finally {
-      if (requestSequence === rafflePaymentReviewRequestRef.current) {
-        setRafflePaymentLoading(false);
-      }
-    }
-  };
-
-  const recoverRafflePayment = async (
-    intentId: string,
-    recoveryAction: 'fulfill' | 'refund',
-  ) => {
-    const viewerId = currentUser?.id;
-    if (!viewerId || !isAdmin || !showPaymentReview || raffleRecoveringIntentId) return;
-    const recoveryId = window.crypto?.randomUUID?.();
-    if (!recoveryId) {
-      setRaffleRecoveryError('Secure recovery requests are unavailable in this browser.');
-      setRaffleRecoveryNotice('');
-      return;
-    }
-
-    const requestSequence = ++raffleRecoveryRequestRef.current;
-    setRaffleRecoveringIntentId(intentId);
-    setRaffleRecoveryNotice('');
-    setRaffleRecoveryError('');
-    try {
-      const result = parseRaffleRecoveryResult(await workerPost('/api/admin/raffle-payments', {
-        action: 'recover',
-        intentId,
-        recoveryId,
-        recoveryAction,
-      }));
-      if (requestSequence !== raffleRecoveryRequestRef.current ||
-          currentUser?.id !== viewerId ||
-          !isAdmin ||
-          !showPaymentReview) return;
-      const resultLabel = rafflePaymentReviewCopy[lang].statusLabels[result.status] || result.status;
-      setRaffleRecoveryNotice(
-        `${rafflePaymentReviewCopy[lang].actionLabel[result.action]}: ${resultLabel}`,
-      );
-      await loadRafflePaymentReview(rafflePaymentSearch, 0, false);
-    } catch (error) {
-      if (requestSequence === raffleRecoveryRequestRef.current &&
-          currentUser?.id === viewerId &&
-          isAdmin &&
-          showPaymentReview) {
-        console.error('Could not recover raffle payment:', error);
-        setRaffleRecoveryError(formatAdminFailure(
-          error,
-          paymentReviewCopy[lang].loadError,
-        ));
-        await loadRafflePaymentReview(rafflePaymentSearch, 0, false);
-      }
-    } finally {
-      if (requestSequence === raffleRecoveryRequestRef.current) {
-        setRaffleRecoveringIntentId(null);
-      }
-    }
-  };
-
   const loadPassPaymentLookup = async (
     search = passLookupSearch,
     searchBy = passLookupSearchBy,
@@ -5624,12 +5256,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setPaymentRecords([]);
     setPaymentsHasMore(false);
     setPaymentsError('');
-    setRafflePaymentSearch('');
-    setRafflePaymentIntents([]);
-    setRafflePaymentHasMore(false);
-    setRafflePaymentError('');
-    setRaffleRecoveryNotice('');
-    setRaffleRecoveryError('');
     setPassLookupSearch('');
     setPassLookupSearchBy('telegram_id');
     setPassLookupLoading(false);
@@ -5638,7 +5264,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     passPaymentLookupRequestRef.current += 1;
     setShowPaymentReview(true);
     void loadAdminPayments('', 0, false);
-    void loadRafflePaymentReview('', 0, false);
   };
 
   const closePaymentReview = () => {
@@ -5677,7 +5302,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setVipGrantAcknowledgementError('');
     try {
       await workerPost('/api/rewards/ack', {
-        raffleAwards: notice.raffleRewards.map(({ roundKey, prizeKey }) => ({ roundKey, prizeKey })),
         vipGrantIds: notice.vipGrants.map(({ id }) => id),
       });
       setRewardNotice(null);
@@ -5832,9 +5456,9 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     ? Date.parse(activeProfile.interest_cooldown_until)
     : NaN;
   const activeInterestCoolingDown = Number.isFinite(activeInterestCooldownUntil) &&
-    activeInterestCooldownUntil > raffleClock;
+    activeInterestCooldownUntil > uiClock;
   const activeInterestCountdown = activeInterestCoolingDown
-    ? formatProfileInterestCountdown(activeInterestCooldownUntil - raffleClock)
+    ? formatProfileInterestCountdown(activeInterestCooldownUntil - uiClock)
     : '';
   const activeInterestButtonText = interestSendingTo === activeProfile?.id
     ? profileInterestCopy.sending
@@ -5901,12 +5525,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   };
   const rewardNoticeItems = rewardNotice
     ? [
-        ...rewardNotice.raffleRewards.map((reward) => {
-          if (reward.prizeKey === 'vip') return vipGrantCopy[lang].rewardRaffleVip;
-          if (reward.prizeKey === 'filter') return vipGrantCopy[lang].rewardFilter;
-          if (reward.prizeKey === 'invisible') return vipGrantCopy[lang].rewardInvisible;
-          return vipGrantCopy[lang].rewardHideAge;
-        }),
         ...rewardNotice.vipGrants.map((grant) => {
           const until = grant.expiresAt
             ? ` ${vipGrantCopy[lang].vipGrantUntil.replace('{d}', new Date(grant.expiresAt).toLocaleDateString())}`
@@ -6289,6 +5907,50 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           </h1>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', position: 'relative' }}>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              data-testid="button-language"
+              aria-label={LANG_MENU_LABELS[lang].aria}
+              aria-haspopup="listbox"
+              aria-expanded={showLangMenu}
+              title={LANG_MENU_LABELS[lang].aria}
+              onClick={() => {
+                setShowFilterDropdown(false);
+                setShowLangMenu((open) => !open);
+              }}
+              style={{ height: '36px', padding: '0 8px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '4px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 700 }}
+            >
+              <span aria-hidden="true">🌐</span>
+              <span>{lang === 'zh-CN' ? '简' : lang === 'zh-TW' ? '繁' : lang === 'ja' ? '日' : lang === 'ko' ? '한' : lang === 'ru' ? 'Ру' : 'EN'}</span>
+            </button>
+            {showLangMenu && (
+              <div
+                role="listbox"
+                aria-label={LANG_MENU_LABELS[lang].aria}
+                data-testid="menu-language"
+                style={{ position: 'absolute', top: '42px', right: 0, zIndex: 40, minWidth: '150px', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}
+              >
+                {SUPPORTED_LANGS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="option"
+                    aria-selected={lang === option}
+                    data-testid={`button-language-${option}`}
+                    onClick={() => {
+                      setLang(option);
+                      storeLang(option);
+                      setShowLangMenu(false);
+                    }}
+                    style={{ display: 'block', width: '100%', padding: '10px 12px', textAlign: 'left', background: lang === option ? '#2563eb' : 'transparent', border: 'none', borderBottom: '1px solid #2f2f2f', color: '#fff', fontSize: '13px', cursor: 'pointer' }}
+                  >
+                    {LANG_MENU_LABELS[option].name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {gridFilterEnabled && (
             <button
               type="button"
@@ -6615,7 +6277,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
               {isViewingSelf && (<div style={{ display: 'flex', width: '100%', justifyContent: 'center', marginBottom: '14px', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                 <button type="button" onClick={handleHideAgeToggle} style={{ padding: '8px 16px', backgroundColor: hideAge ? '#e11d48' : '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer' }}>{hideAge ? t('ageHidden') : t('ageShown')}</button>
                 {hideAgeExpiry && <span style={{ fontSize: '10px', color: '#888' }}>{t('expires')} {new Date(hideAgeExpiry).toLocaleDateString()}</span>}
-                {!paidUnlocked && isPaidEntitlementActive({ hide_age: hideAge, hide_age_expiry: hideAgeExpiry }, 'hideAge', raffleClock) && (
+                {!paidUnlocked && isPaidEntitlementActive({ hide_age: hideAge, hide_age_expiry: hideAgeExpiry }, 'hideAge', uiClock) && (
                   <button
                     type="button"
                     onClick={() => { void handleRenewHideAge(true); }}
@@ -6626,7 +6288,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                     {isHideAgeRenewing ? paidFeatureNoticeCopy.renewing : paidFeatureNoticeCopy.renewHideAge}
                   </button>
                 )}
-                {isPaidEntitlementActive({ grid_visible: gridVisible, invisible_expiry: invisibleExpiry }, 'invisible', raffleClock) && (
+                {isPaidEntitlementActive({ grid_visible: gridVisible, invisible_expiry: invisibleExpiry }, 'invisible', uiClock) && (
                   <div style={{ width: '100%', maxWidth: '260px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                     {invisibleExpiry && <span style={{ fontSize: '10px', color: '#888' }}>{t('expires')} {new Date(invisibleExpiry).toLocaleDateString()}</span>}
                     <button
@@ -7411,31 +7073,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
             true,
           )}
           onClose={closePaymentReview}
-          raffleReview={{
-            intents: rafflePaymentIntents,
-            hasMore: rafflePaymentHasMore,
-            loading: rafflePaymentLoading,
-            error: rafflePaymentError,
-            search: rafflePaymentSearch,
-            recoveringIntentId: raffleRecoveringIntentId,
-            notice: raffleRecoveryNotice,
-            recoveryError: raffleRecoveryError,
-            copy: rafflePaymentReviewCopy[lang],
-            onSearchChange: (value) => {
-              rafflePaymentReviewRequestRef.current += 1;
-              setRafflePaymentSearch(value);
-              setRafflePaymentLoading(false);
-              setRafflePaymentError('');
-            },
-            onSearch: () => void loadRafflePaymentReview(rafflePaymentSearch, 0, false),
-            onRefresh: () => void loadRafflePaymentReview(rafflePaymentSearch, 0, false),
-            onLoadMore: () => void loadRafflePaymentReview(
-              rafflePaymentSearch,
-              rafflePaymentIntents.length,
-              true,
-            ),
-            onRecover: (intentId, action) => void recoverRafflePayment(intentId, action),
-            }}
           />
         </Suspense>
       )}
@@ -7445,7 +7082,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           title={vipGrantCopy[lang].popupTitle}
           body={rewardNotice.profileUpdateOfferAt
             ? PROFILE_UPDATE_OFFER_COPY[lang].body
-            : rewardNotice.vipGrants.length > 0 && rewardNotice.raffleRewards.length === 0
+            : rewardNotice.vipGrants.length > 0
               ? vipGrantCopy[lang].popupBodyVip
               : vipGrantCopy[lang].popupBody}
           rewards={rewardNoticeItems}

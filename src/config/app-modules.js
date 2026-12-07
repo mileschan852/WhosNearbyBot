@@ -1,9 +1,9 @@
 export const DEFAULT_APP_MODULES = Object.freeze({
   gridFilter: true,
   map: true,
-  // The star menu used to be the monthly raffle; it is now the wheel. The id
-  // changed with the feature, and `starRaffle` is still accepted as an alias so
-  // an existing deployment's config.json keeps working untouched.
+  // The star menu holds the wheel (the monthly raffle it replaced is gone).
+  // `starRaffle` is still accepted as an alias so an older deployment's
+  // config.json keeps working untouched.
   starWheel: true,
   flyingMessage: true,
 });

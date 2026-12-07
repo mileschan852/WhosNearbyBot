@@ -74,11 +74,3 @@ export function shouldAutoDismissFlyingMessageNotice(
 ): boolean;
 
 export function getFlyingMessageNoticeAfterDismissal(): FlyingMessageNoticeState;
-
-export type RafflePurchaseOutcome = PurchaseFulfillmentOutcome | 'refunded' | 'rejected';
-
-export function getRafflePurchaseOutcome(
-  paymentStatus: string,
-  expectedIntentId: string | null | undefined,
-  response: unknown,
-): RafflePurchaseOutcome;

@@ -223,13 +223,6 @@ function browserBootstrap(scenario) {
         case '/api/access-recovery/save':
         case '/api/access-recovery/clear':
           return json({ ok: true });
-        case '/api/raffle/state':
-          return json({
-            serverNow: new Date().toISOString(),
-            closesAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-            latestDraw: null,
-            canPurchase: false,
-          });
         case '/api/messages/feed':
           return json({ starsPrice: 0, messages: [] });
         default:
@@ -578,7 +571,7 @@ async function benchmarkScenario(cdpBase, localBase, scenario, browserPages) {
       .filter((value) => value !== null)
       .sort((a, b) => a - b)[0] ?? null;
     const adminRequests = waterfall.filter((request) =>
-      /PaymentReviewPanel|RafflePaymentReviewPanel/i.test(request.url));
+      /PaymentReviewPanel/i.test(request.url));
     const mapRequests = waterfall.filter((request) => /NearbyMapModule/i.test(request.url));
     const profileSetupRequests = waterfall.filter((request) =>
       /ProfileCompletionModule|ProfileSetupPreviewModule/i.test(request.url));

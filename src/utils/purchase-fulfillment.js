@@ -121,22 +121,3 @@ export function shouldAutoDismissFlyingMessageNotice(notice) {
 export function getFlyingMessageNoticeAfterDismissal() {
   return createFlyingMessageNotice();
 }
-
-export function getRafflePurchaseOutcome(paymentStatus, expectedIntentId, response) {
-  const fulfillment = getPurchaseFulfillmentOutcome(paymentStatus, expectedIntentId, response);
-  if (fulfillment !== 'pending') return fulfillment;
-  if (
-    paymentStatus !== 'paid' ||
-    typeof expectedIntentId !== 'string' ||
-    !expectedIntentId ||
-    !response ||
-    typeof response !== 'object' ||
-    response.intentId !== expectedIntentId
-  ) {
-    return 'pending';
-  }
-  if (response.status === 'refunded') return 'refunded';
-  if (response.status === 'rejected' || response.status === 'failed') return 'rejected';
-  if (response.status === 'cancelled') return 'cancelled';
-  return 'pending';
-}

@@ -221,7 +221,7 @@ function createAppPassFlowHarness(entitlement, clock) {
     reportFilterRenewalConfirmed: async () => {},
     trackEvent() {},
     lang: 'en',
-    raffleClock: clock.now,
+    uiClock: clock.now,
     currentUser: { id: accountId },
     currentUserRef: { current: { id: accountId } },
     pendingAccessRecoveryAccountId: accountId,
@@ -1039,7 +1039,7 @@ test('App Filter checkout stays pending for stale and mismatched Worker profiles
     assert.ok(harness.alerts.includes('paymentProcessing'));
 
     clock.now = marker.startedAt + ACCESS_RECHECK_TIMEOUT_MS + 1;
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     harness.setWorkerProfileOverride({
       id: 'tg_202',
       filter_sub_expiry: new Date(marker.minimumExpiry + 60_000).toISOString(),
@@ -1055,7 +1055,7 @@ test('App Filter checkout stays pending for stale and mismatched Worker profiles
 
     marker = loadPendingAccessRecheck(harness.localStorage, harness.accountId, clock.now);
     clock.now = marker.startedAt + ACCESS_RECHECK_TIMEOUT_MS + 1;
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     harness.setWorkerProfileOverride(undefined);
     harness.setBackendConfirmsEntitlement(true);
     await harness.handlers.retryPendingPaymentCheck();
@@ -1070,7 +1070,7 @@ test('App Filter checkout stays pending for stale and mismatched Worker profiles
     assert.equal(harness.environment.filterSubscriptionActive, true);
     assert.ok(harness.environment.filterSubUntil > clock.now);
 
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     await harness.handlers.handleRenewFilterAccess('active_filter_subscription', true);
     assert.equal(harness.getInvoiceCount(), 2, 'a later renewal is permitted after confirmation');
     assert.deepEqual(
@@ -1260,7 +1260,7 @@ test('App keeps Filter access only through the original expiry while an early re
     assert.equal(harness.environment.filterAccessActive, true);
 
     clock.now = activeExpiry - 1;
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     harness.environment.setFilterSubUntil(activeExpiry);
     assert.equal(
       harness.environment.filterAccessActive,
@@ -1269,7 +1269,7 @@ test('App keeps Filter access only through the original expiry while an early re
     );
 
     clock.now = activeExpiry;
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     harness.environment.setFilterSubUntil(activeExpiry);
     assert.equal(harness.environment.filterSubscriptionActive, false);
     assert.equal(
@@ -1296,7 +1296,7 @@ test('App keeps Filter access only through the original expiry while an early re
     assert.equal(harness.handlers.hasPendingPaymentVerification(), true);
 
     clock.now = marker.startedAt + ACCESS_RECHECK_TIMEOUT_MS + 1;
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     harness.environment.setFilterSubUntil(activeExpiry);
     harness.setWorkerProfileOverride({
       id: 'tg_202',
@@ -1317,7 +1317,7 @@ test('App keeps Filter access only through the original expiry while an early re
     );
 
     clock.now = marker.startedAt + ACCESS_RECHECK_TIMEOUT_MS + 1;
-    harness.environment.raffleClock = clock.now;
+    harness.environment.uiClock = clock.now;
     harness.environment.setFilterSubUntil(activeExpiry);
     harness.setWorkerProfileOverride(undefined);
     harness.setBackendConfirmsEntitlement(true);

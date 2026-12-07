@@ -1,9 +1,4 @@
 import type { FormEvent, ReactElement } from 'react';
-import {
-  RafflePaymentReviewPanel,
-  type RafflePaymentReviewCopy,
-  type RafflePaymentReviewIntent,
-} from './RafflePaymentReviewPanel';
 
 export interface PaymentRecord {
   paymentId: string;
@@ -135,7 +130,6 @@ export function PaymentReviewPanel({
   onRefresh,
   onLoadMore,
   onClose,
-  raffleReview,
 }: {
   payments: PaymentRecord[];
   hasMore: boolean;
@@ -157,22 +151,6 @@ export function PaymentReviewPanel({
   onRefresh: () => void;
   onLoadMore: () => void;
   onClose: () => void;
-  raffleReview: {
-    intents: RafflePaymentReviewIntent[];
-    hasMore: boolean;
-    loading: boolean;
-    error: string;
-    search: string;
-    recoveringIntentId: string | null;
-    notice: string;
-    recoveryError: string;
-    copy: RafflePaymentReviewCopy;
-    onSearchChange: (value: string) => void;
-    onSearch: () => void;
-    onRefresh: () => void;
-    onLoadMore: () => void;
-    onRecover: (intentId: string, action: 'fulfill' | 'refund') => void;
-  };
 }): ReactElement {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -514,25 +492,6 @@ export function PaymentReviewPanel({
               </div>
             )}
           </section>
-
-          <RafflePaymentReviewPanel
-            intents={raffleReview.intents}
-            hasMore={raffleReview.hasMore}
-            loading={raffleReview.loading}
-            error={raffleReview.error}
-            search={raffleReview.search}
-            recoveringIntentId={raffleReview.recoveringIntentId}
-            recoveryNotice={raffleReview.notice}
-            recoveryError={raffleReview.recoveryError}
-            copy={raffleReview.copy}
-            common={copy}
-            formatDate={formatDate}
-            onSearchChange={raffleReview.onSearchChange}
-            onSearch={raffleReview.onSearch}
-            onRefresh={raffleReview.onRefresh}
-            onLoadMore={raffleReview.onLoadMore}
-            onRecover={raffleReview.onRecover}
-          />
 
           {loading && (
             <p role="status" data-testid="status-payments-loading" style={{ color: '#aaa', fontSize: '13px' }}>
