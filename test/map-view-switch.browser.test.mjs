@@ -104,7 +104,12 @@ function browserBootstrap() {
       last_seen: new Date().toISOString(),
       grid_visible: true,
       map_visible: true,
-      lat: 22.3328,
+      // Kept well inside the viewport on purpose: at zoom 15 this is ~270px
+      // north of the viewer's 22.3193, so the pin stays visible even when a
+      // layout change (like the status bar) shortens the map by a few dozen
+      // pixels. The old 22.3328 sat ~7px from the edge and a 28px bar pushed it
+      // out of the cluster's viewport.
+      lat: 22.3300,
       lng: 114.1694,
       distance: 1500,
     };

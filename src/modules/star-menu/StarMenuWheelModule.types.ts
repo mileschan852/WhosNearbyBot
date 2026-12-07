@@ -15,6 +15,8 @@ export interface SpinResult {
 export interface SpinState {
   chances: number;
   chancesExpireAt: string | null;
+  /** Total Telegram Stars this caller has paid inside the app, for the status bar. */
+  starsSpent?: number;
   odds: SpinOddsSlice[];
   starsPrice: number;
   tonAmount: number;

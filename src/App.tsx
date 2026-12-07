@@ -109,7 +109,14 @@ import {
   GridFilterModule,
   NearbyGridModule,
   StarMenuWheelModule,
+  StatusBarModule,
 } from './modules';
+import type { StatusBarCopy } from './modules/status-bar/StatusBarModule.tsx';
+import {
+  formatGramBalance,
+  readTonapiBalance,
+  resolveStatusTier,
+} from './utils/status-bar.js';
 import {
   buildProfileHeightOptions,
   buildProfileWeightOptions,
@@ -726,6 +733,181 @@ const LANG_MENU_LABELS: Record<LangKey, { name: string; aria: string }> = {
   ko: { name: '한국어', aria: '언어' },
   ru: { name: 'Русский', aria: 'Язык' },
 };
+
+// The status bar under the header. "Stars" is what the caller has actually paid
+// in Telegram Stars inside this app, because Telegram never hands a Mini App
+// the user's personal Stars balance; the bar's own tooltip says so.
+const STATUS_BAR_COPY: Record<LangKey, StatusBarCopy> = {
+  en: {
+    stars: 'Stars spent',
+    tickets: 'Tickets',
+    gram: 'Gram',
+    noWallet: '—',
+    tierVip: 'VIP',
+    tierUnlocked: 'Unlocked',
+    tierFree: 'Free',
+    starsHint: 'Total Telegram Stars you have paid in this app',
+  },
+  'zh-CN': {
+    stars: '已用 Stars',
+    tickets: '次数',
+    gram: 'Gram',
+    noWallet: '—',
+    tierVip: 'VIP',
+    tierUnlocked: '已解锁',
+    tierFree: '免费',
+    starsHint: '你在本应用内已支付的 Telegram Stars 总额',
+  },
+  'zh-TW': {
+    stars: '已用 Stars',
+    tickets: '次數',
+    gram: 'Gram',
+    noWallet: '—',
+    tierVip: 'VIP',
+    tierUnlocked: '已解鎖',
+    tierFree: '免費',
+    starsHint: '你在本應用程式內已支付的 Telegram Stars 總額',
+  },
+  ja: {
+    stars: '使用 Stars',
+    tickets: '回数',
+    gram: 'Gram',
+    noWallet: '—',
+    tierVip: 'VIP',
+    tierUnlocked: '解除済み',
+    tierFree: '無料',
+    starsHint: 'このアプリで支払った Telegram Stars の合計',
+  },
+  ko: {
+    stars: '사용 Stars',
+    tickets: '횟수',
+    gram: 'Gram',
+    noWallet: '—',
+    tierVip: 'VIP',
+    tierUnlocked: '해제됨',
+    tierFree: '무료',
+    starsHint: '이 앱에서 결제한 Telegram Stars 합계',
+  },
+  ru: {
+    stars: 'Stars потрачено',
+    tickets: 'Прокруты',
+    gram: 'Gram',
+    noWallet: '—',
+    tierVip: 'VIP',
+    tierUnlocked: 'Открыто',
+    tierFree: 'Бесплатно',
+    starsHint: 'Сколько Telegram Stars вы заплатили в этом приложении',
+  },
+};
+type GiftSpinCopy = {
+  title: string;
+  amount: string;
+  amountHint: string;
+  audience: string;
+  window: string;
+  duration: string;
+  confirm: string;
+  cancel: string;
+  working: string;
+  invalid: string;
+  audiences: Record<'all' | 'first' | 'first3' | 'first10' | 'first20', string>;
+  windows: Record<'all' | 'today' | '3_days' | 'this_week' | 'this_month', string>;
+  durations: Record<'none' | '1_day' | '1_week' | '1_month' | '1_year', string>;
+};
+
+const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
+  en: {
+    title: 'Gift spins',
+    amount: 'Spins to give',
+    amountHint: '1 to 1000 per user',
+    audience: 'Users',
+    window: 'Logged in',
+    duration: 'Spins expire',
+    confirm: 'Gift spins',
+    cancel: 'Cancel',
+    working: 'Gifting…',
+    invalid: 'Enter between 1 and 1000 spins.',
+    audiences: { all: 'All', first: 'First 1', first3: 'First 3', first10: 'First 10', first20: 'First 20' },
+    windows: { all: 'Any time', today: 'Today', '3_days': 'Last 3 days', this_week: 'This week', this_month: 'This month' },
+    durations: { none: 'Never', '1_day': '1 day', '1_week': '1 week', '1_month': '1 month', '1_year': '1 year' },
+  },
+  'zh-CN': {
+    title: '赠送转盘次数',
+    amount: '赠送次数',
+    amountHint: '每人 1 到 1000 次',
+    audience: '用户范围',
+    window: '登录时间',
+    duration: '次数有效期',
+    confirm: '确认赠送',
+    cancel: '取消',
+    working: '赠送中…',
+    invalid: '请输入 1 到 1000 次。',
+    audiences: { all: '全部', first: '前 1 位', first3: '前 3 位', first10: '前 10 位', first20: '前 20 位' },
+    windows: { all: '不限', today: '今天', '3_days': '最近 3 天', this_week: '本周', this_month: '本月' },
+    durations: { none: '永不过期', '1_day': '1 天', '1_week': '1 周', '1_month': '1 个月', '1_year': '1 年' },
+  },
+  'zh-TW': {
+    title: '贈送轉盤次數',
+    amount: '贈送次數',
+    amountHint: '每人 1 到 1000 次',
+    audience: '用戶範圍',
+    window: '登入時間',
+    duration: '次數有效期',
+    confirm: '確認贈送',
+    cancel: '取消',
+    working: '贈送中…',
+    invalid: '請輸入 1 到 1000 次。',
+    audiences: { all: '全部', first: '前 1 位', first3: '前 3 位', first10: '前 10 位', first20: '前 20 位' },
+    windows: { all: '不限', today: '今天', '3_days': '最近 3 天', this_week: '本週', this_month: '本月' },
+    durations: { none: '永不過期', '1_day': '1 天', '1_week': '1 週', '1_month': '1 個月', '1_year': '1 年' },
+  },
+  ja: {
+    title: 'ルーレット回数の贈り物',
+    amount: '贈る回数',
+    amountHint: '1人あたり 1〜1000 回',
+    audience: '対象ユーザー',
+    window: 'ログイン時期',
+    duration: '回数の有効期限',
+    confirm: '贈る',
+    cancel: 'キャンセル',
+    working: '贈呈中…',
+    invalid: '1〜1000 の回数を入力してください。',
+    audiences: { all: '全員', first: '先頭1人', first3: '先頭3人', first10: '先頭10人', first20: '先頭20人' },
+    windows: { all: '指定なし', today: '今日', '3_days': '過去3日', this_week: '今週', this_month: '今月' },
+    durations: { none: '無期限', '1_day': '1日', '1_week': '1週間', '1_month': '1か月', '1_year': '1年' },
+  },
+  ko: {
+    title: '돌림판 횟수 선물',
+    amount: '선물할 횟수',
+    amountHint: '1인당 1~1000회',
+    audience: '대상 사용자',
+    window: '로그인 시점',
+    duration: '횟수 만료',
+    confirm: '선물하기',
+    cancel: '취소',
+    working: '선물 중…',
+    invalid: '1~1000 사이의 횟수를 입력하세요.',
+    audiences: { all: '전체', first: '첫 1명', first3: '첫 3명', first10: '첫 10명', first20: '첫 20명' },
+    windows: { all: '전체 기간', today: '오늘', '3_days': '최근 3일', this_week: '이번 주', this_month: '이번 달' },
+    durations: { none: '만료 없음', '1_day': '1일', '1_week': '1주', '1_month': '1개월', '1_year': '1년' },
+  },
+  ru: {
+    title: 'Подарить прокруты',
+    amount: 'Сколько прокрутов',
+    amountHint: 'от 1 до 1000 на пользователя',
+    audience: 'Пользователи',
+    window: 'Вход в приложение',
+    duration: 'Срок действия',
+    confirm: 'Подарить',
+    cancel: 'Отмена',
+    working: 'Отправка…',
+    invalid: 'Введите от 1 до 1000 прокрутов.',
+    audiences: { all: 'Все', first: 'Первый 1', first3: 'Первые 3', first10: 'Первые 10', first20: 'Первые 20' },
+    windows: { all: 'Любое время', today: 'Сегодня', '3_days': 'Последние 3 дня', this_week: 'На этой неделе', this_month: 'В этом месяце' },
+    durations: { none: 'Бессрочно', '1_day': '1 день', '1_week': '1 неделя', '1_month': '1 месяц', '1_year': '1 год' },
+  },
+};
+
 type FilterRenewalLocation = 'filter_expiry_notice' | 'filter_access_prompt' | 'filter_option' | 'active_filter_subscription';
 type ProfileInterestCopy = {
   send: string;
@@ -1995,7 +2177,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     giftUpdateInfoDone: 'The free update offer was gifted to all users; their birth date/age was cleared. Photos, locations, and last-online data stayed unchanged.',
     giftSpinsButton: 'Gift spins to all',
     giftSpinsPrompt: 'Give every user how many spins? Enter a number (1-1000), optionally followed by a space and a duration: 1_day, 1_week, 1_month, 1_year or none.',
-    giftSpinsDone: 'Spins were gifted to every user and announced in the app and every linked chat.',
+    giftSpinsDone: '{n} users received the spins. Announced in the app and every linked chat.',
   },
   'zh-CN': {
     adminEditButton: '管理员编辑',
@@ -2009,7 +2191,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     giftUpdateInfoDone: '已向所有用户赠送免费更新机会，并清除出生日期/年龄；照片、位置和最近上线时间保持不变。',
     giftSpinsButton: '赠送转盘次数给所有人',
     giftSpinsPrompt: '要给每位用户多少转盘次数？输入 1-1000，可选空格后加有效期：1_day、1_week、1_month、1_year 或 none。',
-    giftSpinsDone: '已向所有用户赠送转盘次数，并已在应用和所有关联聊天中公告。',
+    giftSpinsDone: '已向 {n} 位用户赠送转盘次数，并已在应用和所有关联聊天中公告。',
   },
   'zh-TW': {
     adminEditButton: '管理員編輯',
@@ -2023,7 +2205,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     giftUpdateInfoDone: '已向所有用戶贈送免費更新機會，並清除出生日期／年齡；照片、位置和最近上線時間保持不變。',
     giftSpinsButton: '贈送轉盤次數給所有人',
     giftSpinsPrompt: '要給每位使用者多少轉盤次數？輸入 1-1000，可選空格後加有效期：1_day、1_week、1_month、1_year 或 none。',
-    giftSpinsDone: '已向所有使用者贈送轉盤次數，並已在應用程式和所有關聯聊天中公告。',
+    giftSpinsDone: '已向 {n} 位使用者贈送轉盤次數，並已在應用程式和所有關聯聊天中公告。',
   },
   ja: {
     adminEditButton: '管理者編集',
@@ -2037,7 +2219,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     giftUpdateInfoDone: '全ユーザーに無料更新の機会を贈り、生年月日／年齢を消去しました。写真・位置情報・最終オンライン時刻は保持されています。',
     giftSpinsButton: '全員にルーレット回数を贈る',
     giftSpinsPrompt: '各ユーザーに何回贈りますか？1〜1000 の数字を入力し、必要なら空白のあとに有効期間（1_day、1_week、1_month、1_year、none）を続けてください。',
-    giftSpinsDone: '全ユーザーにルーレット回数を贈り、アプリとすべての連携チャットで告知しました。',
+    giftSpinsDone: '{n} 人にルーレット回数を贈り、アプリとすべての連携チャットで告知しました。',
   },
   ko: {
     adminEditButton: '관리자 편집',
@@ -2051,7 +2233,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     giftUpdateInfoDone: '모든 사용자에게 무료 업데이트 기회를 선물하고 생년월일/나이를 지웠습니다. 사진, 위치, 마지막 접속 시간은 유지됩니다.',
     giftSpinsButton: '모든 사용자에게 돌림판 횟수 선물',
     giftSpinsPrompt: '각 사용자에게 몇 번을 선물할까요? 1-1000 사이 숫자를 입력하고, 필요하면 공백 뒤에 기간(1_day, 1_week, 1_month, 1_year, none)을 붙이세요.',
-    giftSpinsDone: '모든 사용자에게 돌림판 횟수를 선물하고 앱과 연결된 모든 채팅에 공지했습니다.',
+    giftSpinsDone: '{n}명에게 돌림판 횟수를 선물하고 앱과 연결된 모든 채팅에 공지했습니다.',
   },
   ru: {
     adminEditButton: 'Редактировать профиль (админ)',
@@ -2065,7 +2247,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     giftUpdateInfoDone: 'Всем пользователям подарена возможность бесплатного обновления и удалены дата рождения/возраст. Фото, местоположение и время последнего входа сохранены.',
     giftSpinsButton: 'Подарить прокруты всем',
     giftSpinsPrompt: 'Сколько прокрутов подарить каждому пользователю? Введите число от 1 до 1000, при желании через пробел срок: 1_day, 1_week, 1_month, 1_year или none.',
-    giftSpinsDone: 'Прокруты подарены всем пользователям и объявлено в приложении и во всех привязанных чатах.',
+    giftSpinsDone: 'Прокруты подарены {n} пользователям; объявлено в приложении и во всех привязанных чатах.',
   },
 };
 
@@ -2290,6 +2472,15 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [rolesLoading, setRolesLoading] = useState(false);
   const [rolesLoadError, setRolesLoadError] = useState('');
   const [showAdminMenu, setShowAdminMenu] = useState<boolean>(false);
+  // The gift-spins dialog's own state. Kept separate from the admin menu so
+  // closing the menu does not silently discard a half-filled gift.
+  const [showGiftSpinDialog, setShowGiftSpinDialog] = useState<boolean>(false);
+  const [giftSpinAmount, setGiftSpinAmount] = useState<string>('3');
+  const [giftSpinAudience, setGiftSpinAudience] = useState<'all' | 'first' | 'first3' | 'first10' | 'first20'>('all');
+  const [giftSpinWindow, setGiftSpinWindow] = useState<'all' | 'today' | '3_days' | 'this_week' | 'this_month'>('all');
+  const [giftSpinDuration, setGiftSpinDuration] = useState<'none' | '1_day' | '1_week' | '1_month' | '1_year'>('1_week');
+  const [giftSpinSaving, setGiftSpinSaving] = useState<boolean>(false);
+  const [giftSpinError, setGiftSpinError] = useState<string>('');
   const [adminEditTarget, setAdminEditTarget] = useState<UserProfile | null>(null);
   const [adminEditDraft, setAdminEditDraft] = useState<ProfileCompletionValues | null>(null);
   const [adminEditTouched, setAdminEditTouched] = useState<Set<keyof ProfileCompletionValues>>(
@@ -2440,6 +2631,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [showStuffBubble, setShowStuffBubble] = useState<boolean>(false);
   const [isWalletConnected, setIsWalletConnected] = useState(false);
   const [gramPayer, setGramPayer] = useState<GramPayer | null>(null);
+  // The status bar's Gram figure: the connected wallet's live TON balance, read
+  // from the public TonAPI account endpoint. null means "not connected" or "not
+  // known yet", and the bar shows a dash rather than a wrong number.
+  const [walletGramBalance, setWalletGramBalance] = useState<string | null>(null);
   const [gramReceivingWallet, setGramReceivingWallet] = useState('');
   const [walletModuleLoaded, setWalletModuleLoaded] = useState<boolean>(false);
   const [walletModuleFailed, setWalletModuleFailed] = useState<boolean>(false);
@@ -2459,6 +2654,39 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setWalletActionRequest((request) => request + 1);
   };
 
+  // The status bar shows the connected wallet's live Gram balance. TonAPI's
+  // account endpoint is public and CORS-enabled for this origin, and it answers
+  // in nanoton. Any failure just clears the figure: a dash is honest, a stale
+  // or invented balance is not.
+  const walletAddress = gramPayer?.address || '';
+  useEffect(() => {
+    if (!walletAddress) {
+      setWalletGramBalance(null);
+      return;
+    }
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch(
+          `https://tonapi.io/v2/accounts/${encodeURIComponent(walletAddress)}`,
+        );
+        if (!response.ok) return;
+        const nanoton = readTonapiBalance(await response.json());
+        if (active) setWalletGramBalance(formatGramBalance(nanoton));
+      } catch {
+        // Keep the last known balance; the next refresh retries.
+      }
+    };
+    void load();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [walletAddress]);
+
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
   const [showScreenHelp, setShowScreenHelp] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
@@ -2471,6 +2699,16 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [filterHeightMax, setFilterHeightMax] = useState<number>(200);
   const [filterGenderVals, setFilterGenderVals] = useState<GenderFilterValue[]>([]);
   const vipEntitlementActive = isVip || temporaryVipActive || globalVipActive;
+  // The status bar's right-hand badge: what this account can do, not what it is
+  // called. Admin reads as VIP, because admin unlocks exactly the VIP set.
+  const statusTier = resolveStatusTier({
+    isAdmin,
+    isVip,
+    temporaryVipActive,
+    globalVipActive,
+    paidUnlocked,
+    filterSubscriptionActive,
+  });
   const [filterPrefMatcherOn, setFilterPrefMatcherOn] = useState<boolean>(true);
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
   const [interestSendingTo, setInterestSendingTo] = useState<string | null>(null);
@@ -5349,33 +5587,37 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     }
   };
 
-  // Admin gift: same shape as gifting VIP to everyone - one amount, one
-  // optional validity window - and it is announced in the app and every linked
-  // chat, because a gift nobody notices is a gift nobody spends.
-  const handleGiftSpinsToAll = async () => {
-    const copy = adminProfileActionCopy[lang];
-    const answer = window.prompt(copy.giftSpinsPrompt, '3 1_week');
-    if (answer === null) return;
-    const [rawCount, rawDuration] = answer.trim().split(/\s+/);
-    const chances = Number(rawCount);
-    const duration = rawDuration || 'none';
+  // Admin gift: a dialog rather than a prompt, because the audience is now a
+  // slice and two dropdowns are clearer than a sentence to parse. The gift is
+  // announced in the app and in every linked chat, because a gift nobody
+  // notices is a gift nobody spends.
+  const handleGiftSpinsSubmit = async () => {
+    const copy = GIFT_SPIN_COPY[lang];
+    const chances = Number(giftSpinAmount);
     if (!Number.isSafeInteger(chances) || chances < 1 || chances > 1000) {
-      window.alert(copy.giftSpinsPrompt);
+      setGiftSpinError(copy.invalid);
       return;
     }
-    if (!['1_day', '1_week', '1_month', '1_year', 'none'].includes(duration)) {
-      window.alert(copy.giftSpinsPrompt);
-      return;
-    }
+    setGiftSpinError('');
+    setGiftSpinSaving(true);
     try {
-      const result = await workerPost('/api/admin/spins', { chances, duration });
+      const result = await workerPost('/api/admin/spins', {
+        chances,
+        duration: giftSpinDuration,
+        audience: giftSpinAudience,
+        window: giftSpinWindow,
+      });
+      setShowGiftSpinDialog(false);
       setShowAdminMenu(false);
-      const done = copy.giftSpinsDone.replace('{n}', String(Number(result?.credited) || 0));
+      const done = adminProfileActionCopy[lang].giftSpinsDone
+        .replace('{n}', String(Number(result?.credited) || 0));
       window.alert(done);
       void refreshSpinStateRef.current?.().catch(() => {});
     } catch (e) {
       console.error(e);
-      window.alert(formatAdminFailure(e, t('resetFailed')));
+      setGiftSpinError(formatAdminFailure(e, t('resetFailed')));
+    } finally {
+      setGiftSpinSaving(false);
     }
   };
 
@@ -6141,6 +6383,14 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           )}
         </div>
       </header>
+
+      <StatusBarModule
+        starsSpent={spinState?.starsSpent ?? 0}
+        tickets={spinState?.chances ?? 0}
+        gramBalance={walletGramBalance}
+        tier={statusTier}
+        copy={STATUS_BAR_COPY[lang]}
+      />
 
       {showScreenHelp && (
         <ScreenHelpOverlay
@@ -6919,9 +7169,113 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                     </button>
                   </form>
                 )}
-                <button type="button" onClick={handleGiftSpinsToAll} data-testid="admin-gift-spins-all" style={{ padding: '9px 10px', backgroundColor: '#6b5310', border: '1px solid #f5c518', borderRadius: '6px', fontSize: '13px', color: '#ffe082', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftSpinsButton}</button>
+                <button type="button" onClick={() => { setShowAdminMenu(false); setGiftSpinError(''); setShowGiftSpinDialog(true); }} data-testid="admin-gift-spins-all" style={{ padding: '9px 10px', backgroundColor: '#6b5310', border: '1px solid #f5c518', borderRadius: '6px', fontSize: '13px', color: '#ffe082', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftSpinsButton}</button>
                 <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
           </div>
+        </div>
+      )}
+
+      {showGiftSpinDialog && isAdmin && (
+        <div
+          onClick={() => { if (!giftSpinSaving) setShowGiftSpinDialog(false); }}
+          style={{ position: 'fixed', inset: 0, zIndex: 11000, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        >
+          <form
+            role="dialog"
+            aria-label={GIFT_SPIN_COPY[lang].title}
+            data-testid="gift-spin-dialog"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(event) => { event.preventDefault(); void handleGiftSpinsSubmit(); }}
+            style={{ width: '100%', maxWidth: '360px', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0,0,0,0.7)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}
+          >
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#ffe082' }}>
+              🎡 {GIFT_SPIN_COPY[lang].title}
+            </h2>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+              {GIFT_SPIN_COPY[lang].amount}
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                step={1}
+                value={giftSpinAmount}
+                onChange={(event) => setGiftSpinAmount(event.target.value)}
+                aria-label={GIFT_SPIN_COPY[lang].amount}
+                data-testid="gift-spin-amount"
+                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
+              />
+              <span style={{ fontSize: '11px', color: '#888' }}>{GIFT_SPIN_COPY[lang].amountHint}</span>
+            </label>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+              {GIFT_SPIN_COPY[lang].audience}
+              <select
+                value={giftSpinAudience}
+                onChange={(event) => setGiftSpinAudience(event.target.value as typeof giftSpinAudience)}
+                aria-label={GIFT_SPIN_COPY[lang].audience}
+                data-testid="gift-spin-audience"
+                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
+              >
+                {(Object.keys(GIFT_SPIN_COPY[lang].audiences) as (keyof typeof GIFT_SPIN_COPY.en.audiences)[]).map((key) => (
+                  <option key={key} value={key}>{GIFT_SPIN_COPY[lang].audiences[key]}</option>
+                ))}
+              </select>
+            </label>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+              {GIFT_SPIN_COPY[lang].window}
+              <select
+                value={giftSpinWindow}
+                onChange={(event) => setGiftSpinWindow(event.target.value as typeof giftSpinWindow)}
+                aria-label={GIFT_SPIN_COPY[lang].window}
+                data-testid="gift-spin-window"
+                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
+              >
+                {(Object.keys(GIFT_SPIN_COPY[lang].windows) as (keyof typeof GIFT_SPIN_COPY.en.windows)[]).map((key) => (
+                  <option key={key} value={key}>{GIFT_SPIN_COPY[lang].windows[key]}</option>
+                ))}
+              </select>
+            </label>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+              {GIFT_SPIN_COPY[lang].duration}
+              <select
+                value={giftSpinDuration}
+                onChange={(event) => setGiftSpinDuration(event.target.value as typeof giftSpinDuration)}
+                aria-label={GIFT_SPIN_COPY[lang].duration}
+                data-testid="gift-spin-duration"
+                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
+              >
+                {(Object.keys(GIFT_SPIN_COPY[lang].durations) as (keyof typeof GIFT_SPIN_COPY.en.durations)[]).map((key) => (
+                  <option key={key} value={key}>{GIFT_SPIN_COPY[lang].durations[key]}</option>
+                ))}
+              </select>
+            </label>
+
+            {giftSpinError && (
+              <p role="alert" style={{ margin: 0, fontSize: '12px', color: '#fca5a5' }}>{giftSpinError}</p>
+            )}
+
+            <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
+              <button
+                type="button"
+                onClick={() => setShowGiftSpinDialog(false)}
+                disabled={giftSpinSaving}
+                style={{ flex: 1, padding: '11px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '8px', color: '#ddd', fontSize: '13px', cursor: giftSpinSaving ? 'not-allowed' : 'pointer' }}
+              >
+                {GIFT_SPIN_COPY[lang].cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={giftSpinSaving}
+                data-testid="gift-spin-confirm"
+                style={{ flex: 1, padding: '11px', backgroundColor: giftSpinSaving ? '#3f3f46' : '#f5c518', border: 'none', borderRadius: '8px', color: '#1a1a2e', fontSize: '13px', fontWeight: 800, cursor: giftSpinSaving ? 'wait' : 'pointer' }}
+              >
+                {giftSpinSaving ? GIFT_SPIN_COPY[lang].working : GIFT_SPIN_COPY[lang].confirm}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
