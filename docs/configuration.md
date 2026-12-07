@@ -19,6 +19,10 @@ The config selects a launch entry and controls presentation:
 - The four optional GUI modules: `gridFilter`, `map`, `starWheel`, and
   `flyingMessage`. Omitted module flags default to enabled. `starRaffle` is still
   accepted as an alias of `starWheel` so older configs keep working.
+- The interface language: the header globe button offers English, 简体中文,
+  繁體中文, 日本語, 한국어 and Русский. A manual choice is stored in the browser's
+  `whos_nearby_lang` key and outranks the Telegram locale on every later start,
+  so it survives a reload until the user picks another one.
 - Profile-setup defaults, identity lock presentation, and section order.
 
 The current `profileSetup` options are `titleKey`, `warningKey`, `defaultGender`,
