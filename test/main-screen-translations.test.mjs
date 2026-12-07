@@ -20,7 +20,7 @@ const SCREEN_COPY_CONSTANTS = [
   'NO_DISCOVERY_MODULES_COPY',
   'DAILY_SWIPE_COPY',
   'flyingMessageCopy',
-  'raffleUiCopy',
+  'spinWheelCopy',
 ];
 
 function propertyNameText(name) {

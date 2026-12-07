@@ -15,9 +15,10 @@ The config selects a launch entry and controls presentation:
   header.
 - Telegram start-parameter and query-string routing between entries.
 - Chat destination, TonConnect manifest URL, and up to three external Star-menu
-  actions after the fixed raffle ticket.
-- The four optional GUI modules: `gridFilter`, `map`, `starRaffle`, and
-  `flyingMessage`. Omitted module flags default to enabled.
+  actions after the fixed wheel entry.
+- The four optional GUI modules: `gridFilter`, `map`, `starWheel`, and
+  `flyingMessage`. Omitted module flags default to enabled. `starRaffle` is still
+  accepted as an alias of `starWheel` so older configs keep working.
 - Profile-setup defaults, identity lock presentation, and section order.
 
 The current `profileSetup` options are `titleKey`, `warningKey`, `defaultGender`,
@@ -35,7 +36,7 @@ payments, profiles, and server-side access rules. A hidden module or UI lock is
 not a security control.
 
 The stock template points to the shared production backend. A public clone does
-not receive an isolated database, Worker, bot identity, or raffle. Do not change
+not receive an isolated database, Worker, bot identity, or wheel balance. Do not change
 the `botKey` to an unregistered ID and assume it will work: an additional bot
 must first be registered by the backend owner. Never publish a clone that
 pretends to be one of the existing production bots.
@@ -58,7 +59,7 @@ pretends to be one of the existing production bots.
   "modules": {
     "gridFilter": true,
     "map": false,
-    "starRaffle": true,
+    "starWheel": true,
     "flyingMessage": false
   }
 }

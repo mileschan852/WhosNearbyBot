@@ -15,6 +15,13 @@ import type {
   RafflePaymentReviewCopy,
   RafflePaymentReviewIntent,
 } from './components/RafflePaymentReviewPanel';
+import type {
+  SpinOddsSlice,
+  SpinPrizeKey,
+  SpinResult,
+  SpinState,
+  SpinWheelCopy,
+} from './modules/star-menu/StarMenuWheelModule.types.js';
 import {
   DEFAULT_HOW_MANY_FILTER,
   matchesHowManyFilter,
@@ -77,11 +84,9 @@ import {
   getFlyingMessageNoticeAfterMessage,
   getFlyingMessageDraftAfterOutcome,
   getFlyingMessagePurchaseResolution,
-  getRafflePurchaseOutcome,
   shouldAutoDismissFlyingMessageNotice,
   shouldPersistFlyingMessageOutcome,
   type FlyingMessageNoticeState,
-  type RafflePurchaseOutcome,
 } from './utils/purchase-fulfillment.js';
 import {
   DEFAULT_FILTER_PREFERENCES,
@@ -107,7 +112,7 @@ import {
   FlyingMessageModule,
   GridFilterModule,
   NearbyGridModule,
-  StarMenuRaffleModule,
+  StarMenuWheelModule,
 } from './modules';
 import {
   buildProfileHeightOptions,
@@ -882,7 +887,7 @@ function ScreenHelpOverlay({
   viewLabel,
   filterEnabled,
   discoveryEnabled,
-  starRaffleEnabled,
+  starWheelEnabled,
   flyingMessageEnabled,
   onClose,
 }: {
@@ -891,7 +896,7 @@ function ScreenHelpOverlay({
   viewLabel: string;
   filterEnabled: boolean;
   discoveryEnabled: boolean;
-  starRaffleEnabled: boolean;
+  starWheelEnabled: boolean;
   flyingMessageEnabled: boolean;
   onClose: () => void;
 }) {
@@ -902,7 +907,7 @@ function ScreenHelpOverlay({
     ...(discoveryEnabled ? [copy.refresh] : []),
     ...(view === 'grid' ? [copy.grid] : view === 'swipe' ? [copy.swipe] : [copy.map]),
     ...(discoveryEnabled ? [copy.invisibility] : []),
-    ...(starRaffleEnabled ? [copy.star] : []),
+    ...(starWheelEnabled ? [copy.star] : []),
     ...(flyingMessageEnabled ? [copy.flying] : []),
     copy.navigation,
   ];
@@ -993,209 +998,170 @@ type FlyingMessage = {
   audience_bot: string;
 };
 
-type RafflePrizeKey = 'vip' | 'filter' | 'invisible' | 'hide_age';
-type RafflePurchaseTerminalOutcome = Exclude<RafflePurchaseOutcome, 'pending' | 'unsupported'>;
 type FlyingMessageTerminalOutcome = 'cancelled' | 'refunded' | 'rejected';
 
-type RaffleWinner = {
-  prizeKey: RafflePrizeKey;
-  username: string;
-  expiresAt: string;
-  isYou: boolean;
-};
+// The published odds, mirroring the SQL that enforces them. The server sends
+// the same list back, so this is only the fallback before the first response.
+const DEFAULT_SPIN_ODDS: SpinOddsSlice[] = [
+  { prize: 'vip', durationDays: 30, percent: 1 },
+  { prize: 'hide_name', durationDays: 30, percent: 1 },
+  { prize: 'filter', durationDays: 30, percent: 1 },
+  { prize: 'invisible', durationDays: 30, percent: 1 },
+  { prize: 'vip', durationDays: 7, percent: 2 },
+  { prize: 'hide_name', durationDays: 7, percent: 2 },
+  { prize: 'filter', durationDays: 7, percent: 2 },
+  { prize: 'invisible', durationDays: 7, percent: 2 },
+  { prize: 'vip', durationDays: 1, percent: 3 },
+  { prize: 'hide_name', durationDays: 1, percent: 3 },
+  { prize: 'filter', durationDays: 1, percent: 3 },
+  { prize: 'invisible', durationDays: 1, percent: 3 },
+];
 
-type RaffleDraw = {
-  roundKey: string;
-  drawnAt: string;
-  winners: RaffleWinner[];
-};
-
-type RaffleState = {
-  roundKey: string;
-  closesAt: string;
-  serverNow: string;
-  ticketCount: number;
-  userTicketCount: number;
-  canPurchase: boolean;
-  usernameRequired: boolean;
-  latestDraw: RaffleDraw | null;
-};
-
-const raffleUiCopy: Record<LangKey, {
-  button: string;
-  summary: string;
-  drawTime: string;
-  shortfallRule: string;
-  countdown: string;
-  pool: string;
-  yours: string;
-  usernameRequired: string;
-  adultProfileRequired: string;
-  processing: string;
-  ticketPurchased: string;
-  paymentProcessing: string;
-  invoiceFallback: string;
-  paymentCancelled: string;
-  paymentRefunded: string;
-  paymentRejected: string;
-  announcement: string;
-  winnerMessage: string;
-  prizes: Record<RafflePrizeKey, string>;
-}> = {
+// The wheel's screen copy. Twelve entries, one per slice of the disc, so the
+// published odds and the drawn wheel are the same list.
+const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
   en: {
-    button: 'Buy ticket',
-    summary: 'VIP · filters · invisible · hide age',
-    drawTime: '1st · 8 PM HKT',
-    shortfallRule: '4+ tickets + 4 users: 4 distinct winners; shortfall: VIP only; no tickets: no rollover',
-    countdown: '{d}d {h}:{m}:{s}',
-    pool: 'Pool: {count}',
-    yours: 'Yours: {count}',
-    usernameRequired: 'Set a Telegram username before buying a ticket.',
-    adultProfileRequired: 'Complete an adult profile before buying a ticket.',
-    processing: 'Opening payment…',
-    ticketPurchased: 'Ticket confirmed.',
-    paymentProcessing: 'Payment received; the ticket is still being confirmed.',
-    invoiceFallback: 'Continue in Telegram; the ticket appears after payment is confirmed.',
-    paymentCancelled: 'Payment cancelled.',
-    paymentRefunded: 'Your payment was refunded. No ticket was issued.',
-    paymentRejected: 'No ticket was issued. Check the payment status in Telegram.',
-    announcement: 'Raffle',
-    winnerMessage: '{prize} winner: @{username}',
+    menu: 'Wheel of Fortune',
+    title: 'Wheel of Fortune',
+    subtitle: '100 Stars or 1 TON per spin. Every spin can win VIP, name hiding, filter unlock or invisible mode.',
+    spinButton: 'Spin the wheel',
+    spinning: 'Spinning…',
+    idle: 'Ready to spin',
+    won: 'You won {prize} for {days} days!',
+    lost: 'No prize this time. Try again!',
+    chancesLeft: 'Spins left: {n}',
+    expiresOn: 'Gift spins expire {d}',
+    buyStars: 'Buy spin · 100 ⭐',
+    buyTon: 'Buy spin · 1 TON',
+    oddsTitle: 'Chances per spin',
+    noPrize: 'No prize',
+    noPrizeOdds: '76',
+    daysShort: 'd',
     prizes: {
-      vip: '1-month VIP',
-      filter: '1-month filter unlock',
-      invisible: '1-month invisible mode',
-      hide_age: '1-month hide age',
+      vip: 'VIP',
+      hide_name: 'Name hidden',
+      filter: 'Filter unlock',
+      invisible: 'Invisible mode',
     },
   },
   'zh-CN': {
-    button: '购买抽奖券',
-    summary: 'VIP · 筛选 · 隐身 · 隐藏年龄',
-    drawTime: '每月1日 · 香港时间20:00',
-    shortfallRule: '至少4张票且4位用户：4位不同得主；不足仅抽1位VIP；无票不结转',
-    countdown: '{d}天 {h}:{m}:{s}',
-    pool: '本期票数：{count}',
-    yours: '你的票：{count}',
-    usernameRequired: '请先设置 Telegram 用户名，再购买抽奖券。',
-    adultProfileRequired: '请先完成成人资料，再购买抽奖券。',
-    processing: '正在打开付款…',
-    ticketPurchased: '抽奖券已确认。',
-    paymentProcessing: '已收到付款，正在确认抽奖券。',
-    invoiceFallback: '请在 Telegram 中继续付款；确认后抽奖券会显示。',
-    paymentCancelled: '付款已取消。',
-    paymentRefunded: '付款已退款，未发放抽奖券。',
-    paymentRejected: '未发放抽奖券，请在 Telegram 中查看付款状态。',
-    announcement: '抽奖结果',
-    winnerMessage: '{prize}得主：@{username}',
+    menu: '幸运转盘',
+    title: '幸运转盘',
+    subtitle: '每次 100 ★ 或 1 TON。每次都有机会获得 VIP、隐藏昵称、筛选解锁或隐身模式。',
+    spinButton: '转动转盘',
+    spinning: '转动中…',
+    idle: '可以开始',
+    won: '恭喜获得 {prize}，{days} 天！',
+    lost: '这次没有奖品，再试一次！',
+    chancesLeft: '剩余次数：{n}',
+    expiresOn: '赠送次数将于 {d} 到期',
+    buyStars: '购买次数 · 100 ⭐',
+    buyTon: '购买次数 · 1 TON',
+    oddsTitle: '每次中奖概率',
+    noPrize: '无奖品',
+    noPrizeOdds: '76',
+    daysShort: '天',
     prizes: {
-      vip: '一个月 VIP',
-      filter: '一个月筛选解锁',
-      invisible: '一个月隐身模式',
-      hide_age: '一个月隐藏年龄',
+      vip: 'VIP',
+      hide_name: '隐藏昵称',
+      filter: '筛选解锁',
+      invisible: '隐身模式',
     },
   },
   'zh-TW': {
-    button: '購買抽獎券',
-    summary: 'VIP · 篩選 · 隱形 · 隱藏年齡',
-    drawTime: '每月1日 · 香港時間20:00',
-    shortfallRule: '至少4張票且4位用戶：4位不同得主；不足僅抽1位VIP；無票不結轉',
-    countdown: '{d}天 {h}:{m}:{s}',
-    pool: '本期票數：{count}',
-    yours: '你的票：{count}',
-    usernameRequired: '請先設定 Telegram 使用者名稱，再購買抽獎券。',
-    adultProfileRequired: '請先完成成人資料，再購買抽獎券。',
-    processing: '正在開啟付款…',
-    ticketPurchased: '抽獎券已確認。',
-    paymentProcessing: '已收到付款，正在確認抽獎券。',
-    invoiceFallback: '請在 Telegram 中繼續付款；確認後抽獎券會顯示。',
-    paymentCancelled: '付款已取消。',
-    paymentRefunded: '款項已退款，未發放抽獎券。',
-    paymentRejected: '未發放抽獎券，請在 Telegram 中查看付款狀態。',
-    announcement: '抽獎結果',
-    winnerMessage: '{prize}得主：@{username}',
+    menu: '幸運轉盤',
+    title: '幸運轉盤',
+    subtitle: '每次 100 ★ 或 1 TON。每次都有機會獲得 VIP、隱藏暱稱、篩選解鎖或隱形模式。',
+    spinButton: '轉動轉盤',
+    spinning: '轉動中…',
+    idle: '可以開始',
+    won: '恭喜獲得 {prize}，{days} 天！',
+    lost: '這次沒有獎品，再試一次！',
+    chancesLeft: '剩餘次數：{n}',
+    expiresOn: '贈送次數將於 {d} 到期',
+    buyStars: '購買次數 · 100 ⭐',
+    buyTon: '購買次數 · 1 TON',
+    oddsTitle: '每次中獎機率',
+    noPrize: '無獎品',
+    noPrizeOdds: '76',
+    daysShort: '天',
     prizes: {
-      vip: '一個月 VIP',
-      filter: '一個月篩選解鎖',
-      invisible: '一個月隱形模式',
-      hide_age: '一個月隱藏年齡',
+      vip: 'VIP',
+      hide_name: '隱藏暱稱',
+      filter: '篩選解鎖',
+      invisible: '隱形模式',
     },
   },
   ja: {
-    button: 'チケット購入',
-    summary: 'VIP・フィルター・透明化・年齢非表示',
-    drawTime: '毎月1日 · 香港時間20:00',
-    shortfallRule: 'チケット4枚以上・4人以上で別々の4人。不足はVIP1名のみ。無票は繰越なし',
-    countdown: '{d}日 {h}:{m}:{s}',
-    pool: '販売数: {count}',
-    yours: '所持数: {count}',
-    usernameRequired: 'チケット購入にはTelegramユーザー名が必要です。',
-    adultProfileRequired: '成人プロフィールを完了してから購入してください。',
-    processing: '決済を開いています…',
-    ticketPurchased: 'チケットが確定しました。',
-    paymentProcessing: '決済を受け付けました。チケットを確認中です。',
-    invoiceFallback: 'Telegramで決済を続けてください。確認後にチケットが表示されます。',
-    paymentCancelled: '決済はキャンセルされました。',
-    paymentRefunded: 'お支払いは返金され、チケットは発行されませんでした。',
-    paymentRejected: 'チケットは発行されませんでした。Telegramで支払い状況をご確認ください。',
-    announcement: '抽選結果',
-    winnerMessage: '{prize}の当選者: @{username}',
+    menu: 'ルーレット',
+    title: 'ルーレット',
+    subtitle: '1回100★または1 TON。VIP、名前非表示、フィルター解除、透明化が当たります。',
+    spinButton: 'ルーレットを回す',
+    spinning: '回転中…',
+    idle: '回せます',
+    won: '{prize}を{days}日間獲得しました！',
+    lost: '今回ははずれです。もう一度どうぞ！',
+    chancesLeft: '残り回数: {n}',
+    expiresOn: '贈られた回数は{d}まで',
+    buyStars: '回数を購入 · 100 ⭐',
+    buyTon: '回数を購入 · 1 TON',
+    oddsTitle: '1回あたりの確率',
+    noPrize: 'はずれ',
+    noPrizeOdds: '76',
+    daysShort: '日',
     prizes: {
-      vip: '1か月VIP',
-      filter: '1か月フィルター解除',
-      invisible: '1か月透明モード',
-      hide_age: '1か月年齢非表示',
+      vip: 'VIP',
+      hide_name: '名前非表示',
+      filter: 'フィルター解除',
+      invisible: '透明モード',
     },
   },
   ko: {
-    button: '티켓 구매',
-    summary: 'VIP · 필터 · 비공개 · 나이 숨기기',
-    drawTime: '매월 1일 · 홍콩 시간 20:00',
-    shortfallRule: '티켓 4장 이상·사용자 4명 이상이면 서로 다른 4명 당첨; 부족하면 VIP 1명만. 티켓 없으면 이월 없음',
-    countdown: '{d}일 {h}:{m}:{s}',
-    pool: '총 티켓: {count}',
-    yours: '내 티켓: {count}',
-    usernameRequired: '티켓을 구매하려면 Telegram 사용자 이름이 필요합니다.',
-    adultProfileRequired: '성인 프로필을 완료한 뒤 구매할 수 있습니다.',
-    processing: '결제 창을 여는 중…',
-    ticketPurchased: '티켓이 확인되었습니다.',
-    paymentProcessing: '결제가 접수되었습니다. 티켓을 확인 중입니다.',
-    invoiceFallback: 'Telegram에서 결제를 계속하세요. 확인 후 티켓이 표시됩니다.',
-    paymentCancelled: '결제가 취소되었습니다.',
-    paymentRefunded: '결제가 환불되어 티켓이 발급되지 않았습니다.',
-    paymentRejected: '티켓이 발급되지 않았습니다. Telegram에서 결제 상태를 확인해 주세요.',
-    announcement: '추첨 결과',
-    winnerMessage: '{prize} 당첨자: @{username}',
+    menu: '돌림판',
+    title: '돌림판',
+    subtitle: '한 번에 100★ 또는 1 TON. VIP, 이름 숨기기, 필터 해제, 비공개 모드에 당첨될 수 있습니다.',
+    spinButton: '돌림판 돌리기',
+    spinning: '돌아가는 중…',
+    idle: '돌릴 수 있습니다',
+    won: '{prize} {days}일 획득!',
+    lost: '이번엔 꽝입니다. 다시 도전하세요!',
+    chancesLeft: '남은 횟수: {n}',
+    expiresOn: '받은 횟수는 {d}까지',
+    buyStars: '횟수 구매 · 100 ⭐',
+    buyTon: '횟수 구매 · 1 TON',
+    oddsTitle: '1회당 확률',
+    noPrize: '꽝',
+    noPrizeOdds: '76',
+    daysShort: '일',
     prizes: {
-      vip: '1개월 VIP',
-      filter: '1개월 필터 잠금 해제',
-      invisible: '1개월 비공개 모드',
-      hide_age: '1개월 나이 숨기기',
+      vip: 'VIP',
+      hide_name: '이름 숨김',
+      filter: '필터 해제',
+      invisible: '비공개 모드',
     },
   },
   ru: {
-    button: 'Купить билет',
-    summary: 'VIP · фильтры · невидимость · скрытие возраста',
-    drawTime: '1-го числа · 20:00 по Гонконгу',
-    shortfallRule: '4+ билета и 4 человека — 4 разных победителя; иначе только VIP; без билетов переноса нет',
-    countdown: '{d}д {h}:{m}:{s}',
-    pool: 'Билетов: {count}',
-    yours: 'Ваши: {count}',
-    usernameRequired: 'Для покупки билета нужен username в Telegram.',
-    adultProfileRequired: 'Перед покупкой заполните профиль совершеннолетнего.',
-    processing: 'Открываем оплату…',
-    ticketPurchased: 'Билет подтверждён.',
-    paymentProcessing: 'Оплата получена, билет ещё подтверждается.',
-    invoiceFallback: 'Продолжите оплату в Telegram; билет появится после подтверждения.',
-    paymentCancelled: 'Оплата отменена.',
-    paymentRefunded: 'Оплата возвращена, билет не выдан.',
-    paymentRejected: 'Билет не выдан. Проверьте статус платежа в Telegram.',
-    announcement: 'Розыгрыш',
-    winnerMessage: 'Победитель ({prize}): @{username}',
+    menu: 'Колесо фортуны',
+    title: 'Колесо фортуны',
+    subtitle: '100 ★ или 1 TON за прокрут. Призы: VIP, скрытие имени, доступ к фильтрам, невидимость.',
+    spinButton: 'Крутить колесо',
+    spinning: 'Крутится…',
+    idle: 'Можно крутить',
+    won: 'Вы выиграли {prize} на {days} дн.!',
+    lost: 'В этот раз без приза. Попробуйте ещё!',
+    chancesLeft: 'Осталось прокрутов: {n}',
+    expiresOn: 'Подарочные прокруты действуют до {d}',
+    buyStars: 'Купить прокрут · 100 ⭐',
+    buyTon: 'Купить прокрут · 1 TON',
+    oddsTitle: 'Шансы за прокрут',
+    noPrize: 'Без приза',
+    noPrizeOdds: '76',
+    daysShort: 'д',
     prizes: {
-      vip: 'VIP на 1 месяц',
-      filter: 'Фильтр на 1 месяц',
-      invisible: 'Невидимость на 1 месяц',
-      hide_age: 'Скрытие возраста на 1 месяц',
+      vip: 'VIP',
+      hide_name: 'Скрытие имени',
+      filter: 'Доступ к фильтрам',
+      invisible: 'Невидимость',
     },
   },
 };
@@ -2261,6 +2227,9 @@ type AdminProfileActionCopy = {
   adminEditSaving: string;
   adminEditDone: string;
   adminEditFailed: string;
+  giftSpinsButton: string;
+  giftSpinsPrompt: string;
+  giftSpinsDone: string;
   giftUpdateInfoButton: string;
   giftUpdateInfoDone: string;
 };
@@ -2276,6 +2245,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: 'Could not update this profile.',
     giftUpdateInfoButton: 'Gift update info',
     giftUpdateInfoDone: 'The free update offer was gifted to all users; their birth date/age was cleared. Photos, locations, and last-online data stayed unchanged.',
+    giftSpinsButton: 'Gift spins to all',
+    giftSpinsPrompt: 'Give every user how many spins? Enter a number (1-1000), optionally followed by a space and a duration: 1_day, 1_week, 1_month, 1_year or none.',
+    giftSpinsDone: 'Spins were gifted to every user and announced in the app and every linked chat.',
   },
   'zh-CN': {
     adminEditButton: '管理员编辑',
@@ -2287,6 +2259,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: '无法更新此资料。',
     giftUpdateInfoButton: '赠送资料更新',
     giftUpdateInfoDone: '已向所有用户赠送免费更新机会，并清除出生日期/年龄；照片、位置和最近上线时间保持不变。',
+    giftSpinsButton: '赠送转盘次数给所有人',
+    giftSpinsPrompt: '要给每位用户多少转盘次数？输入 1-1000，可选空格后加有效期：1_day、1_week、1_month、1_year 或 none。',
+    giftSpinsDone: '已向所有用户赠送转盘次数，并已在应用和所有关联聊天中公告。',
   },
   'zh-TW': {
     adminEditButton: '管理員編輯',
@@ -2298,6 +2273,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: '無法更新此資料。',
     giftUpdateInfoButton: '贈送資料更新',
     giftUpdateInfoDone: '已向所有用戶贈送免費更新機會，並清除出生日期／年齡；照片、位置和最近上線時間保持不變。',
+    giftSpinsButton: '贈送轉盤次數給所有人',
+    giftSpinsPrompt: '要給每位使用者多少轉盤次數？輸入 1-1000，可選空格後加有效期：1_day、1_week、1_month、1_year 或 none。',
+    giftSpinsDone: '已向所有使用者贈送轉盤次數，並已在應用程式和所有關聯聊天中公告。',
   },
   ja: {
     adminEditButton: '管理者編集',
@@ -2309,6 +2287,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: 'プロフィールを更新できませんでした。',
     giftUpdateInfoButton: 'プロフィール更新を贈る',
     giftUpdateInfoDone: '全ユーザーに無料更新の機会を贈り、生年月日／年齢を消去しました。写真・位置情報・最終オンライン時刻は保持されています。',
+    giftSpinsButton: '全員にルーレット回数を贈る',
+    giftSpinsPrompt: '各ユーザーに何回贈りますか？1〜1000 の数字を入力し、必要なら空白のあとに有効期間（1_day、1_week、1_month、1_year、none）を続けてください。',
+    giftSpinsDone: '全ユーザーにルーレット回数を贈り、アプリとすべての連携チャットで告知しました。',
   },
   ko: {
     adminEditButton: '관리자 편집',
@@ -2320,6 +2301,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: '프로필을 업데이트하지 못했습니다.',
     giftUpdateInfoButton: '프로필 업데이트 선물',
     giftUpdateInfoDone: '모든 사용자에게 무료 업데이트 기회를 선물하고 생년월일/나이를 지웠습니다. 사진, 위치, 마지막 접속 시간은 유지됩니다.',
+    giftSpinsButton: '모든 사용자에게 돌림판 횟수 선물',
+    giftSpinsPrompt: '각 사용자에게 몇 번을 선물할까요? 1-1000 사이 숫자를 입력하고, 필요하면 공백 뒤에 기간(1_day, 1_week, 1_month, 1_year, none)을 붙이세요.',
+    giftSpinsDone: '모든 사용자에게 돌림판 횟수를 선물하고 앱과 연결된 모든 채팅에 공지했습니다.',
   },
   ru: {
     adminEditButton: 'Редактировать профиль (админ)',
@@ -2331,6 +2315,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: 'Не удалось обновить профиль.',
     giftUpdateInfoButton: 'Подарить обновление профиля',
     giftUpdateInfoDone: 'Всем пользователям подарена возможность бесплатного обновления и удалены дата рождения/возраст. Фото, местоположение и время последнего входа сохранены.',
+    giftSpinsButton: 'Подарить прокруты всем',
+    giftSpinsPrompt: 'Сколько прокрутов подарить каждому пользователю? Введите число от 1 до 1000, при желании через пробел срок: 1_day, 1_week, 1_month, 1_year или none.',
+    giftSpinsDone: 'Прокруты подарены всем пользователям и объявлено в приложении и во всех привязанных чатах.',
   },
 };
 
@@ -2443,40 +2430,6 @@ const isOnlineWithin15Min = (isoString?: string | null) => {
   }
 };
 
-const getNextRaffleCloseAt = (now: number) => {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Hong_Kong',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(now));
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const year = Number(values.year);
-  const month = Number(values.month);
-  const day = Number(values.day);
-  const hour = Number(values.hour);
-  const isBeforeThisMonthDraw = day === 1 && hour < 20;
-  const targetMonthIndex = month - 1 + (isBeforeThisMonthDraw ? 0 : 1);
-  // Hong Kong is UTC+8 year-round, so 20:00 local is 12:00 UTC.
-  return Date.UTC(year, targetMonthIndex, 1, 12, 0, 0);
-};
-
-const formatRaffleCountdown = (deadline: number, now: number, lang: LangKey) => {
-  const remainingSeconds = Math.max(0, Math.floor((deadline - now) / 1000));
-  const days = Math.floor(remainingSeconds / 86_400);
-  const hours = Math.floor((remainingSeconds % 86_400) / 3_600);
-  const minutes = Math.floor((remainingSeconds % 3_600) / 60);
-  const seconds = remainingSeconds % 60;
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return raffleUiCopy[lang].countdown
-    .replace('{d}', String(days))
-    .replace('{h}', pad(hours))
-    .replace('{m}', pad(minutes))
-    .replace('{s}', pad(seconds));
-};
-
 export default function App({ config }: { config: AppRuntimeConfig }) {
   const initialEntry = resolveAppEntry(
     config,
@@ -2499,7 +2452,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     const currentUserRef = useRef<UserProfile | null>(null);
   currentUserRef.current = currentUser;
   const currentUserId = currentUser?.id;
-  const raffleUserId = currentUserId;
+  const spinUserId = currentUserId;
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [location, setLocation] = useState<{ lat: number; lng: number }>({ lat: 22.3193, lng: 114.1694 });
   const [isReady, setIsReady] = useState<boolean>(false);
@@ -2562,7 +2515,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   });
   const filterAccessNoticeEventRef = useRef<string | null>(null);
   const [raffleClock, setRaffleClock] = useState<number>(Date.now());
-  const [raffleServerOffset, setRaffleServerOffset] = useState<number>(0);
+  const [raffleServerOffset] = useState<number>(0);
   const [globalVipUntil, setGlobalVipUntil] = useState<number>(0);
   const [filterSubUntil, setFilterSubUntil] = useState<number>(0);
   const filterSubUntilRef = useRef<number>(0);
@@ -2736,26 +2689,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const effectiveFlyingMessagePrice = paidUnlocked ? 0 : flyingMessagePrice;
   const [flyingMessageText, setFlyingMessageText] = useState<string>('');
   const [flyingMessages, setFlyingMessages] = useState<FlyingMessage[]>([]);
-  const [raffleState, setRaffleState] = useState<RaffleState | null>(null);
-  const [rafflePurchasing, setRafflePurchasing] = useState<boolean>(false);
-  const [raffleNotice, setRaffleNotice] = useState<string>('');
-  const raffleAnnouncementRoundRef = useRef<string | null>(null);
-  const raffleAnnouncementOwnerRef = useRef<string | null>(null);
-  const pendingRafflePurchaseRef = useRef<{
-    intentId: string;
-    accountId: string;
-    expiresAt: number;
-  } | null>(null);
-  const settledRaffleIntentRef = useRef<{
-    intentId: string;
-    accountId: string;
-    outcome: RafflePurchaseTerminalOutcome;
-  } | null>(null);
-  const applyRaffleStateRef = useRef<((value: RaffleState) => void) | null>(null);
-  const refreshRaffleStateRef = useRef<(() => Promise<RaffleState>) | null>(null);
-  const confirmRaffleTicketPurchaseRef = useRef<
-    ((intentId: string, response: unknown) => RafflePurchaseOutcome) | null
-  >(null);
+  const [spinState, setSpinState] = useState<SpinState | null>(null);
+  const [spinBusy, setSpinBusy] = useState<boolean>(false);
+  const [spinNotice, setSpinNotice] = useState<string>('');
+  const [spinResult, setSpinResult] = useState<SpinResult | null>(null);
+  const refreshSpinStateRef = useRef<(() => Promise<SpinState>) | null>(null);
   const [flyingMessageNoticeState, setFlyingMessageNoticeState] =
     useState<FlyingMessageNoticeState>(() => createFlyingMessageNotice());
   const flyingMessageNotice = flyingMessageNoticeState.message;
@@ -2830,7 +2768,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   );
   const gridFilterEnabled = entry.modules.gridFilter;
   const mapModuleEnabled = entry.modules.map;
-  const starRaffleEnabled = entry.modules.starRaffle;
+  const starWheelEnabled = entry.modules.starWheel;
   const flyingMessageEnabled = entry.modules.flyingMessage;
   useEffect(() => {
     const defaultView = getDefaultDiscoveryView(entry.modules);
@@ -3069,112 +3007,18 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     });
   };
 
-  const applyRaffleState = (value: RaffleState) => {
-    if (!value || typeof value !== 'object') return;
-    setRaffleState(value);
-    const serverNow = Date.parse(value.serverNow);
-    if (Number.isFinite(serverNow)) {
-      const offset = serverNow - Date.now();
-      setRaffleServerOffset(offset);
-      setRaffleClock(Date.now() + offset);
-    }
-
-    const pendingPurchase = pendingRafflePurchaseRef.current;
-    if (pendingPurchase && Date.now() > pendingPurchase.expiresAt) {
-      pendingRafflePurchaseRef.current = null;
-    }
-
-    const draw = value.latestDraw;
-    if (!draw?.roundKey || raffleAnnouncementRoundRef.current === draw.roundKey) return;
-    raffleAnnouncementRoundRef.current = draw.roundKey;
-    const copy = raffleUiCopy[lang];
-    const prizeTitles = copy.prizes;
-    const winners = Array.isArray(draw.winners) ? draw.winners : [];
-    const messages = winners
-      .filter((winner) => winner.username && prizeTitles[winner.prizeKey])
-      .map((winner) => ({
-        id: `raffle:${draw.roundKey}:${winner.prizeKey}`,
-        tg_id: 'raffle',
-        from_name: copy.announcement,
-        text: copy.winnerMessage
-          .replace('{prize}', prizeTitles[winner.prizeKey])
-          .replace('{username}', winner.username),
-        created_at: new Date().toISOString(),
-        audience_bot: getActiveBotKey(),
-      }));
-    if (messages.length && flyingMessageEnabled) mergeFlyingMessages(messages);
-
-    for (const winner of winners) {
-      if (!winner.isYou || !winner.expiresAt) continue;
-      const expiry = winner.expiresAt;
-      if (winner.prizeKey === 'vip') {
-        setVipExpiry(expiry);
-        setCurrentUser((previous) => previous ? { ...previous, vip_expiry: expiry } : previous);
-      } else if (winner.prizeKey === 'filter') {
-        const until = Date.parse(expiry);
-        if (Number.isFinite(until)) {
-          setFilterSubUntil(until);
-          filterSubUntilRef.current = until;
-        }
-      } else if (winner.prizeKey === 'invisible') {
-        setInvisibleExpiry(expiry);
-        setGridVisible(false);
-        setMapVisible(false);
-        setCurrentUser((previous) => previous
-          ? { ...previous, grid_visible: false, map_visible: false, invisible_expiry: expiry }
-          : previous);
-      } else if (winner.prizeKey === 'hide_age') {
-        setHideAge(true);
-        setHideAgeExpiry(expiry);
-        setCurrentUser((previous) => previous
-          ? { ...previous, hide_age: true, hide_age_expiry: expiry }
-          : previous);
-      }
-    }
+  // The wheel's state is the caller's own balance plus the published odds, so
+  // one authenticated call refreshes everything the screen shows.
+  const refreshSpinState = async () => {
+    const value = await workerPost('/api/spin/state');
+    const state = value as SpinState;
+    setSpinState(state);
+    return state;
   };
-
-  const confirmRaffleTicketPurchase = (
-    intentId: string,
-    response: unknown,
-  ): RafflePurchaseOutcome => {
-    const settled = settledRaffleIntentRef.current;
-    if (settled?.intentId === intentId && settled.accountId === currentUser?.id) {
-      return settled.outcome;
-    }
-    const outcome = getRafflePurchaseOutcome('paid', intentId, response);
-    if (outcome === 'pending' || outcome === 'unsupported') return 'pending';
-    const pending = pendingRafflePurchaseRef.current;
-    if (!pending || pending.intentId !== intentId || pending.accountId !== currentUser?.id) {
-      return 'pending';
-    }
-
-    pendingRafflePurchaseRef.current = null;
-    settledRaffleIntentRef.current = { intentId, accountId: pending.accountId, outcome };
-    const copy = raffleUiCopy[lang];
-    if (outcome === 'fulfilled') {
-      setRaffleNotice(copy.ticketPurchased);
-      void refreshRaffleStateRef.current?.().catch(() => {});
-    } else if (outcome === 'refunded') {
-      setRaffleNotice(copy.paymentRefunded);
-    } else if (outcome === 'rejected') {
-      setRaffleNotice(copy.paymentRejected);
-    } else {
-      setRaffleNotice(copy.paymentCancelled);
-    }
-    return outcome;
-  };
-  confirmRaffleTicketPurchaseRef.current = confirmRaffleTicketPurchase;
-
-  const refreshRaffleState = async () => {
-    const value = await workerPost('/api/raffle/state');
-    applyRaffleState(value as RaffleState);
-    return value as RaffleState;
-  };
-  applyRaffleStateRef.current = applyRaffleState;
-  refreshRaffleStateRef.current = refreshRaffleState;
+  refreshSpinStateRef.current = refreshSpinState;
 
   useEffect(() => {
-    if (!isReady || !raffleUserId || !flyingMessageEnabled) return;
+    if (!isReady || !spinUserId || !flyingMessageEnabled) return;
     let active = true;
     let polling = false;
     const pollMessages = async () => {
@@ -3210,7 +3054,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [isReady, raffleUserId, entry.id, flyingMessageEnabled]);
+  }, [isReady, spinUserId, entry.id, flyingMessageEnabled]);
 
   // The clock drives paid-entitlement expiry checks AND two on-screen second
   // counters (the raffle ticket countdown and the interest/flying cooldowns).
@@ -3247,24 +3091,18 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   }, [raffleServerOffset]);
 
   useEffect(() => {
-    if (!isReady || !raffleUserId) return;
-    if (raffleAnnouncementOwnerRef.current !== raffleUserId) {
-      raffleAnnouncementOwnerRef.current = raffleUserId;
-      raffleAnnouncementRoundRef.current = null;
-      pendingRafflePurchaseRef.current = null;
-      settledRaffleIntentRef.current = null;
-    }
+    if (!isReady || !spinUserId) return;
     let active = true;
     let polling = false;
-    const pollRaffle = async () => {
+    const pollWheel = async () => {
       if (!active || polling) return;
       polling = true;
       try {
         try {
-          const value = await workerPostRef.current('/api/raffle/state');
-          if (active) applyRaffleStateRef.current?.(value as RaffleState);
+          const value = await workerPostRef.current('/api/spin/state');
+          if (active) setSpinState(value as SpinState);
         } catch {
-          // The countdown has a local Hong Kong-time fallback; retry on the next interval.
+          // Keep the last known balance; the next interval retries.
         }
         try {
           const pendingRewards = await workerPostRef.current('/api/rewards/pending');
@@ -3276,43 +3114,19 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         } catch {
           // Keep any notice already shown; the next poll retries the lookup.
         }
-        const pending = pendingRafflePurchaseRef.current;
-        if (active && pending) {
-          if (Date.now() > pending.expiresAt) {
-            pendingRafflePurchaseRef.current = null;
-          } else {
-            try {
-              const fulfillment = await workerPostRef.current('/api/raffle/ticket/status', {
-                intentId: pending.intentId,
-              });
-              if (active) confirmRaffleTicketPurchaseRef.current?.(pending.intentId, fulfillment);
-            } catch {
-              // Keep the ticket pending until this specific intent is confirmed.
-            }
-          }
-        }
       } finally {
         polling = false;
       }
     };
-    void pollRaffle();
-    const timer = window.setInterval(() => void pollRaffle(), 30_000);
+    void pollWheel();
+    const timer = window.setInterval(() => void pollWheel(), 30_000);
     return () => {
       active = false;
       window.clearInterval(timer);
     };
-  }, [isReady, raffleUserId]);
+  }, [isReady, spinUserId]);
 
-  useEffect(() => {
-    if (!isReady || !raffleUserId || !raffleState?.closesAt) return;
-    const deadline = Date.parse(raffleState.closesAt);
-    if (!Number.isFinite(deadline)) return;
-    const delay = Math.max(0, deadline - (Date.now() + raffleServerOffset) + 1000);
-    const timer = window.setTimeout(() => {
-      void refreshRaffleStateRef.current?.().catch(() => {});
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [isReady, raffleUserId, raffleState?.closesAt, raffleServerOffset]);
+
 
   useEffect(() => {
     if (!flyingCooldownUntil) return;
@@ -3335,10 +3149,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   }, [flyingMessageNoticeState]);
 
   useEffect(() => {
-    if (!raffleNotice) return;
-    const timer = window.setTimeout(() => setRaffleNotice(''), 6000);
+    if (!spinNotice) return;
+    const timer = window.setTimeout(() => setSpinNotice(''), 6000);
     return () => window.clearTimeout(timer);
-  }, [raffleNotice]);
+  }, [spinNotice]);
 
   useEffect(() => {
     if (!filterAccessNotice || isFilterAccessRenewing) return;
@@ -3991,83 +3805,120 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     return (await startPurchase(type)) as 'paid' | 'pending' | 'cancelled' | 'unsupported';
   };
 
-  const handleBuyRaffleTicket = async () => {
-    if (!starRaffleEnabled || rafflePurchasing) return;
-    const copy = raffleUiCopy[lang];
-    if (!currentUser?.username) {
-      setRaffleNotice(copy.usernameRequired);
+  // One spin. The server picks the prize; this only animates it and reports it.
+  const handleSpin = async () => {
+    if (!starWheelEnabled || spinBusy) return;
+    if (!currentUser) return;
+    if ((spinState?.chances ?? 0) < 1) {
+      setSpinNotice(spinWheelCopy[lang].chancesLeft.replace('{n}', '0'));
       return;
     }
-    if (raffleState && !raffleState.canPurchase) {
-      setRaffleNotice(raffleState.usernameRequired ? copy.usernameRequired : copy.adultProfileRequired);
-      return;
-    }
-
-    setRaffleNotice('');
-    setRafflePurchasing(true);
-    let intentId: string | null = null;
+    setSpinNotice('');
+    setSpinResult(null);
+    setSpinBusy(true);
     try {
-      const result = await workerPost('/api/raffle/ticket');
-      if (typeof result.invoiceLink !== 'string' || typeof result.intentId !== 'string') {
-        throw new Error('The payment service did not return a raffle invoice.');
+      const result = await workerPost('/api/spin');
+      const prizeKey = typeof result.prizeKey === 'string' ? result.prizeKey as SpinPrizeKey : null;
+      const durationDays = Number.isSafeInteger(result.durationDays) ? Number(result.durationDays) : null;
+      setSpinResult({
+        prizeKey,
+        durationDays,
+        expiresAt: typeof result.expiresAt === 'string' ? result.expiresAt : null,
+      });
+      if (Number.isSafeInteger(result.chances)) {
+        setSpinState((previous) => previous ? { ...previous, chances: Number(result.chances) } : previous);
       }
-      const raffleIntentId = result.intentId;
-      intentId = raffleIntentId;
-      pendingRafflePurchaseRef.current = {
-        intentId: raffleIntentId,
-        accountId: currentUser.id,
-        expiresAt: Date.now() + 15 * 60_000,
-      };
-      setRaffleNotice(copy.processing);
-      const invoiceStatus = await startInvoice(result.invoiceLink);
-      if (invoiceStatus === 'paid') {
-        let terminalOutcome: RafflePurchaseTerminalOutcome | null = null;
-        for (let attempt = 0; attempt < 12; attempt++) {
+      if (prizeKey) {
+        // A won prize changes the caller's own entitlements, so refresh the
+        // profile-backed state rather than guessing which field moved.
+        void refreshSpinStateRef.current?.().catch(() => {});
+        void fetchUsersData?.();
+      }
+    } catch (error) {
+      setSpinNotice(error instanceof Error ? error.message : spinWheelCopy[lang].lost);
+    } finally {
+      setSpinBusy(false);
+    }
+  };
+
+  // Buy one spin on the chosen rail. Stars opens a Telegram invoice; Gram
+  // returns a TON transfer payload for the connected wallet.
+  const handleBuySpin = async (rail: 'stars' | 'gram') => {
+    if (spinBusy) return;
+    const copy = spinWheelCopy[lang];
+    if (!currentUser?.username) {
+      setSpinNotice(copy.buyStars);
+      return;
+    }
+    setSpinNotice('');
+    setSpinBusy(true);
+    try {
+      if (rail === 'gram') {
+        if (!gramPayer) {
+          setSpinNotice(GRAM_COPY[lang].gramWalletRequired);
+          return;
+        }
+        const purchase = await workerPost('/api/spin/purchase', {
+          rail: 'gram',
+          walletAddress: gramPayer.address,
+        });
+        if (typeof purchase?.wallet === 'string' && purchase.wallet) {
+          setGramReceivingWallet(purchase.wallet);
+        }
+        try {
+          await gramPayer.pay(Number(purchase.nanoton), String(purchase.comment || ''));
+        } catch (error) {
+          // A wallet rejection is the buyer backing out, not a failure.
+          if (error instanceof Error && /reject|cancel|closed/i.test(error.message)) return;
+          throw error;
+        }
+        // The chain takes a moment; poll the shared status route until the
+        // credit lands or the quote expires.
+        for (let attempt = 0; attempt < 20; attempt += 1) {
           try {
-            const fulfillment = await workerPost('/api/raffle/ticket/status', {
-              intentId: raffleIntentId,
-            });
-            const outcome = confirmRaffleTicketPurchaseRef.current?.(raffleIntentId, fulfillment)
-              ?? 'pending';
-            if (outcome !== 'pending' && outcome !== 'unsupported') {
-              terminalOutcome = outcome;
-              break;
+            const status = await workerPost('/api/spin/status', { intentId: purchase.intentId });
+            if (status.status === 'paid') {
+              await refreshSpinStateRef.current?.();
+              setSpinNotice(GRAM_COPY[lang].gramPaid);
+              return;
+            }
+            if (status.status === 'expired' || status.status === 'cancelled') break;
+          } catch {
+            // The next attempt retries the same intent.
+          }
+          await new Promise((resolve) => window.setTimeout(resolve, 3000));
+        }
+        setSpinNotice(GRAM_COPY[lang].gramPending);
+        return;
+      }
+
+      const purchase = await workerPost('/api/spin/purchase', { rail: 'stars' });
+      if (typeof purchase.invoiceLink !== 'string') {
+        throw new Error('The payment service did not return a spin invoice.');
+      }
+      const intentId = String(purchase.intentId || '');
+      const invoiceStatus = await startInvoice(purchase.invoiceLink);
+      if (invoiceStatus === 'paid') {
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          try {
+            const status = await workerPost('/api/spin/status', { intentId });
+            if (status.status === 'paid') {
+              await refreshSpinStateRef.current?.();
+              return;
             }
           } catch {
-            // Payment webhooks can arrive after Telegram closes the invoice.
+            // The credit can land after Telegram closes the invoice.
           }
           if (attempt < 11) await new Promise((resolve) => window.setTimeout(resolve, 500));
         }
-        const settled = settledRaffleIntentRef.current;
-        terminalOutcome = terminalOutcome ?? (
-          settled &&
-          settled.intentId === raffleIntentId &&
-          settled.accountId === currentUser.id
-            ? settled.outcome
-            : null
-        );
-        if (!terminalOutcome) setRaffleNotice(copy.paymentProcessing);
-      } else if (invoiceStatus === 'unsupported') {
-        // Keep checking this intent; the aggregate ticket count is not proof
-        // that this specific purchase was fulfilled.
-        setRaffleNotice(copy.invoiceFallback);
-      } else {
-        if (pendingRafflePurchaseRef.current?.intentId === raffleIntentId) {
-          pendingRafflePurchaseRef.current = null;
-        }
-        try { await workerPost('/api/raffle/cancel', { intentId: raffleIntentId }); } catch {}
-        setRaffleNotice(copy.paymentCancelled);
+        await refreshSpinStateRef.current?.();
+      } else if (invoiceStatus !== 'unsupported') {
+        try { await workerPost('/api/spin/cancel', { intentId }); } catch {}
       }
     } catch (error) {
-      if (intentId && pendingRafflePurchaseRef.current?.intentId === intentId) {
-        pendingRafflePurchaseRef.current = null;
-      }
-      if (intentId) {
-        try { await workerPost('/api/raffle/cancel', { intentId }); } catch {}
-      }
-      setRaffleNotice(error instanceof Error ? error.message : 'Could not start raffle ticket purchase.');
+      setSpinNotice(error instanceof Error ? error.message : copy.buyStars);
     } finally {
-      setRafflePurchasing(false);
+      setSpinBusy(false);
     }
   };
 
@@ -5880,6 +5731,36 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     }
   };
 
+  // Admin gift: same shape as gifting VIP to everyone - one amount, one
+  // optional validity window - and it is announced in the app and every linked
+  // chat, because a gift nobody notices is a gift nobody spends.
+  const handleGiftSpinsToAll = async () => {
+    const copy = adminProfileActionCopy[lang];
+    const answer = window.prompt(copy.giftSpinsPrompt, '3 1_week');
+    if (answer === null) return;
+    const [rawCount, rawDuration] = answer.trim().split(/\s+/);
+    const chances = Number(rawCount);
+    const duration = rawDuration || 'none';
+    if (!Number.isSafeInteger(chances) || chances < 1 || chances > 1000) {
+      window.alert(copy.giftSpinsPrompt);
+      return;
+    }
+    if (!['1_day', '1_week', '1_month', '1_year', 'none'].includes(duration)) {
+      window.alert(copy.giftSpinsPrompt);
+      return;
+    }
+    try {
+      const result = await workerPost('/api/admin/spins', { chances, duration });
+      setShowAdminMenu(false);
+      const done = copy.giftSpinsDone.replace('{n}', String(Number(result?.credited) || 0));
+      window.alert(done);
+      void refreshSpinStateRef.current?.().catch(() => {});
+    } catch (e) {
+      console.error(e);
+      window.alert(formatAdminFailure(e, t('resetFailed')));
+    }
+  };
+
   const handleGiftUpdateInfoToAll = async () => {
     const copy = adminProfileActionCopy[lang];
     if (!window.confirm(PROFILE_UPDATE_OFFER_COPY[lang].resetAllConfirm)) return;
@@ -5978,12 +5859,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         : '');
   const flyingMessageWaitSeconds = Math.max(0, Math.ceil((flyingCooldownUntil - cooldownClock) / 1000));
   const flyingCopy = flyingMessageCopy[lang];
-  const raffleCopy = raffleUiCopy[lang];
-
-  const raffleDeadline = raffleState?.closesAt && Number.isFinite(Date.parse(raffleState.closesAt))
-    ? Date.parse(raffleState.closesAt)
-    : getNextRaffleCloseAt(raffleClock);
-  const raffleCountdown = formatRaffleCountdown(raffleDeadline, raffleClock, lang);
+  // The disc shows the same slice list the server rolls from. Before the first
+  // state response it renders the published odds rather than an empty wheel.
+  const spinOdds: SpinOddsSlice[] = spinState?.odds?.length
+    ? spinState.odds
+    : DEFAULT_SPIN_ODDS;
   const flyingComposerStatus = flyingMessageNotice || (
     flyingMessageWaitSeconds > 0
       ? flyingCopy.cooldown.replace('{seconds}', String(flyingMessageWaitSeconds))
@@ -6613,7 +6493,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           viewLabel={t(view)}
           filterEnabled={gridFilterEnabled}
           discoveryEnabled={hasDiscoveryModule}
-          starRaffleEnabled={starRaffleEnabled}
+          starWheelEnabled={starWheelEnabled}
           flyingMessageEnabled={flyingMessageEnabled}
           onClose={() => setShowScreenHelp(false)}
         />
@@ -6961,20 +6841,21 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         </div>
       )}
 
-      {starRaffleEnabled && (
-        <StarMenuRaffleModule
+      {starWheelEnabled && (
+        <StarMenuWheelModule
           open={isGamesMenuOpen}
-          ticketBusy={!currentUser || rafflePurchasing}
-          countdown={raffleCountdown}
-          ticketNotice={raffleNotice}
+          spinBusy={!currentUser || spinBusy}
+          chances={spinState?.chances ?? 0}
+          chancesExpireAt={spinState?.chancesExpireAt ?? null}
+          odds={spinOdds}
+          lastResult={spinResult}
+          notice={spinNotice}
           items={entry.starMenuItems}
-          copy={{
-            menu: t('gamesApps'),
-            ticketButton: raffleCopy.button,
-            ticketSummary: raffleCopy.summary,
-          }}
+          copy={{ ...spinWheelCopy[lang], menu: t('gamesApps') }}
           onToggle={() => setIsGamesMenuOpen((value) => !value)}
-          onBuyTicket={() => void handleBuyRaffleTicket()}
+          onSpin={() => void handleSpin()}
+          onBuyStars={() => void handleBuySpin('stars')}
+          onBuyTon={() => void handleBuySpin('gram')}
           onOpenExternal={handleOpenExternalApp}
         />
       )}
@@ -7382,6 +7263,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                     </button>
                   </form>
                 )}
+                <button type="button" onClick={handleGiftSpinsToAll} data-testid="admin-gift-spins-all" style={{ padding: '9px 10px', backgroundColor: '#6b5310', border: '1px solid #f5c518', borderRadius: '6px', fontSize: '13px', color: '#ffe082', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftSpinsButton}</button>
                 <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
           </div>
         </div>

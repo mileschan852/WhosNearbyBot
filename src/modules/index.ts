@@ -2,6 +2,6 @@
 // Telegram-authentication, or API business logic out of the application core.
 export { default as NearbyGridModule } from './nearby-grid/NearbyGridModule';
 export { default as GridFilterModule } from './grid-filter/GridFilterModule';
-export { default as StarMenuRaffleModule } from './star-menu/StarMenuRaffleModule';
+export { default as StarMenuWheelModule } from './star-menu/StarMenuWheelModule';
 export { default as FlyingMessageModule } from './flying-message/FlyingMessageModule';
 export { default as BottomNavigationModule } from './navigation/BottomNavigationModule';

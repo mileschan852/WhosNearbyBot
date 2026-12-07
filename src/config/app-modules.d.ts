@@ -1,9 +1,9 @@
-export type AppModuleId = 'gridFilter' | 'map' | 'starRaffle' | 'flyingMessage';
+export type AppModuleId = 'gridFilter' | 'map' | 'starWheel' | 'flyingMessage';
 
 export interface AppModules {
   gridFilter: boolean;
   map: boolean;
-  starRaffle: boolean;
+  starWheel: boolean;
   flyingMessage: boolean;
 }
 

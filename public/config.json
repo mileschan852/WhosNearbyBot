@@ -26,7 +26,7 @@
       "modules": {
         "gridFilter": true,
         "map": true,
-        "starRaffle": true,
+        "starWheel": true,
         "flyingMessage": true
       },
       "profileSetup": {
@@ -53,7 +53,7 @@
       "modules": {
         "gridFilter": true,
         "map": true,
-        "starRaffle": true,
+        "starWheel": true,
         "flyingMessage": true
       },
       "profileSetup": {

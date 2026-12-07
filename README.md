@@ -9,14 +9,14 @@ rules remain in the private `dating-app-backend` repository.
 
 See the [feature guide](docs/feature-summary.md) for screenshots and descriptions
 of discovery, profile interests, map activities, filters, privacy, purchases,
-the raffle, flying messages, and admin/VIP tools. Use the
+the wheel of fortune, flying messages, and admin/VIP tools. Use the
 [configuration guide](docs/configuration.md) to customize a clone.
 
 ## Start a new GUI
 
 Use **Use this template** to create a clean copy, then edit `public/config.json`
 for visible entry settings such as the Chat link, profile defaults, optional
-sections, and the three star-menu actions after the fixed raffle ticket. Keep
+sections, and the three star-menu actions after the fixed wheel entry. Keep
 the existing bot identity setting unchanged. Do not add credentials or
 backend rules to public files. Before installing dependencies, change
 `publish-target.json` to the new clone's repository so its push guard and Pages

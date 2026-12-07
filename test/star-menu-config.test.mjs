@@ -5,7 +5,7 @@ import { parseStarMenuItems, DEFAULT_STAR_MENU_ITEMS } from '../src/config/star-
 
 const config = JSON.parse(await readFile(new URL('../public/config.json', import.meta.url), 'utf8'));
 
-test('both public entries configure three external actions separately from the raffle', () => {
+test('both public entries configure three external actions separately from the wheel', () => {
   for (const entry of Object.values(config.entries)) {
     assert.equal(entry.starMenuItems.length, 3);
     assert.deepEqual(

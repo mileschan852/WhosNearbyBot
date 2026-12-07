@@ -59,15 +59,15 @@ Optional entitlements use Telegram Stars invoices. The Worker validates payment 
 
 ![Illustrative Telegram Stars purchase options](screenshots/stars-purchases.png)
 
-## 9. Monthly raffle
+## 9. Wheel of Fortune
 
-Tickets cost 100 Stars and require a Telegram username. The draw is at 8:00 PM Hong Kong time on the first day of each month. Four prizes are drawn: one month of VIP, filter unlock, invisible mode, and hide age. If fewer than four tickets are sold, one player receives VIP; if no tickets are sold, the prizes do not carry over. Winners are announced in four separate flying messages on login.
+One spin costs 100 Telegram Stars or 1 TON and requires a Telegram username. The wheel rolls four prizes in three durations, with fixed published odds: each of VIP, name hiding, filter unlock and invisible mode is 1% for 30 days, 2% for 7 days and 3% for 1 day, so 24% of spins win and 76% win nothing. The odds are enforced in the database, not the browser. Every win is announced with a flying message and in the linked chat. Admins can gift the same number of spins to every user, with an optional validity window, and that gift is announced in the app and in every linked chat.
 
-![Illustrative monthly raffle ticket and prize list](screenshots/monthly-raffle.png)
+![Illustrative wheel of fortune prize list](screenshots/monthly-raffle.png)
 
 ## 10. Flying messages
 
-Short community messages animate across the app. Raffle results use four separate flying messages on login.
+Short community messages animate across the app. Wheel wins are announced as flying messages, so every client sees them without opening the wheel.
 
 ![Illustrative flying message](screenshots/flying-messages.png)
 

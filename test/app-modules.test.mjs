@@ -12,12 +12,12 @@ test('existing configurations keep every module enabled by default', () => {
 });
 
 test('module flags can be changed independently', () => {
-  const modules = parseAppModules({ map: false, starRaffle: false });
+  const modules = parseAppModules({ map: false, starWheel: false });
 
   assert.deepEqual(modules, {
     gridFilter: true,
     map: false,
-    starRaffle: false,
+    starWheel: false,
     flyingMessage: true,
   });
   assert.equal(getDefaultDiscoveryView(modules), 'grid');

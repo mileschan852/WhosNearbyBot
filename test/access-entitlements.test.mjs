@@ -89,7 +89,7 @@ function compileAppPaymentHandlers(environment) {
     ),
     appSourceBetween(
       'const startPurchase = async (type: string) => {',
-      '\n  const handleBuyRaffleTicket',
+      '\n  // One spin. The server picks the prize; this only animates it and reports it.',
     ),
     appSourceBetween(
       'const verifyFilterSubscription = async (',

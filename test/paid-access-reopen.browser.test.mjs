@@ -201,12 +201,17 @@ function browserBootstrap(scenario) {
           return json({ profile: checkedProfile });
         case '/api/nearby':
           return json([]);
-        case '/api/raffle/state':
+        case '/api/spin/state':
           return json({
-            serverNow: new Date().toISOString(),
-            closesAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-            latestDraw: null,
+            chances: 0,
+            chancesExpireAt: null,
+            odds: [],
+            starsPrice: 100,
+            tonAmount: 1,
+            canSpin: false,
             canPurchase: false,
+            usernameRequired: false,
+            recentWins: [],
           });
         case '/api/messages/feed':
           return json({ starsPrice: 0, messages: [] });
