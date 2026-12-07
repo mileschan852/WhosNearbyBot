@@ -37,9 +37,8 @@ export interface SpinWheelCopy {
   expiresOn: string;
   buyStars: string;
   buyTon: string;
-  oddsTitle: string;
+  close: string;
   noPrize: string;
-  noPrizeOdds: string;
   daysShort: string;
   prizes: Record<SpinPrizeKey, string>;
 }

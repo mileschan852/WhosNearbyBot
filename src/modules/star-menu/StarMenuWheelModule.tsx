@@ -63,6 +63,15 @@ export default function StarMenuWheelModule({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rotation, setRotation] = useState(0);
   const [animating, setAnimating] = useState(false);
+  // The rail stays the star menu. Only the ticket item opened a panel before,
+  // so the wheel opens from the spin item rather than the menu button.
+  const [wheelOpen, setWheelOpen] = useState(false);
+
+  // Closing the rail closes the disc with it, so the panel cannot be left
+  // floating over the app with no visible way back.
+  useEffect(() => {
+    if (!open) setWheelOpen(false);
+  }, [open]);
 
   // The disc is static; only the rotation animates. A landing index is derived
   // from the result so the pointer ends on the slice that actually won.
@@ -126,7 +135,10 @@ export default function StarMenuWheelModule({
     ctx.strokeStyle = '#f5c518';
     ctx.lineWidth = 2;
     ctx.stroke();
-  }, [odds, segments, copy]);
+    // `wheelOpen` belongs here: the canvas only exists while the panel is
+    // mounted, so the draw has to run again when the panel opens. Without it
+    // the disc stayed blank because the first run found no canvas.
+  }, [odds, segments, copy, wheelOpen]);
 
   const expiryLabel = chancesExpireAt
     ? copy.expiresOn.replace('{d}', new Date(chancesExpireAt).toLocaleDateString())
@@ -143,22 +155,23 @@ export default function StarMenuWheelModule({
           style={{ background: 'none', border: 'none', fontSize: '32px', cursor: 'pointer', padding: 0, lineHeight: 1, filter: 'drop-shadow(0px 2px 4px rgba(0,0,0,0.6))', transition: 'transform 0.2s ease', transform: open ? 'scale(0.9)' : 'scale(1)' }}
           title={copy.menu}
         >
-          🎡
+          ⭐
         </button>
         {open && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '4px' }}>
             <button
               type="button"
-              onClick={onSpin}
-              disabled={spinBusy || chances < 1}
+              onClick={() => setWheelOpen(true)}
               aria-label={`${copy.spinButton}. ${copy.chancesLeft.replace('{n}', String(chances))}`}
               title={copy.spinButton}
-              style={{ position: 'relative', width: '42px', height: '42px', flex: '0 0 42px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, overflow: 'hidden', background: 'radial-gradient(circle at 32% 25%, #6b5310 0%, #332700 60%, #1e1e1e 100%)', border: '2px solid #f5c518', borderRadius: '50%', color: '#ffe082', cursor: spinBusy || chances < 1 ? 'not-allowed' : 'pointer', opacity: spinBusy || chances < 1 ? 0.6 : 1, boxShadow: '0 2px 10px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(245,197,24,0.14)' }}
+              style={{ position: 'relative', width: '42px', height: '42px', flex: '0 0 42px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, overflow: 'hidden', background: 'radial-gradient(circle at 32% 25%, #6b5310 0%, #332700 60%, #1e1e1e 100%)', border: '2px solid #f5c518', borderRadius: '50%', color: '#ffe082', cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(245,197,24,0.14)' }}
             >
-              <span style={{ fontSize: '20px', lineHeight: 1 }}>🎯</span>
-              <span style={{ position: 'absolute', bottom: '1px', right: '2px', padding: '0 3px', borderRadius: '6px', backgroundColor: 'rgba(28,22,4,0.95)', color: '#fff5c7', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '8px', fontWeight: 800 }}>
-                {chances}
-              </span>
+              <span style={{ fontSize: '20px', lineHeight: 1 }}>🎡</span>
+              {chances > 0 && (
+                <span style={{ position: 'absolute', bottom: '1px', right: '2px', padding: '0 3px', borderRadius: '6px', backgroundColor: 'rgba(28,22,4,0.95)', color: '#fff5c7', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '8px', fontWeight: 800 }}>
+                  {chances}
+                </span>
+              )}
             </button>
             {items.map((app) => (
               <button
@@ -182,12 +195,12 @@ export default function StarMenuWheelModule({
         )}
       </aside>
 
-      {open && (
+      {wheelOpen && (
         <div
           role="dialog"
           aria-label={copy.title}
           style={{ position: 'fixed', inset: 0, zIndex: 5500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(0,0,0,0.72)' }}
-          onClick={onToggle}
+          onClick={() => setWheelOpen(false)}
         >
           <div
             onClick={(event) => event.stopPropagation()}
@@ -249,17 +262,13 @@ export default function StarMenuWheelModule({
               </button>
             </div>
 
-            <details style={{ fontSize: '12px', color: '#cbd5e1' }}>
-              <summary style={{ cursor: 'pointer', fontWeight: 700, marginBottom: '6px' }}>{copy.oddsTitle}</summary>
-              <ul style={{ margin: 0, paddingLeft: '18px', lineHeight: 1.6 }}>
-                {odds.map((slice, index) => (
-                  <li key={`${slice.prize}-${slice.durationDays}-${index}`}>
-                    {copy.prizes[slice.prize] || slice.prize} · {slice.durationDays} {copy.daysShort} · {slice.percent}%
-                  </li>
-                ))}
-                <li>{copy.noPrize} · {copy.noPrizeOdds}%</li>
-              </ul>
-            </details>
+            <button
+              type="button"
+              onClick={() => setWheelOpen(false)}
+              style={{ width: '100%', padding: '10px', borderRadius: '9px', border: '1px solid #4b5563', backgroundColor: '#1f2937', color: '#f3f4f6', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}
+            >
+              {copy.close}
+            </button>
 
             {notice && (
               <div role="status" aria-live="polite" style={{ marginTop: '10px', padding: '8px 10px', borderRadius: '8px', border: '1px solid #665500', backgroundColor: '#211b05', color: '#ffe082', fontSize: '12px', lineHeight: 1.35, overflowWrap: 'anywhere' }}>

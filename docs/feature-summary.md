@@ -61,7 +61,7 @@ Optional entitlements use Telegram Stars invoices. The Worker validates payment 
 
 ## 9. Wheel of Fortune
 
-One spin costs 100 Telegram Stars or 1 TON and requires a Telegram username. The wheel rolls four prizes in three durations, with fixed published odds: each of VIP, name hiding, filter unlock and invisible mode is 1% for 30 days, 2% for 7 days and 3% for 1 day, so 24% of spins win and 76% win nothing. The odds are enforced in the database, not the browser. Every win is announced with a flying message and in the linked chat. Admins can gift the same number of spins to every user, with an optional validity window, and that gift is announced in the app and in every linked chat.
+The star menu keeps its three external actions and its ticket slot; that slot is now a spin wheel rather than a raffle ticket. One spin costs 100 Telegram Stars or 1 TON and requires a Telegram username. The wheel rolls four prizes in three durations (VIP, name hiding, filter unlock and invisible mode, at 30, 7 and 1 days), and the odds are enforced in the database, not the browser. They are not printed in the app, so the disc shows the prize names without a chance list. Every win is announced with a flying message and in the linked chat. Admins can gift the same number of spins to every user, with an optional validity window, and that gift is announced in the app and in every linked chat.
 
 ![Illustrative wheel of fortune prize list](screenshots/monthly-raffle.png)
 
