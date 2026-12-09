@@ -1,8 +1,22 @@
 {
   "name": "whos-nearby-gui",
+  "version": "1.4.0",
+  "description": "Who's Nearby — the Telegram Mini App GUI (React + Vite) shared by Who's Nearby and the HKMO Date launch shell.",
+  "author": "Miles (mileschan852)",
+  "license": "MIT",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mileschan852/WhosNearbyBot.git"
+  },
+  "homepage": "https://mileschan852.github.io/WhosNearbyBot/",
+  "bugs": {
+    "url": "https://github.com/mileschan852/WhosNearbyBot/issues"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/create-shared-gui.mjs",

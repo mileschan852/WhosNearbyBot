@@ -1,55 +1,232 @@
 # Who's Nearby GUI
 
-Public GUI source and the default template for the Who's Nearby Telegram Mini
-App. HKMO Date is a separate launch shell with its own public settings; it
-loads the shared interface published here. The Worker, database, and product
-rules remain in the private `dating-app-backend` repository.
+The Telegram Mini App interface for **Who's Nearby** and the **HKMO Date** launch
+shell. One React application, two entry configurations, one shared backend.
 
-## Features
+- **Production (canonical):** <https://mileschan852.github.io/WhosNearbyBot/>
+- **Production (Vercel mirror):** <https://project-wrqg7.vercel.app>
+- **Backend:** [`dating-app-backend`](https://github.com/mileschan852/dating-app-backend) (private) — Cloudflare Worker + Supabase
+- **HKMO Date shell:** [`HKMODate`](https://github.com/mileschan852/HKMODate) — launch page that loads this build
 
-See the [feature guide](docs/feature-summary.md) for screenshots and descriptions
-of discovery, profile interests, map activities, filters, privacy, purchases,
-the wheel of fortune, flying messages, and admin/VIP tools. Use the
-[configuration guide](docs/configuration.md) to customize a clone.
+This repository is the GUI only. It holds no credentials, no database rules, and
+no server logic. Anything under `public/` or `src/` is served to the browser and
+must therefore be treated as public.
 
-## Start a new GUI
+---
 
-Use **Use this template** to create a clean copy, then edit `public/config.json`
-for visible entry settings such as the Chat link, profile defaults, optional
-sections, and the three star-menu actions after the fixed wheel entry. Keep
-the existing bot identity setting unchanged. Do not add credentials or
-backend rules to public files. Before installing dependencies, change
-`publish-target.json` to the new clone's repository so its push guard and Pages
-workflow cannot target this production repository.
+## What the app does
 
-```bash
-npm ci
-npm test
-npm run lint
-npm run build
+| Area | What it is |
+| --- | --- |
+| Discovery grid | Cards of people nearby, each with a green "online" dot when seen in the last 15 minutes |
+| Map | Leaflet map with party and cruising-spot pins plus activity reports |
+| Daily swipe | One-at-a-time card deck over the same nearby pool |
+| Filters | Gender, age, height, role, safety, playstyle, location, group size, M2M preference matching |
+| Profile | Birth date, identity, measurements, preferences, mode (browsing / online / meet-up) |
+| Wallet | TON Connect wallet with a live Gram balance in the status bar |
+| Wheel of fortune | Spin for VIP, filter unlock, invisible mode or a hidden name |
+| Flying messages | Short paid messages that scroll across everyone's screen |
+| Known | One-time "we have met" requests with karma |
+| Admin | Map-activity reports, party price, ticket gifts, profile reset, roles, app settings |
+
+Everything paid runs through Telegram Stars or TON via the Worker. The GUI never
+decides an entitlement; it renders what the Worker returns.
+
+---
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| UI | React 19, TypeScript 6 |
+| Build | Vite 8; `tsc -b` typechecks before every build |
+| Styling | Inline styles plus one `index.css`; no CSS framework |
+| Map | Leaflet 1.9 via react-leaflet 5, marker clustering |
+| Wallet | `@tonconnect/ui-react` 3 |
+| Tests | `node --test` (unit, contract and real-Chromium browser suites) |
+| Lint | oxlint |
+| Hosting | GitHub Pages (canonical), Vercel (mirror) |
+
+---
+
+## Repository layout
+
+```
+.
+├── index.html                  Entry document; loads the Telegram SDK and config
+├── public/
+│   ├── config.json             Entry definitions (Who's Nearby + HKMO Date)
+│   ├── favicon.png             Icon, also the TON Connect manifest image
+│   └── tonconnect-manifest.json
+├── src/
+│   ├── App.tsx                 Application shell, state, admin UI, screens
+│   ├── main.tsx                Mount + runtime config loading
+│   ├── index.css
+│   ├── assets/                 Star-menu app icons
+│   ├── components/             ErrorBoundary, MapView, PaymentReviewPanel
+│   ├── config/
+│   │   ├── entries.ts          Entry config schema + resolution
+│   │   ├── app-modules.js      Module toggles
+│   │   ├── star-menu.js        Star menu item schema
+│   │   └── resolve-app-entry.js
+│   ├── modules/
+│   │   ├── status-bar/         The thin bar under the header
+│   │   ├── nearby-grid/        Grid + daily swipe
+│   │   ├── map/                Map view and activity copy
+│   │   ├── grid-filter/        Filter button shell
+│   │   ├── navigation/         Bottom navigation
+│   │   ├── star-menu/          Wheel of fortune panel
+│   │   ├── profile-completion/ Profile form
+│   │   ├── flying-message/     Flying message composer
+│   │   └── wallet/             TON Connect wallet
+│   └── utils/                  Pure helpers (filters, storage, entitlements)
+├── scripts/                    Build artefacts, publish guard, benchmarks
+├── test/                       node:test suites (*.test.mjs)
+├── docs/                       This documentation
+├── vercel.json                 Vercel mirror config
+└── publish-target.json         Which repository/branch a publish may target
 ```
 
-Use Node.js 20.19+ or 22.12+. Install from a Git checkout with `npm ci`; the
-prepare step configures the push guard and the explicit `gui-publish` remote.
-Run `npm run setup:publish-guard` again after changing the target or remotes.
-For a production update, push `main` with `git push gui-publish main`.
-The pre-push guard rejects a mismatched repository, an implicit main push,
-deletions, and non-fast-forward updates. GitHub Actions independently verifies
-that the run targets `WhosNearbyBot/main` before building or deploying Pages.
-For a template copy, set the target to its own repository and `main` branch
-before installing dependencies. HKMO Date's `docs/config.json` controls its own
-launch settings; shared interface changes are made here.
+---
 
-## Vercel mirror
+## Environment variables
 
-The `whosnearbybot` Vercel project is a secondary mirror of this GUI. GitHub
-Pages is the canonical deployment and the one the release guard verifies, so
-treat Vercel as best-effort: keep its source synchronized with
-`WhosNearbyBot/main` when convenient. The root Vite build uses `npm ci`,
-`npm run build`, and `dist`; `vercel.json` also keeps client-side routes on
-`index.html`. This mirror does not replace GitHub Pages or change Telegram
-launch URLs.
+The GUI ships **no secrets**. Anything in `public/` or `src/` is public.
 
-The template changes the code history of new copies, not the access level of
-this public source. Existing forks and downloaded copies are separate and are
-not removed when this repository is replaced.
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `PAYMENT_WORKER_URL` (code constant) | `src/App.tsx` | Base URL of the Worker. It is deliberately a reviewed constant rather than an env var: it is the one endpoint every authenticated request uses. |
+| `CHROMIUM_PATH` | shell | Browser binary for the `*.browser.test.mjs` suites. Defaults to `chromium` on `PATH`; those suites skip without it. |
+| `WHOS_NEARBY_GUI_REPO_PATH` | backend shell | Set in `dating-app-backend` so its tests can read this repo's `public/config.json`. |
+
+See [`.env.example`](.env.example). The Worker's own secrets live in
+`dating-app-backend` and in Cloudflare Worker secrets.
+
+---
+
+## Local setup
+
+Node 20.19+ (22 LTS recommended; 24 also works).
+
+```bash
+npm ci          # also installs the pre-push publish guard
+npm run dev     # Vite dev server on http://localhost:5173
+```
+
+`npm ci` runs `scripts/install-publish-guard.mjs`, which configures the
+`gui-publish` remote and the pre-push hook that refuses a push to the wrong
+repository or branch. Run `npm run setup:publish-guard` again after changing
+`publish-target.json` or your remotes.
+
+Opening the dev server in a plain browser works for layout work. Anything that
+needs `Telegram.WebApp.initData` (sign-in, payments, admin) needs the Mini App
+context: use Telegram, or point the app at a stubbed Worker as the browser tests
+do.
+
+---
+
+## Tests
+
+```bash
+npm test                    # every suite
+npm run lint                # oxlint
+npm run build               # tsc -b && vite build && shared artefacts
+```
+
+The suite mixes three kinds of test:
+
+1. **Unit** — pure helpers under `src/utils/`, executed directly.
+2. **Contract** — assertions against the shipped source text and compiled
+   components, so a change in real code fails the test rather than diverging
+   from a copy.
+3. **Browser** — real Chromium against a mocked Worker, driving the actual app
+   (`*.browser.test.mjs`). These are the slow ones and they skip when no
+   Chromium is installed.
+
+Last known run: **249 tests, 249 pass, 0 fail.**
+
+---
+
+## Deploy
+
+### GitHub Pages (canonical)
+
+Pushing `main` triggers `.github/workflows/deploy-pages.yml`, which verifies the
+publish target, installs, builds, tests, checks the HKMO Date loader contract,
+then deploys `dist/` to Pages.
+
+```bash
+git push gui-publish main
+```
+
+The pre-push guard rejects an implicit main push, a mismatched repository, a
+deletion, or a non-fast-forward update.
+
+### Vercel (mirror)
+
+The `whosnearbybot` Vercel project builds `npm ci → npm run build → dist` from
+`vercel.json` and rewrites every path to `index.html` for client-side routing.
+It is a secondary mirror; GitHub Pages remains canonical and Telegram launch
+URLs point at Pages.
+
+---
+
+## Configuration
+
+Entries live in `public/config.json`. Each entry sets its bot key, profile mode,
+chat URL, module toggles, profile defaults and star-menu items. Schema and
+validation rules are in [`docs/configuration.md`](docs/configuration.md) and
+`src/config/entries.ts`.
+
+**Three destinations that used to be hardcoded now come from the database** and
+are edited in Admin Menu → App settings:
+
+| Setting | Used by |
+| --- | --- |
+| Channel link | Grant notices and announcements |
+| Chat button target | The bottom-nav chat button |
+| Notify channel | Where grants are announced and pinned |
+
+The Worker returns them at sign-in; the GUI falls back to the entry's configured
+values if that lookup fails.
+
+---
+
+## Troubleshooting
+
+**"Open Who's Nearby from Telegram to continue."** — `initData` is empty. The
+page is open outside Telegram, or the bot has no Mini App URL configured.
+
+**Blank grid with no error** — location permission was refused, or `dob` is
+missing and the profile is incomplete. Both are explicit screens, not silent
+failures.
+
+**Admin menu missing** — the caller's role is not `admin`. Roles live in
+`app_roles` in Supabase and the Worker checks them on every request.
+
+**Payments say "access is still updating"** — the payment webhook has not
+arrived yet. Refresh; the grant is idempotent.
+
+**Pushed and the guard refused it** — you are on the wrong repository or branch,
+or the push was not explicitly `gui-publish main`. See the guard's message; do
+not bypass with `--no-verify`.
+
+**Browser tests all skip** — install Chromium or set `CHROMIUM_PATH`.
+
+**Build fails on `tsc -b`** — Node must be 20.19+. Older Node cannot parse the
+TypeScript 6 configuration.
+
+---
+
+## Related documentation
+
+- [`docs/architecture.md`](docs/architecture.md) — components, data flow, trust boundaries
+- [`docs/data-model.md`](docs/data-model.md) — the real Supabase tables and columns this GUI reads
+- [`docs/telegram-bot.md`](docs/telegram-bot.md) — what the bot actually does, and how to set it up
+- [`docs/admin-panel.md`](docs/admin-panel.md) — every admin control and what it changes
+- [`docs/runbook.md`](docs/runbook.md) — deploy, roll back, debug
+- [`docs/OPTIMISATION.md`](docs/OPTIMISATION.md) — known performance and correctness improvements
+- [`CHANGELOG.md`](CHANGELOG.md) — what changed and when
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — local loop, tests, commits
+- [`SECURITY.md`](SECURITY.md) — trust boundary and how to report a vulnerability
+- [`LICENSE`](LICENSE) — MIT
