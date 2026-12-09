@@ -73,7 +73,8 @@ records `reference_at` and the database refuses any granted ticket for an
 account whose `profiles.created_at` is after it (a `before insert` trigger).
 The response reports `credited` and `skipped`, and the success alert shows both.
 
-The gift is announced in the in-app feed and in every announcement destination.
+The gift is posted in the notify channel with the channel link and pinned there,
+and echoed in the in-app feed and every announcement destination.
 
 ### Gift update info
 
