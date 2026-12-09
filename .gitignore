@@ -13,3 +13,6 @@ dist/
 set_secret.cjs
 /assets/
 .staging/
+
+# Test artefacts: a browser/npm run can create a literal "https:/" path
+https:/
