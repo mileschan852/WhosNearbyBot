@@ -148,8 +148,8 @@ Makes every paid feature free for everyone until a chosen instant.
 
 ## Grant notifications and pinning
 
-VIP grant, profile reset, and ticket giveaway all announce themselves. VIP grant
-and reset additionally post to the notify channel and pin the message.
+VIP grant, profile reset, and ticket giveaway all post to the notify channel and
+pin the message there.
 
 The response carries `notification`:
 

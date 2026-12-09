@@ -51,7 +51,7 @@ Everything else the bot sends is triggered by the application, not by a command:
 | --- | --- |
 | VIP granted to a user | Posted in the notify channel with the channel link, then **pinned** |
 | Profile reset performed by an admin | Same, for the reset |
-| Ticket giveaway | Announced in the app feed and every announcement destination |
+| Ticket giveaway | Posted in the notify channel with the channel link, then **pinned**, and echoed into the app feed and every announcement destination |
 | Flying message purchased | Delivered to the linked chats |
 | Payment refunds | Telegram sends the refund update to the webhook; the Worker records it |
 
@@ -70,9 +70,10 @@ App settings). Defaults come from migration 061:
 
 ## Grant notices and pinning
 
-When an admin grants VIP, or resets a profile, the Worker:
+When an admin grants VIP, gifts tickets, or resets a profile, the Worker:
 
 1. Sends the notice to the configured **notify channel** with `sendMessage`.
+   The text names what was granted and ends with the channel link.
 2. Pins it with `pinChatMessage` (`disable_notification: true`).
 3. Returns `{delivered, pinned, channel, messageId, pinError}` with the response.
 
