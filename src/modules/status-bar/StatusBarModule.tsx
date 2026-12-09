@@ -26,8 +26,8 @@ export interface StatusBarModuleProps {
 // button and nothing here can change a balance.
 //
 // There is no Stars-spent tile any more: it only described money already gone.
-// In its place, and directly after the spins entry, the bar shows how many
-// people are online right now.
+// The bar leads with how many people are online right now, then the spins
+// entry, then Gram.
 const TILE_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -69,15 +69,15 @@ export default function StatusBarModule({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, overflow: 'hidden' }}>
-        <span style={TILE_STYLE} data-testid="status-tickets">
-          <span aria-hidden="true">🎟</span>
-          <span>{copy.tickets}</span>
-          <strong style={{ color: '#fff', fontWeight: 700 }}>{tickets}</strong>
-        </span>
         <span style={TILE_STYLE} data-testid="status-online">
           <span aria-hidden="true">🟢</span>
           <span>{copy.online}</span>
           <strong style={{ color: '#4ade80', fontWeight: 700 }}>{onlineUsers}</strong>
+        </span>
+        <span style={TILE_STYLE} data-testid="status-tickets">
+          <span aria-hidden="true">🎟</span>
+          <span>{copy.tickets}</span>
+          <strong style={{ color: '#fff', fontWeight: 700 }}>{tickets}</strong>
         </span>
         <span style={TILE_STYLE} data-testid="status-gram">
           <span aria-hidden="true">💎</span>

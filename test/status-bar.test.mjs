@@ -141,15 +141,15 @@ test('the bar renders tickets, online users, Gram and the tier on one line', () 
   assert.doesNotMatch(html, /<button/, 'the bar is read-only');
 });
 
-test('the online tile follows the spins entry and precedes Gram', () => {
+test('the bar reads online, then spins, then Gram', () => {
   const StatusBar = loadComponent(helpers);
   const html = renderToStaticMarkup(
     createElement(StatusBar, { tickets: 1, onlineUsers: 2, gramBalance: null, tier: 'free', copy: COPY }),
   );
-  const tickets = html.indexOf('status-tickets');
   const online = html.indexOf('status-online');
+  const tickets = html.indexOf('status-tickets');
   const gram = html.indexOf('status-gram');
-  assert.ok(tickets < online && online < gram, 'order is spins, online, Gram');
+  assert.ok(online < tickets && tickets < gram, 'order is online, spins, Gram');
 });
 
 test('without a wallet the Gram tile shows a dash, not a zero balance', () => {

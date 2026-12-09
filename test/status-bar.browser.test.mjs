@@ -268,12 +268,12 @@ test('the status bar shows tickets, online users, Gram and the tier under the he
     assert.ok(bar.text.includes('Tickets'), 'the ticket tile is labelled');
     assert.ok(/\b2\b/.test(bar.text), 'the ticket count is the live spin balance');
     assert.ok(bar.text.includes('Gram'), 'the Gram tile is labelled');
-    // The online count sits between the spins entry and the Gram balance.
+    // The bar leads with the online count, then the spins entry, then Gram.
     const onlineIndex = bar.text.indexOf('Online');
     const ticketsIndex = bar.text.indexOf('Tickets');
     const gramIndex = bar.text.indexOf('Gram');
-    assert.ok(ticketsIndex < onlineIndex && onlineIndex < gramIndex,
-      'the online count follows the spins entry');
+    assert.ok(onlineIndex < ticketsIndex && ticketsIndex < gramIndex,
+      'the online count leads, followed by the spins entry and Gram');
     assert.equal(bar.tier, 'VIP', 'an admin reads as VIP');
     assert.equal(bar.buttons, 0, 'the bar is read-only, with no buttons');
     assert.ok(
