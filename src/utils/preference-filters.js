@@ -1,5 +1,8 @@
 export const FILTER_CYCLE_OPTIONS = Object.freeze({
-  role: Object.freeze(['Top', 'VT', 'Versatile', 'VB', 'Bottom', 'Side', 'Off']),
+  // The role filter has no separate "Off" entry: the Slut value *is* the
+  // unfiltered state, so the button reads "Slut(off)" and cycling past Sid
+  // clears the filter instead of landing on a redundant Off chip.
+  role: Object.freeze(['Top', 'VT', 'Versatile', 'VB', 'Bottom', 'Side', null]),
   safety: Object.freeze(['Safe', 'Raw']),
   playstyle: Object.freeze(['Clean', 'Party', 'Party✓']),
   where: Object.freeze(['Host', 'Travel']),

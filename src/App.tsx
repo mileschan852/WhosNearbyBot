@@ -113,6 +113,7 @@ import {
 } from './modules';
 import type { StatusBarCopy } from './modules/status-bar/StatusBarModule.tsx';
 import {
+  countOnlineUsers,
   formatGramBalance,
   readTonapiBalance,
   resolveStatusTier,
@@ -582,13 +583,116 @@ const PAID_FEATURE_NOTICE_COPY: Record<LangKey, {
     renewing: 'Открываем оплату…',
   },
 };
-const FILTER_CYCLE_COPY: Record<LangKey, { roleOff: string; depends: string; partyWithStuff: string }> = {
-  en: { roleOff: 'Slut', depends: 'Depends', partyWithStuff: 'Party with stuff' },
-  'zh-CN': { roleOff: 'Slut', depends: '视情况而定', partyWithStuff: '带东西的派对' },
-  'zh-TW': { roleOff: 'Slut', depends: '視情況而定', partyWithStuff: '帶東西的派對' },
-  ja: { roleOff: 'Slut', depends: '場合による', partyWithStuff: '薬物ありのパーティー' },
-  ko: { roleOff: 'Slut', depends: '상황에 따라', partyWithStuff: '약물이 있는 파티' },
-  ru: { roleOff: 'Slut', depends: 'Зависит от ситуации', partyWithStuff: 'Вечеринка с веществами' },
+// Admin Menu → App settings. Three destinations an admin can change without a
+// redeploy: the community channel link shown in notices, the chat the bottom-nav
+// chat button opens, and the channel grant announcements are posted to.
+type AppSettingsCopy = {
+  heading: string;
+  channelUrl: string;
+  chatUrl: string;
+  notifyChannel: string;
+  channelUrlHint: string;
+  chatUrlHint: string;
+  notifyChannelHint: string;
+  save: string;
+  saving: string;
+  saved: string;
+  failed: string;
+};
+
+const APP_SETTINGS_COPY: Record<LangKey, AppSettingsCopy> = {
+  en: {
+    heading: 'App settings',
+    channelUrl: 'Channel link',
+    chatUrl: 'Chat button target',
+    notifyChannel: 'Notify channel',
+    channelUrlHint: 'https://t.me/yourchannel',
+    chatUrlHint: 'Chat the bottom-nav button opens',
+    notifyChannelHint: '@yourchannel — announcements are posted and pinned here',
+    save: 'Save',
+    saving: 'Saving…',
+    saved: 'Setting saved.',
+    failed: 'Could not save the setting.',
+  },
+  'zh-CN': {
+    heading: '应用设置',
+    channelUrl: '频道链接',
+    chatUrl: '聊天按钮目标',
+    notifyChannel: '通知频道',
+    channelUrlHint: 'https://t.me/你的频道',
+    chatUrlHint: '底部导航聊天按钮打开的聊天',
+    notifyChannelHint: '@你的频道 — 公告将在此发布并置顶',
+    save: '保存',
+    saving: '保存中…',
+    saved: '设置已保存。',
+    failed: '无法保存设置。',
+  },
+  'zh-TW': {
+    heading: '應用程式設定',
+    channelUrl: '頻道連結',
+    chatUrl: '聊天按鈕目標',
+    notifyChannel: '通知頻道',
+    channelUrlHint: 'https://t.me/你的頻道',
+    chatUrlHint: '底部導覽聊天按鈕開啟的聊天',
+    notifyChannelHint: '@你的頻道 — 公告將在此發布並置頂',
+    save: '儲存',
+    saving: '儲存中…',
+    saved: '設定已儲存。',
+    failed: '無法儲存設定。',
+  },
+  ja: {
+    heading: 'アプリ設定',
+    channelUrl: 'チャンネルリンク',
+    chatUrl: 'チャットボタンの遷移先',
+    notifyChannel: '通知チャンネル',
+    channelUrlHint: 'https://t.me/yourchannel',
+    chatUrlHint: '下部ナビのチャットボタンが開くチャット',
+    notifyChannelHint: '@yourchannel — お知らせはここに投稿され固定されます',
+    save: '保存',
+    saving: '保存中…',
+    saved: '設定を保存しました。',
+    failed: '設定を保存できませんでした。',
+  },
+  ko: {
+    heading: '앱 설정',
+    channelUrl: '채널 링크',
+    chatUrl: '채팅 버튼 대상',
+    notifyChannel: '알림 채널',
+    channelUrlHint: 'https://t.me/yourchannel',
+    chatUrlHint: '하단 내비게이션 채팅 버튼이 여는 채팅',
+    notifyChannelHint: '@yourchannel — 공지가 게시되고 고정됩니다',
+    save: '저장',
+    saving: '저장 중…',
+    saved: '설정이 저장되었습니다.',
+    failed: '설정을 저장하지 못했습니다.',
+  },
+  ru: {
+    heading: 'Настройки приложения',
+    channelUrl: 'Ссылка на канал',
+    chatUrl: 'Куда ведёт кнопка чата',
+    notifyChannel: 'Канал уведомлений',
+    channelUrlHint: 'https://t.me/yourchannel',
+    chatUrlHint: 'Чат, который открывает кнопка в нижней навигации',
+    notifyChannelHint: '@yourchannel — сюда публикуются и закрепляются анонсы',
+    save: 'Сохранить',
+    saving: 'Сохранение…',
+    saved: 'Настройка сохранена.',
+    failed: 'Не удалось сохранить настройку.',
+  },
+};
+
+// `roleOff` is the Slut value itself; `roleOffOff` is what the single role
+// button says when no role filter is applied. They were two buttons before.
+const FILTER_CYCLE_COPY: Record<
+  LangKey,
+  { roleOff: string; roleOffOff: string; depends: string; partyWithStuff: string }
+> = {
+  en: { roleOff: 'Slut', roleOffOff: 'Slut(off)', depends: 'Depends', partyWithStuff: 'Party with stuff' },
+  'zh-CN': { roleOff: 'Slut', roleOffOff: 'Slut(关)', depends: '视情况而定', partyWithStuff: '带东西的派对' },
+  'zh-TW': { roleOff: 'Slut', roleOffOff: 'Slut(關)', depends: '視情況而定', partyWithStuff: '帶東西的派對' },
+  ja: { roleOff: 'Slut', roleOffOff: 'Slut(オフ)', depends: '場合による', partyWithStuff: '薬物ありのパーティー' },
+  ko: { roleOff: 'Slut', roleOffOff: 'Slut(끔)', depends: '상황에 따라', partyWithStuff: '약물이 있는 파티' },
+  ru: { roleOff: 'Slut', roleOffOff: 'Slut(выкл)', depends: 'Зависит от ситуации', partyWithStuff: 'Вечеринка с веществами' },
 };
 
 declare global {
@@ -739,172 +843,142 @@ const LANG_MENU_LABELS: Record<LangKey, { name: string; aria: string }> = {
 // the user's personal Stars balance; the bar's own tooltip says so.
 const STATUS_BAR_COPY: Record<LangKey, StatusBarCopy> = {
   en: {
-    stars: 'Stars spent',
     tickets: 'Tickets',
+    online: 'Online',
     gram: 'Gram',
     noWallet: '—',
     tierVip: 'VIP',
     tierUnlocked: 'Unlocked',
     tierFree: 'Free',
-    starsHint: 'Total Telegram Stars you have paid in this app',
   },
   'zh-CN': {
-    stars: '已用 Stars',
     tickets: '次数',
+    online: '在线',
     gram: 'Gram',
     noWallet: '—',
     tierVip: 'VIP',
     tierUnlocked: '已解锁',
     tierFree: '免费',
-    starsHint: '你在本应用内已支付的 Telegram Stars 总额',
   },
   'zh-TW': {
-    stars: '已用 Stars',
     tickets: '次數',
+    online: '在線',
     gram: 'Gram',
     noWallet: '—',
     tierVip: 'VIP',
     tierUnlocked: '已解鎖',
     tierFree: '免費',
-    starsHint: '你在本應用程式內已支付的 Telegram Stars 總額',
   },
   ja: {
-    stars: '使用 Stars',
     tickets: '回数',
+    online: 'オンライン',
     gram: 'Gram',
     noWallet: '—',
     tierVip: 'VIP',
     tierUnlocked: '解除済み',
     tierFree: '無料',
-    starsHint: 'このアプリで支払った Telegram Stars の合計',
   },
   ko: {
-    stars: '사용 Stars',
     tickets: '횟수',
+    online: '온라인',
     gram: 'Gram',
     noWallet: '—',
     tierVip: 'VIP',
     tierUnlocked: '해제됨',
     tierFree: '무료',
-    starsHint: '이 앱에서 결제한 Telegram Stars 합계',
   },
   ru: {
-    stars: 'Stars потрачено',
     tickets: 'Прокруты',
+    online: 'Онлайн',
     gram: 'Gram',
     noWallet: '—',
     tierVip: 'VIP',
     tierUnlocked: 'Открыто',
     tierFree: 'Бесплатно',
-    starsHint: 'Сколько Telegram Stars вы заплатили в этом приложении',
   },
 };
 type GiftSpinCopy = {
   title: string;
   amount: string;
   amountHint: string;
-  audience: string;
-  window: string;
-  duration: string;
+  recipients: string;
+  recipientsHint: string;
   confirm: string;
   cancel: string;
   working: string;
   invalid: string;
-  audiences: Record<'all' | 'first' | 'first3' | 'first10' | 'first20', string>;
-  windows: Record<'all' | 'today' | '3_days' | 'this_week' | 'this_month', string>;
-  durations: Record<'none' | '1_day' | '1_week' | '1_month' | '1_year', string>;
 };
 
+// One row: how many tickets each user gets, and how many users. 0 recipients
+// means everyone. There is no expiry choice any more, because tickets never
+// expire, and no login-window choice: eligibility is "the account existed
+// before the giveaway", enforced server-side.
 const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   en: {
-    title: 'Gift spins',
-    amount: 'Spins to give',
+    title: 'Gift tickets',
+    amount: 'Tickets to give',
     amountHint: '1 to 1000 per user',
-    audience: 'Users',
-    window: 'Logged in',
-    duration: 'Spins expire',
-    confirm: 'Gift spins',
+    recipients: 'Users (0 = all)',
+    recipientsHint: '0 gives to every eligible user',
+    confirm: 'Gift tickets',
     cancel: 'Cancel',
     working: 'Gifting…',
-    invalid: 'Enter between 1 and 1000 spins.',
-    audiences: { all: 'All', first: 'First 1', first3: 'First 3', first10: 'First 10', first20: 'First 20' },
-    windows: { all: 'Any time', today: 'Today', '3_days': 'Last 3 days', this_week: 'This week', this_month: 'This month' },
-    durations: { none: 'Never', '1_day': '1 day', '1_week': '1 week', '1_month': '1 month', '1_year': '1 year' },
+    invalid: 'Enter 1 to 1000 tickets, and 0 or more users.',
   },
   'zh-CN': {
-    title: '赠送转盘次数',
-    amount: '赠送次数',
-    amountHint: '每人 1 到 1000 次',
-    audience: '用户范围',
-    window: '登录时间',
-    duration: '次数有效期',
+    title: '赠送门票',
+    amount: '赠送数量',
+    amountHint: '每人 1 到 1000 张',
+    recipients: '用户数（0 = 全部）',
+    recipientsHint: '0 表示所有符合条件的用户',
     confirm: '确认赠送',
     cancel: '取消',
     working: '赠送中…',
-    invalid: '请输入 1 到 1000 次。',
-    audiences: { all: '全部', first: '前 1 位', first3: '前 3 位', first10: '前 10 位', first20: '前 20 位' },
-    windows: { all: '不限', today: '今天', '3_days': '最近 3 天', this_week: '本周', this_month: '本月' },
-    durations: { none: '永不过期', '1_day': '1 天', '1_week': '1 周', '1_month': '1 个月', '1_year': '1 年' },
+    invalid: '请输入 1 到 1000 张门票，以及 0 或更多用户。',
   },
   'zh-TW': {
-    title: '贈送轉盤次數',
-    amount: '贈送次數',
-    amountHint: '每人 1 到 1000 次',
-    audience: '用戶範圍',
-    window: '登入時間',
-    duration: '次數有效期',
+    title: '贈送門票',
+    amount: '贈送數量',
+    amountHint: '每人 1 到 1000 張',
+    recipients: '用戶數（0 = 全部）',
+    recipientsHint: '0 表示所有符合條件的用戶',
     confirm: '確認贈送',
     cancel: '取消',
     working: '贈送中…',
-    invalid: '請輸入 1 到 1000 次。',
-    audiences: { all: '全部', first: '前 1 位', first3: '前 3 位', first10: '前 10 位', first20: '前 20 位' },
-    windows: { all: '不限', today: '今天', '3_days': '最近 3 天', this_week: '本週', this_month: '本月' },
-    durations: { none: '永不過期', '1_day': '1 天', '1_week': '1 週', '1_month': '1 個月', '1_year': '1 年' },
+    invalid: '請輸入 1 到 1000 張門票，以及 0 或更多用戶。',
   },
   ja: {
-    title: 'ルーレット回数の贈り物',
-    amount: '贈る回数',
-    amountHint: '1人あたり 1〜1000 回',
-    audience: '対象ユーザー',
-    window: 'ログイン時期',
-    duration: '回数の有効期限',
+    title: 'チケットの贈り物',
+    amount: '贈る枚数',
+    amountHint: '1人あたり 1〜1000 枚',
+    recipients: '人数（0 = 全員）',
+    recipientsHint: '0 で対象ユーザー全員に贈ります',
     confirm: '贈る',
     cancel: 'キャンセル',
     working: '贈呈中…',
-    invalid: '1〜1000 の回数を入力してください。',
-    audiences: { all: '全員', first: '先頭1人', first3: '先頭3人', first10: '先頭10人', first20: '先頭20人' },
-    windows: { all: '指定なし', today: '今日', '3_days': '過去3日', this_week: '今週', this_month: '今月' },
-    durations: { none: '無期限', '1_day': '1日', '1_week': '1週間', '1_month': '1か月', '1_year': '1年' },
+    invalid: 'チケットは1〜1000枚、人数は0以上で入力してください。',
   },
   ko: {
-    title: '돌림판 횟수 선물',
-    amount: '선물할 횟수',
-    amountHint: '1인당 1~1000회',
-    audience: '대상 사용자',
-    window: '로그인 시점',
-    duration: '횟수 만료',
+    title: '티켓 선물',
+    amount: '선물할 티켓',
+    amountHint: '1인당 1~1000장',
+    recipients: '인원 (0 = 전체)',
+    recipientsHint: '0이면 대상 사용자 전원에게 지급',
     confirm: '선물하기',
     cancel: '취소',
     working: '선물 중…',
-    invalid: '1~1000 사이의 횟수를 입력하세요.',
-    audiences: { all: '전체', first: '첫 1명', first3: '첫 3명', first10: '첫 10명', first20: '첫 20명' },
-    windows: { all: '전체 기간', today: '오늘', '3_days': '최근 3일', this_week: '이번 주', this_month: '이번 달' },
-    durations: { none: '만료 없음', '1_day': '1일', '1_week': '1주', '1_month': '1개월', '1_year': '1년' },
+    invalid: '티켓은 1~1000장, 인원은 0 이상으로 입력하세요.',
   },
   ru: {
-    title: 'Подарить прокруты',
-    amount: 'Сколько прокрутов',
+    title: 'Подарить билеты',
+    amount: 'Сколько билетов',
     amountHint: 'от 1 до 1000 на пользователя',
-    audience: 'Пользователи',
-    window: 'Вход в приложение',
-    duration: 'Срок действия',
+    recipients: 'Пользователей (0 = все)',
+    recipientsHint: '0 — всем подходящим пользователям',
     confirm: 'Подарить',
     cancel: 'Отмена',
-    working: 'Отправка…',
-    invalid: 'Введите от 1 до 1000 прокрутов.',
-    audiences: { all: 'Все', first: 'Первый 1', first3: 'Первые 3', first10: 'Первые 10', first20: 'Первые 20' },
-    windows: { all: 'Любое время', today: 'Сегодня', '3_days': 'Последние 3 дня', this_week: 'На этой неделе', this_month: 'В этом месяце' },
-    durations: { none: 'Бессрочно', '1_day': '1 день', '1_week': '1 неделя', '1_month': '1 месяц', '1_year': '1 год' },
+    working: 'Отправляем…',
+    invalid: 'Билетов от 1 до 1000, пользователей 0 или больше.',
   },
 };
 
@@ -2175,9 +2249,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: 'Could not update this profile.',
     giftUpdateInfoButton: 'Gift update info',
     giftUpdateInfoDone: 'The free update offer was gifted to all users; their birth date/age was cleared. Photos, locations, and last-online data stayed unchanged.',
-    giftSpinsButton: 'Gift spins to all',
-    giftSpinsPrompt: 'Give every user how many spins? Enter a number (1-1000), optionally followed by a space and a duration: 1_day, 1_week, 1_month, 1_year or none.',
-    giftSpinsDone: '{n} users received the spins. Announced in the app and every linked chat.',
+    giftSpinsButton: 'Gift tickets',
+    giftSpinsPrompt: 'How many tickets per user (1-1000), and how many users? 0 users means everyone.',
+    giftSpinsDone: '{n} users received the tickets. {skipped} accounts registered after the giveaway were skipped. Announced in the app and every linked chat.',
   },
   'zh-CN': {
     adminEditButton: '管理员编辑',
@@ -2189,9 +2263,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: '无法更新此资料。',
     giftUpdateInfoButton: '赠送资料更新',
     giftUpdateInfoDone: '已向所有用户赠送免费更新机会，并清除出生日期/年龄；照片、位置和最近上线时间保持不变。',
-    giftSpinsButton: '赠送转盘次数给所有人',
-    giftSpinsPrompt: '要给每位用户多少转盘次数？输入 1-1000，可选空格后加有效期：1_day、1_week、1_month、1_year 或 none。',
-    giftSpinsDone: '已向 {n} 位用户赠送转盘次数，并已在应用和所有关联聊天中公告。',
+    giftSpinsButton: '赠送门票',
+    giftSpinsPrompt: '每位用户赠送多少门票（1-1000），赠送给多少用户？0 表示全部。',
+    giftSpinsDone: '已向 {n} 位用户赠送门票，另有 {skipped} 个在赠送之后注册的账号被排除。已在应用和所有关联聊天中公告。',
   },
   'zh-TW': {
     adminEditButton: '管理員編輯',
@@ -2203,9 +2277,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: '無法更新此資料。',
     giftUpdateInfoButton: '贈送資料更新',
     giftUpdateInfoDone: '已向所有用戶贈送免費更新機會，並清除出生日期／年齡；照片、位置和最近上線時間保持不變。',
-    giftSpinsButton: '贈送轉盤次數給所有人',
-    giftSpinsPrompt: '要給每位使用者多少轉盤次數？輸入 1-1000，可選空格後加有效期：1_day、1_week、1_month、1_year 或 none。',
-    giftSpinsDone: '已向 {n} 位使用者贈送轉盤次數，並已在應用程式和所有關聯聊天中公告。',
+    giftSpinsButton: '贈送門票',
+    giftSpinsPrompt: '每位使用者贈送多少門票（1-1000），贈送給多少使用者？0 表示全部。',
+    giftSpinsDone: '已向 {n} 位使用者贈送門票，另有 {skipped} 個在贈送之後註冊的帳號被排除。已在應用程式和所有關聯聊天中公告。',
   },
   ja: {
     adminEditButton: '管理者編集',
@@ -2217,9 +2291,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: 'プロフィールを更新できませんでした。',
     giftUpdateInfoButton: 'プロフィール更新を贈る',
     giftUpdateInfoDone: '全ユーザーに無料更新の機会を贈り、生年月日／年齢を消去しました。写真・位置情報・最終オンライン時刻は保持されています。',
-    giftSpinsButton: '全員にルーレット回数を贈る',
-    giftSpinsPrompt: '各ユーザーに何回贈りますか？1〜1000 の数字を入力し、必要なら空白のあとに有効期間（1_day、1_week、1_month、1_year、none）を続けてください。',
-    giftSpinsDone: '{n} 人にルーレット回数を贈り、アプリとすべての連携チャットで告知しました。',
+    giftSpinsButton: 'チケットを贈る',
+    giftSpinsPrompt: '1人あたり何枚（1〜1000）、何人に贈りますか？0 は全員です。',
+    giftSpinsDone: '{n} 人にチケットを贈りました。{skipped} 件のアカウントは贈呈後に登録されたため除外されました。アプリとすべての連携チャットで告知しました。',
   },
   ko: {
     adminEditButton: '관리자 편집',
@@ -2231,9 +2305,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: '프로필을 업데이트하지 못했습니다.',
     giftUpdateInfoButton: '프로필 업데이트 선물',
     giftUpdateInfoDone: '모든 사용자에게 무료 업데이트 기회를 선물하고 생년월일/나이를 지웠습니다. 사진, 위치, 마지막 접속 시간은 유지됩니다.',
-    giftSpinsButton: '모든 사용자에게 돌림판 횟수 선물',
-    giftSpinsPrompt: '각 사용자에게 몇 번을 선물할까요? 1-1000 사이 숫자를 입력하고, 필요하면 공백 뒤에 기간(1_day, 1_week, 1_month, 1_year, none)을 붙이세요.',
-    giftSpinsDone: '{n}명에게 돌림판 횟수를 선물하고 앱과 연결된 모든 채팅에 공지했습니다.',
+    giftSpinsButton: '티켓 선물',
+    giftSpinsPrompt: '1인당 몇 장(1-1000), 몇 명에게 선물할까요? 0이면 전원입니다.',
+    giftSpinsDone: '{n}명에게 티켓을 선물했습니다. {skipped}개 계정은 선물 이후 가입해 제외되었습니다. 앱과 연결된 모든 채팅에 공지했습니다.',
   },
   ru: {
     adminEditButton: 'Редактировать профиль (админ)',
@@ -2245,9 +2319,9 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditFailed: 'Не удалось обновить профиль.',
     giftUpdateInfoButton: 'Подарить обновление профиля',
     giftUpdateInfoDone: 'Всем пользователям подарена возможность бесплатного обновления и удалены дата рождения/возраст. Фото, местоположение и время последнего входа сохранены.',
-    giftSpinsButton: 'Подарить прокруты всем',
-    giftSpinsPrompt: 'Сколько прокрутов подарить каждому пользователю? Введите число от 1 до 1000, при желании через пробел срок: 1_day, 1_week, 1_month, 1_year или none.',
-    giftSpinsDone: 'Прокруты подарены {n} пользователям; объявлено в приложении и во всех привязанных чатах.',
+    giftSpinsButton: 'Подарить билеты',
+    giftSpinsPrompt: 'Сколько билетов на пользователя (1-1000) и скольким пользователям? 0 — всем.',
+    giftSpinsDone: 'Билеты подарены {n} пользователям; {skipped} аккаунтов зарегистрировались после розыгрыша и были пропущены. Объявлено в приложении и во всех привязанных чатах.',
   },
 };
 
@@ -2436,6 +2510,23 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   >(() => false);
   const loadFilterPrefsRef = useRef<(() => void) | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  // Admin-editable destinations (channel link, bottom-nav chat target, notify
+  // channel). The Worker owns them; this state is only the current copy. Until
+  // the first response arrives the entry's configured values are the defaults,
+  // so the app always renders something usable.
+  const [appDestinations, setAppDestinations] = useState<{
+    channelUrl: string;
+    chatUrl: string;
+    notifyChannel: string;
+  } | null>(null);
+  const [settingsDraft, setSettingsDraft] = useState<{
+    channelUrl: string;
+    chatUrl: string;
+    notifyChannel: string;
+  } | null>(null);
+  const [settingsSaving, setSettingsSaving] = useState<boolean>(false);
+  const [settingsError, setSettingsError] = useState<string>('');
+  const [settingsNotice, setSettingsNotice] = useState<string>('');
   const [isVip, setIsVip] = useState<boolean>(false);
   const [isTelegramPremium, setIsTelegramPremium] = useState<boolean>(false);
   const [vipExpiry, setVipExpiry] = useState<string | null>(null);
@@ -2476,9 +2567,9 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   // closing the menu does not silently discard a half-filled gift.
   const [showGiftSpinDialog, setShowGiftSpinDialog] = useState<boolean>(false);
   const [giftSpinAmount, setGiftSpinAmount] = useState<string>('3');
-  const [giftSpinAudience, setGiftSpinAudience] = useState<'all' | 'first' | 'first3' | 'first10' | 'first20'>('all');
-  const [giftSpinWindow, setGiftSpinWindow] = useState<'all' | 'today' | '3_days' | 'this_week' | 'this_month'>('all');
-  const [giftSpinDuration, setGiftSpinDuration] = useState<'none' | '1_day' | '1_week' | '1_month' | '1_year'>('1_week');
+  // Recipient count, not an audience slice: 0 means everyone. No expiry state
+  // exists any more, because tickets never expire.
+  const [giftSpinRecipients, setGiftSpinRecipients] = useState<string>('0');
   const [giftSpinSaving, setGiftSpinSaving] = useState<boolean>(false);
   const [giftSpinError, setGiftSpinError] = useState<string>('');
   const [adminEditTarget, setAdminEditTarget] = useState<UserProfile | null>(null);
@@ -3256,6 +3347,16 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         const pendingRewards = parseRewardNotice(authResponse.rewardNotice);
         setRewardNotice(pendingRewards);
         if (pendingRewards) setVipGrantAcknowledgementError('');
+        if (authResponse.destinations && typeof authResponse.destinations === 'object') {
+          const incoming = authResponse.destinations as Record<string, unknown>;
+          const next = {
+            channelUrl: typeof incoming.channelUrl === 'string' ? incoming.channelUrl : entry.chatUrl,
+            chatUrl: typeof incoming.chatUrl === 'string' ? incoming.chatUrl : entry.chatUrl,
+            notifyChannel: typeof incoming.notifyChannel === 'string' ? incoming.notifyChannel : '',
+          };
+          setAppDestinations(next);
+          setSettingsDraft(next);
+        }
         setIsAdmin(authResponse.role === 'admin');
         setIsVip(authResponse.role === 'vip');
         const userId = existingProfile.id;
@@ -5594,7 +5695,12 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const handleGiftSpinsSubmit = async () => {
     const copy = GIFT_SPIN_COPY[lang];
     const chances = Number(giftSpinAmount);
+    const recipients = giftSpinRecipients.trim() === '' ? 0 : Number(giftSpinRecipients);
     if (!Number.isSafeInteger(chances) || chances < 1 || chances > 1000) {
+      setGiftSpinError(copy.invalid);
+      return;
+    }
+    if (!Number.isSafeInteger(recipients) || recipients < 0 || recipients > 100000) {
       setGiftSpinError(copy.invalid);
       return;
     }
@@ -5603,14 +5709,14 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     try {
       const result = await workerPost('/api/admin/spins', {
         chances,
-        duration: giftSpinDuration,
-        audience: giftSpinAudience,
-        window: giftSpinWindow,
+        // 0 = every eligible account; the Worker turns it into "no limit".
+        limit: recipients,
       });
       setShowGiftSpinDialog(false);
       setShowAdminMenu(false);
-      const done = adminProfileActionCopy[lang].giftSpinsDone
-        .replace('{n}', String(Number(result?.credited) || 0));
+      let done = adminProfileActionCopy[lang].giftSpinsDone
+        .replace('{n}', String(Number(result?.credited) || 0))
+        .replace('{skipped}', String(Number(result?.skipped) || 0));
       window.alert(done);
       void refreshSpinStateRef.current?.().catch(() => {});
     } catch (e) {
@@ -5618,6 +5724,35 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       setGiftSpinError(formatAdminFailure(e, t('resetFailed')));
     } finally {
       setGiftSpinSaving(false);
+    }
+  };
+
+  // What the UI actually uses. Falls back to the entry config so a settings
+  // lookup outage never leaves the chat button dead.
+  const effectiveDestinations = appDestinations ?? {
+    channelUrl: entry.chatUrl,
+    chatUrl: entry.chatUrl,
+    notifyChannel: '',
+  };
+
+  const handleSaveAppSetting = async (name: 'channel_url' | 'chat_url' | 'notify_channel', value: string) => {
+    setSettingsError('');
+    setSettingsNotice('');
+    setSettingsSaving(true);
+    try {
+      const result = await workerPost('/api/admin/settings', { name, value });
+      const next = {
+        channelUrl: typeof result?.channelUrl === 'string' ? result.channelUrl : effectiveDestinations.channelUrl,
+        chatUrl: typeof result?.chatUrl === 'string' ? result.chatUrl : effectiveDestinations.chatUrl,
+        notifyChannel: typeof result?.notifyChannel === 'string' ? result.notifyChannel : effectiveDestinations.notifyChannel,
+      };
+      setAppDestinations(next);
+      setSettingsDraft(next);
+      setSettingsNotice(APP_SETTINGS_COPY[lang].saved);
+    } catch (error) {
+      setSettingsError(formatAdminFailure(error, APP_SETTINGS_COPY[lang].failed));
+    } finally {
+      setSettingsSaving(false);
     }
   };
 
@@ -5683,7 +5818,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       )
     : [];
   const hasDiscoveryModule = gridFilterEnabled || mapModuleEnabled;
-  const discoveryUserCount = gridFilterEnabled ? gridFilteredUsers.length : mapFilteredUsers.length;
+  const discoveryProfiles = gridFilterEnabled ? gridFilteredUsers : mapFilteredUsers;
+  // Who is actually around, not how many profiles exist. The status bar shows
+  // this, and the header no longer carries a total-count suffix.
+  const onlineUserCount = countOnlineUsers(discoveryProfiles, uiClock);
   const currentUserIsM2M = currentUser?.gender === 'man' && currentUser?.seeking === 'men';
   const targetIsManSeekingMan = activeProfile?.gender === 'man' && activeProfile?.seeking === 'men';
   const passesFilterForActive = activeProfile ? checkFilterPass(activeProfile) : true;
@@ -6128,6 +6266,12 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   }
 
   const roleFilterActive = Boolean(filterRoleVal && filterRoleVal !== 'Off');
+  // "Off" and null both mean no role filter, and that state is labelled Slut:
+  // the Slut role is the unfiltered one, so a separate Off button would be the
+  // same control twice.
+  const roleFilterLabel = !roleFilterActive
+    ? FILTER_CYCLE_COPY[lang].roleOffOff
+    : formatTagText(t(filterRoleVal as string));
 
   return (
     <div style={appShellStyle}>
@@ -6139,7 +6283,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#007bff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
           <h1 style={{ fontSize: '18px', margin: 0, fontWeight: 'bold' }}>
             {entry.useConfiguredLabelForHeader ? entry.label : t('whosNearby')}
-            {hasDiscoveryModule ? ` (${discoveryUserCount})` : ''}
           </h1>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', position: 'relative' }}>
@@ -6296,7 +6439,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                 </div>
                 <div style={{ fontSize: '11px', color: '#888', marginTop: '2px', paddingLeft: '24px' }}>{t('m2m')}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', paddingLeft: '24px' }}>
-                  <button type="button" onClick={() => handleToggleFilterValue('role')} style={{ flex: '1 1 40%', minWidth: '90px', padding: '8px 4px', backgroundColor: roleFilterActive ? '#e11d48' : '#2a2a2a', color: '#fff', border: roleFilterActive ? '1px solid #e11d48' : '1px solid #444', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center', opacity: roleFilterActive ? 1 : 0.45, filter: roleFilterActive ? 'none' : 'grayscale(100%)' }}>{filterRoleVal === 'Off' ? FILTER_CYCLE_COPY[lang].roleOff : filterRoleVal ? formatTagText(t(filterRoleVal)) : t('Off')}</button>
+                  <button type="button" onClick={() => handleToggleFilterValue('role')} style={{ flex: '1 1 40%', minWidth: '90px', padding: '8px 4px', backgroundColor: roleFilterActive ? '#e11d48' : '#2a2a2a', color: '#fff', border: roleFilterActive ? '1px solid #e11d48' : '1px solid #444', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center', opacity: roleFilterActive ? 1 : 0.45, filter: roleFilterActive ? 'none' : 'grayscale(100%)' }} data-testid="button-filter-role">{roleFilterLabel}</button>
                   <button type="button" onClick={() => handleToggleFilterValue('safety')} style={{ flex: '1 1 40%', minWidth: '90px', padding: '8px 4px', backgroundColor: filterSafetyVal && filterSafetyVal !== 'Off' ? '#2563eb' : '#2a2a2a', color: '#fff', border: filterSafetyVal && filterSafetyVal !== 'Off' ? '1px solid #2563eb' : '1px solid #444', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center', opacity: filterSafetyVal && filterSafetyVal !== 'Off' ? 1 : 0.45, filter: filterSafetyVal && filterSafetyVal !== 'Off' ? 'none' : 'grayscale(100%)' }}>{filterSafetyVal && filterSafetyVal !== 'Off' ? formatTagText(t(filterSafetyVal)) : FILTER_CYCLE_COPY[lang].depends}</button>
                   <button type="button" onClick={() => handleToggleFilterValue('playstyle')} style={{ flex: '1 1 40%', minWidth: '90px', padding: '8px 4px', backgroundColor: filterPlaystyleVal && filterPlaystyleVal !== 'Off' ? '#16a34a' : '#2a2a2a', color: '#fff', border: filterPlaystyleVal && filterPlaystyleVal !== 'Off' ? '1px solid #16a34a' : '1px solid #444', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center', opacity: filterPlaystyleVal && filterPlaystyleVal !== 'Off' ? 1 : 0.45, filter: filterPlaystyleVal && filterPlaystyleVal !== 'Off' ? 'none' : 'grayscale(100%)' }}>{filterPlaystyleVal === 'Party✓' ? FILTER_CYCLE_COPY[lang].partyWithStuff : filterPlaystyleVal && filterPlaystyleVal !== 'Off' ? formatTagText(t(filterPlaystyleVal)) : FILTER_CYCLE_COPY[lang].depends}</button>
                   <button
@@ -6385,8 +6528,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       </header>
 
       <StatusBarModule
-        starsSpent={spinState?.starsSpent ?? 0}
         tickets={spinState?.chances ?? 0}
+        onlineUsers={onlineUserCount}
         gramBalance={walletGramBalance}
         tier={statusTier}
         copy={STATUS_BAR_COPY[lang]}
@@ -6901,7 +7044,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         walletConnected={isWalletConnected}
         onGrid={handleToggleGrid}
         onSwipe={() => { void handleOpenSwipe(); }}
-        onChat={() => handleOpenExternalApp(entry.chatUrl)}
+        onChat={() => handleOpenExternalApp(effectiveDestinations.chatUrl)}
         onWallet={handleWalletClick}
         onMap={handleToggleMap}
         t={t}
@@ -7171,6 +7314,54 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                 )}
                 <button type="button" onClick={() => { setShowAdminMenu(false); setGiftSpinError(''); setShowGiftSpinDialog(true); }} data-testid="admin-gift-spins-all" style={{ padding: '9px 10px', backgroundColor: '#6b5310', border: '1px solid #f5c518', borderRadius: '6px', fontSize: '13px', color: '#ffe082', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftSpinsButton}</button>
                 <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
+
+                {/* Admin Menu → App settings: the three destinations that used
+                    to be hardcoded. Each saves one app_settings row. */}
+                <div data-testid="admin-app-settings" style={{ borderTop: '1px solid #333', marginTop: '6px', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#93c5fd' }}>{APP_SETTINGS_COPY[lang].heading}</div>
+                  {([
+                    ['channel_url', 'channelUrl', APP_SETTINGS_COPY[lang].channelUrl, APP_SETTINGS_COPY[lang].channelUrlHint],
+                    ['chat_url', 'chatUrl', APP_SETTINGS_COPY[lang].chatUrl, APP_SETTINGS_COPY[lang].chatUrlHint],
+                    ['notify_channel', 'notifyChannel', APP_SETTINGS_COPY[lang].notifyChannel, APP_SETTINGS_COPY[lang].notifyChannelHint],
+                  ] as const).map(([name, field, label, hint]) => (
+                    <form
+                      key={name}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const value = (settingsDraft ?? effectiveDestinations)[field];
+                        void handleSaveAppSetting(name, value);
+                      }}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+                    >
+                      <label style={{ fontSize: '11px', color: '#bbb' }}>{label}
+                        <input
+                          type="text"
+                          value={(settingsDraft ?? effectiveDestinations)[field]}
+                          onChange={(event) => {
+                            const base = settingsDraft ?? effectiveDestinations;
+                            setSettingsDraft({ ...base, [field]: event.target.value });
+                          }}
+                          aria-label={label}
+                          data-testid={`admin-setting-${name}`}
+                          style={{ width: '100%', marginTop: '3px', padding: '7px 8px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '5px', fontSize: '12px' }}
+                        />
+                      </label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ flex: 1, fontSize: '10px', color: '#777' }}>{hint}</span>
+                        <button
+                          type="submit"
+                          disabled={settingsSaving}
+                          data-testid={`admin-setting-save-${name}`}
+                          style={{ padding: '6px 10px', backgroundColor: settingsSaving ? '#374151' : '#1d4ed8', border: 'none', borderRadius: '5px', color: '#fff', fontSize: '11px', fontWeight: 'bold', cursor: settingsSaving ? 'wait' : 'pointer' }}
+                        >
+                          {settingsSaving ? APP_SETTINGS_COPY[lang].saving : APP_SETTINGS_COPY[lang].save}
+                        </button>
+                      </div>
+                    </form>
+                  ))}
+                  {settingsError && <p role="alert" style={{ margin: 0, fontSize: '11px', color: '#fca5a5' }}>{settingsError}</p>}
+                  {settingsNotice && <p role="status" style={{ margin: 0, fontSize: '11px', color: '#86efac' }}>{settingsNotice}</p>}
+                </div>
           </div>
         </div>
       )}
@@ -7192,66 +7383,41 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
               🎡 {GIFT_SPIN_COPY[lang].title}
             </h2>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
-              {GIFT_SPIN_COPY[lang].amount}
-              <input
-                type="number"
-                min={1}
-                max={1000}
-                step={1}
-                value={giftSpinAmount}
-                onChange={(event) => setGiftSpinAmount(event.target.value)}
-                aria-label={GIFT_SPIN_COPY[lang].amount}
-                data-testid="gift-spin-amount"
-                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
-              />
-              <span style={{ fontSize: '11px', color: '#888' }}>{GIFT_SPIN_COPY[lang].amountHint}</span>
-            </label>
+            {/* One row: tickets per user, then how many users. 0 recipients
+                means every eligible user. */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+              <label style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+                {GIFT_SPIN_COPY[lang].amount}
+                <input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  step={1}
+                  value={giftSpinAmount}
+                  onChange={(event) => setGiftSpinAmount(event.target.value)}
+                  aria-label={GIFT_SPIN_COPY[lang].amount}
+                  data-testid="gift-spin-amount"
+                  style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
+                />
+                <span style={{ fontSize: '11px', color: '#888' }}>{GIFT_SPIN_COPY[lang].amountHint}</span>
+              </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
-              {GIFT_SPIN_COPY[lang].audience}
-              <select
-                value={giftSpinAudience}
-                onChange={(event) => setGiftSpinAudience(event.target.value as typeof giftSpinAudience)}
-                aria-label={GIFT_SPIN_COPY[lang].audience}
-                data-testid="gift-spin-audience"
-                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
-              >
-                {(Object.keys(GIFT_SPIN_COPY[lang].audiences) as (keyof typeof GIFT_SPIN_COPY.en.audiences)[]).map((key) => (
-                  <option key={key} value={key}>{GIFT_SPIN_COPY[lang].audiences[key]}</option>
-                ))}
-              </select>
-            </label>
-
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
-              {GIFT_SPIN_COPY[lang].window}
-              <select
-                value={giftSpinWindow}
-                onChange={(event) => setGiftSpinWindow(event.target.value as typeof giftSpinWindow)}
-                aria-label={GIFT_SPIN_COPY[lang].window}
-                data-testid="gift-spin-window"
-                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
-              >
-                {(Object.keys(GIFT_SPIN_COPY[lang].windows) as (keyof typeof GIFT_SPIN_COPY.en.windows)[]).map((key) => (
-                  <option key={key} value={key}>{GIFT_SPIN_COPY[lang].windows[key]}</option>
-                ))}
-              </select>
-            </label>
-
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
-              {GIFT_SPIN_COPY[lang].duration}
-              <select
-                value={giftSpinDuration}
-                onChange={(event) => setGiftSpinDuration(event.target.value as typeof giftSpinDuration)}
-                aria-label={GIFT_SPIN_COPY[lang].duration}
-                data-testid="gift-spin-duration"
-                style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
-              >
-                {(Object.keys(GIFT_SPIN_COPY[lang].durations) as (keyof typeof GIFT_SPIN_COPY.en.durations)[]).map((key) => (
-                  <option key={key} value={key}>{GIFT_SPIN_COPY[lang].durations[key]}</option>
-                ))}
-              </select>
-            </label>
+              <label style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+                {GIFT_SPIN_COPY[lang].recipients}
+                <input
+                  type="number"
+                  min={0}
+                  max={100000}
+                  step={1}
+                  value={giftSpinRecipients}
+                  onChange={(event) => setGiftSpinRecipients(event.target.value)}
+                  aria-label={GIFT_SPIN_COPY[lang].recipients}
+                  data-testid="gift-spin-recipients"
+                  style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
+                />
+                <span style={{ fontSize: '11px', color: '#888' }}>{GIFT_SPIN_COPY[lang].recipientsHint}</span>
+              </label>
+            </div>
 
             {giftSpinError && (
               <p role="alert" style={{ margin: 0, fontSize: '12px', color: '#fca5a5' }}>{giftSpinError}</p>

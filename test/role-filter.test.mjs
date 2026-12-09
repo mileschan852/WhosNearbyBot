@@ -47,3 +47,48 @@ test('the card pill and the grid filter agree on every filter/profile pair', () 
     }
   }
 });
+
+test('the role filter has no separate Off value, and cycling past Side clears it', async () => {
+  const { FILTER_CYCLE_OPTIONS, nextFilterCycleValue } = await import(
+    '../src/utils/preference-filters.js'
+  );
+  assert.equal(
+    FILTER_CYCLE_OPTIONS.role.includes('Off'),
+    false,
+    'there is no separate Off entry any more',
+  );
+  assert.deepEqual(
+    FILTER_CYCLE_OPTIONS.role,
+    ['Top', 'VT', 'Versatile', 'VB', 'Bottom', 'Side', null],
+    'the last step is the cleared state',
+  );
+
+  let value = null;
+  const seen = [];
+  for (let step = 0; step < FILTER_CYCLE_OPTIONS.role.length; step += 1) {
+    value = nextFilterCycleValue(value, FILTER_CYCLE_OPTIONS.role);
+    seen.push(value);
+  }
+  assert.deepEqual(seen, ['Top', 'VT', 'Versatile', 'VB', 'Bottom', 'Side', null]);
+  // A cleared role filter accepts everyone, which is the Slut(off) state.
+  for (const role of ROLES) {
+    assert.equal(matchesRoleFilter(null, role), true);
+    assert.equal(matchesRoleFilter('Off', role), true);
+  }
+});
+
+test('the shipped app labels the cleared role filter Slut(off) and offers one button', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.match(source, /roleOffOff: 'Slut\(off\)'/, 'the cleared label is Slut(off)');
+  assert.equal(
+    (source.match(/button-filter-role/g) || []).length,
+    1,
+    'exactly one role filter button is rendered',
+  );
+  assert.doesNotMatch(
+    source,
+    />\{filterRoleVal === 'Off' \? FILTER_CYCLE_COPY\[lang\]\.roleOff : filterRoleVal \? formatTagText\(t\(filterRoleVal\)\) : t\('Off'\)\}</,
+    'the old Off-carrying button is gone',
+  );
+});

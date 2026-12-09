@@ -30,12 +30,23 @@ function loadHelpers() {
 
 const helpers = loadHelpers();
 
-test('a spent-Stars total is shown as a grouped whole number', () => {
-  assert.equal(helpers.formatStarsSpent(0), '0');
-  assert.equal(helpers.formatStarsSpent(undefined), '0');
-  assert.equal(helpers.formatStarsSpent(-5), '0');
-  assert.equal(helpers.formatStarsSpent(7), '7');
-  assert.equal(helpers.formatStarsSpent(1240), '1,240');
+test('the online count only counts profiles seen inside the window', () => {
+  const now = Date.parse('2026-12-08T12:00:00.000Z');
+  const at = (msAgo) => new Date(now - msAgo).toISOString();
+  const profiles = [
+    { last_seen: at(0) },
+    { last_seen: at(5 * 60_000) },
+    { last_seen: at(15 * 60_000) },
+    { last_seen: at(15 * 60_000 + 1) },
+    { last_seen: new Date(now + 60_000).toISOString() },
+    { last_seen: null },
+    {},
+  ];
+  assert.equal(helpers.countOnlineUsers(profiles, now), 3);
+  // Garbage never inflates the count.
+  assert.equal(helpers.countOnlineUsers([{ last_seen: 'not a date' }], now), 0);
+  assert.equal(helpers.countOnlineUsers(null, now), 0);
+  assert.equal(helpers.countOnlineUsers(undefined, now), 0);
 });
 
 test('a wallet balance is Gram rounded to two decimals', () => {
@@ -99,42 +110,54 @@ function loadComponent(helpersExports) {
 }
 
 const COPY = {
-  stars: 'Stars spent',
   tickets: 'Tickets',
+  online: 'Online',
   gram: 'Gram',
   noWallet: '—',
   tierVip: 'VIP',
   tierUnlocked: 'Unlocked',
   tierFree: 'Free',
-  starsHint: 'Total Telegram Stars you have paid in this app',
 };
 
-test('the bar renders all three counters and the tier on one line', () => {
+test('the bar renders tickets, online users, Gram and the tier on one line', () => {
   const StatusBar = loadComponent(helpers);
   const html = renderToStaticMarkup(
     createElement(StatusBar, {
-      starsSpent: 1240,
       tickets: 3,
+      onlineUsers: 7,
       gramBalance: '12.34',
       tier: 'vip',
       copy: COPY,
     }),
   );
   assert.match(html, /data-testid="status-bar"/);
-  assert.match(html, /1,240/, 'Stars are grouped');
+  assert.doesNotMatch(html, /status-stars/, 'the Stars-spent tile is gone');
+  assert.doesNotMatch(html, /Stars spent/);
   assert.match(html, />3</, 'the ticket count is shown');
+  assert.match(html, /data-testid="status-online"/);
+  assert.match(html, />7</, 'the online count is shown');
   assert.match(html, /12\.34/, 'the Gram balance keeps two decimals');
   assert.match(html, />VIP</, 'admin reads as VIP');
-  assert.match(html, /Total Telegram Stars you have paid in this app/, 'the Stars tooltip says what it means');
   assert.doesNotMatch(html, /<button/, 'the bar is read-only');
+});
+
+test('the online tile follows the spins entry and precedes Gram', () => {
+  const StatusBar = loadComponent(helpers);
+  const html = renderToStaticMarkup(
+    createElement(StatusBar, { tickets: 1, onlineUsers: 2, gramBalance: null, tier: 'free', copy: COPY }),
+  );
+  const tickets = html.indexOf('status-tickets');
+  const online = html.indexOf('status-online');
+  const gram = html.indexOf('status-gram');
+  assert.ok(tickets < online && online < gram, 'order is spins, online, Gram');
 });
 
 test('without a wallet the Gram tile shows a dash, not a zero balance', () => {
   const StatusBar = loadComponent(helpers);
   const html = renderToStaticMarkup(
     createElement(StatusBar, {
-      starsSpent: 0,
       tickets: 0,
+      onlineUsers: 0,
       gramBalance: null,
       tier: 'free',
       copy: COPY,
@@ -154,6 +177,7 @@ test('the app mounts the bar directly under the header and feeds it live state',
     'the bar is the first thing under the header, not somewhere down the page',
   );
   assert.match(appSource.slice(barUse, barUse + 400), /tickets=\{spinState\?\.chances/);
-  assert.match(appSource.slice(barUse, barUse + 400), /starsSpent=\{spinState\?\.starsSpent/);
+  assert.match(appSource.slice(barUse, barUse + 400), /onlineUsers=\{onlineUserCount\}/);
+  assert.doesNotMatch(appSource.slice(barUse, barUse + 400), /starsSpent/, 'Stars spent is not passed');
   assert.match(appSource.slice(barUse, barUse + 400), /gramBalance=\{walletGramBalance\}/);
 });

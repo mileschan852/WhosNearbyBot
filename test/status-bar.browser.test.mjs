@@ -204,7 +204,7 @@ async function waitForPageValue(page, expression, predicate, label, timeoutMs = 
   throw new Error(`Timed out waiting for ${label}. Latest state: ${JSON.stringify(latest)}`);
 }
 
-test('the status bar shows Stars, tickets, Gram and the tier under the header', {
+test('the status bar shows tickets, online users, Gram and the tier under the header', {
   skip: browserAvailable ? false : 'requires the installed Chromium browser',
   timeout: 180_000,
 }, async () => {
@@ -261,13 +261,19 @@ test('the status bar shows Stars, tickets, Gram and the tier under the header', 
         buttons: bar.querySelectorAll('button').length,
         tier: bar.querySelector('[data-testid="status-tier"]')?.textContent?.trim() || '',
       };
-    })()`, (value) => value !== null && value.text.includes('1,240'), 'the status bar with its live counters');
+    })()`, (value) => value !== null && value.text.includes('Online') && /\b2\b/.test(value.text), 'the status bar with its live counters');
 
-    assert.ok(bar.text.includes('Stars spent'), 'the Stars tile is labelled');
-    assert.ok(bar.text.includes('1,240'), 'the Stars total is grouped whole Stars');
+    assert.equal(bar.text.includes('Stars spent'), false, 'the Stars-spent stat is gone');
+    assert.ok(bar.text.includes('Online'), 'the online tile is labelled');
     assert.ok(bar.text.includes('Tickets'), 'the ticket tile is labelled');
     assert.ok(/\b2\b/.test(bar.text), 'the ticket count is the live spin balance');
     assert.ok(bar.text.includes('Gram'), 'the Gram tile is labelled');
+    // The online count sits between the spins entry and the Gram balance.
+    const onlineIndex = bar.text.indexOf('Online');
+    const ticketsIndex = bar.text.indexOf('Tickets');
+    const gramIndex = bar.text.indexOf('Gram');
+    assert.ok(ticketsIndex < onlineIndex && onlineIndex < gramIndex,
+      'the online count follows the spins entry');
     assert.equal(bar.tier, 'VIP', 'an admin reads as VIP');
     assert.equal(bar.buttons, 0, 'the bar is read-only, with no buttons');
     assert.ok(
@@ -378,29 +384,36 @@ test('the gift dialog sends the chosen audience, window and duration', {
         text: dialog.innerText,
         selects,
         amount: dialog.querySelector('[data-testid="gift-spin-amount"]')?.value || '',
+        recipients: dialog.querySelector('[data-testid="gift-spin-recipients"]')?.value || '',
       };
     })()`, (value) => value !== null, 'the gift dialog');
 
-    assert.equal(dialog.selects.length, 3, 'audience, login window and expiry are all dropdowns');
-    assert.deepEqual(dialog.selects[0].options, ['all', 'first', 'first3', 'first10', 'first20']);
-    assert.deepEqual(dialog.selects[1].options, ['all', 'today', '3_days', 'this_week', 'this_month']);
-    assert.deepEqual(dialog.selects[2].options, ['none', '1_day', '1_week', '1_month', '1_year']);
-    assert.equal(dialog.selects[0].value, 'all', 'the gift defaults to everyone');
-    assert.match(dialog.text, /Gift spins/, 'the dialog is titled');
+    assert.equal(dialog.selects.length, 0, 'the audience, window and expiry dropdowns are gone');
+    assert.match(dialog.text, /Gift tickets/, 'the dialog is titled');
+    assert.equal(dialog.amount, '3', 'the ticket amount keeps its default');
+    assert.equal(dialog.recipients, '0', 'the recipient box defaults to 0, meaning everyone');
 
-    // Choose the first 10 users who logged in this week, 5 spins, one week.
+    // The two inputs share one row: tickets per user, then how many users.
+    const layout = await page.evaluate(`(() => {
+      const amount = document.querySelector('[data-testid="gift-spin-amount"]').getBoundingClientRect();
+      const recipients = document.querySelector('[data-testid="gift-spin-recipients"]').getBoundingClientRect();
+      return { amountTop: amount.top, recipientsTop: recipients.top, amountLeft: amount.left, recipientsLeft: recipients.left };
+    })()`);
+    assert.ok(
+      Math.abs(layout.amountTop - layout.recipientsTop) < 2,
+      `the ticket count and recipient count sit on the same line (${layout.amountTop} vs ${layout.recipientsTop})`,
+    );
+    assert.ok(layout.amountLeft < layout.recipientsLeft, 'the ticket count comes first');
+
     await page.evaluate(`(() => {
       const set = (testId, value) => {
         const el = document.querySelector('[data-testid="' + testId + '"]');
-        const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
-        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value);
         el.dispatchEvent(new Event('change', { bubbles: true }));
         el.dispatchEvent(new Event('input', { bubbles: true }));
       };
       set('gift-spin-amount', '5');
-      set('gift-spin-audience', 'first10');
-      set('gift-spin-window', 'this_week');
-      set('gift-spin-duration', '1_week');
+      set('gift-spin-recipients', '10');
     })()`);
     await delay(200);
 
@@ -410,10 +423,11 @@ test('the gift dialog sends the chosen audience, window and duration', {
       return call ? call.body : null;
     })()`, (value) => value !== null, 'the gift request');
 
-    assert.equal(posted.chances, 5, 'the number of spins is sent');
-    assert.equal(posted.audience, 'first10', 'the audience slice is sent, not just "all"');
-    assert.equal(posted.window, 'this_week', 'the login window is sent');
-    assert.equal(posted.duration, '1_week', 'the expiry is sent');
+    assert.equal(posted.chances, 5, 'the number of tickets is sent');
+    assert.equal(posted.limit, 10, 'the single recipient count is sent');
+    assert.equal(Object.hasOwn(posted, 'duration'), false, 'no expiry is sent: tickets never expire');
+    assert.equal(Object.hasOwn(posted, 'audience'), false, 'no audience slice is sent');
+    assert.equal(Object.hasOwn(posted, 'window'), false, 'no login window is sent');
 
     const closed = await page.evaluate(`document.querySelector('[data-testid="gift-spin-dialog"]') === null`);
     assert.equal(closed, true, 'the dialog closes after a successful gift');

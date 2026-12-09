@@ -1,13 +1,14 @@
-// The thin status bar under the header. Three counters and the caller's own
+// The thin status bar under the header. Counters plus the caller's own
 // membership tier, all read-only:
 //
-//   ⭐ Stars  - the total the caller has actually paid in Telegram Stars inside
-//               this app, from the server's payment ledger. Telegram never
-//               exposes a user's personal Stars balance to a Mini App, so this
-//               is spend, not a wallet balance, and it is labelled as such.
 //   🎟 Tickets - spendable spins, the same number the wheel shows.
-//   💎 Gram   - the connected wallet's live TON balance, when a wallet is
-//               connected. Read from the public TonAPI account endpoint.
+//   🟢 Online  - profiles showing the green dot in the caller's grid, i.e.
+//                seen within the last 15 minutes. Replaces the old total
+//                nearby count, which said nothing about who is around.
+//   💎 Gram    - the connected wallet's live TON balance, when a wallet is
+//                connected. Read from the public TonAPI account endpoint.
+//
+// The old ⭐ Stars-spent total is gone: it only described money already spent.
 
 export type StatusTier = 'vip' | 'unlocked' | 'free';
 
@@ -52,9 +53,23 @@ export function readTonapiBalance(payload: unknown): number | null {
   return null;
 }
 
-/** Compact whole-number Stars display; large totals are grouped. */
-export function formatStarsSpent(stars: number | null | undefined): string {
-  const value = Number(stars);
-  if (!Number.isFinite(value) || value <= 0) return '0';
-  return Math.floor(value).toLocaleString('en-US');
+/**
+ * How many of the given profiles are online now. A profile is online when its
+ * last_seen is at most 15 minutes old, which is exactly what puts the green dot
+ * on its grid card, so the bar and the grid can never disagree.
+ */
+export function countOnlineUsers(
+  profiles: ReadonlyArray<{ last_seen?: string | null }> | null | undefined,
+  now: number = Date.now(),
+  windowMs: number = 15 * 60_000,
+): number {
+  if (!Array.isArray(profiles)) return 0;
+  let online = 0;
+  for (const profile of profiles) {
+    const seen = Date.parse(String(profile?.last_seen || ''));
+    if (!Number.isFinite(seen)) continue;
+    const age = now - seen;
+    if (age >= 0 && age <= windowMs) online += 1;
+  }
+  return online;
 }

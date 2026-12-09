@@ -1,28 +1,33 @@
 import type { CSSProperties } from 'react';
-import { formatStarsSpent, type StatusTier } from '../../utils/status-bar.js';
+import { type StatusTier } from '../../utils/status-bar.js';
 
 export interface StatusBarCopy {
-  stars: string;
   tickets: string;
+  online: string;
   gram: string;
   noWallet: string;
   tierVip: string;
   tierUnlocked: string;
   tierFree: string;
-  starsHint: string;
 }
 
 export interface StatusBarModuleProps {
-  starsSpent: number;
+  /** Spendable spins, the same number the wheel shows. */
   tickets: number;
+  /** Users showing the green dot on the caller's grid right now. */
+  onlineUsers: number;
   gramBalance: string | null;
   tier: StatusTier;
   copy: StatusBarCopy;
 }
 
-// A thin strip directly under the header: three counters on the left, the
+// A thin strip directly under the header: the counters on the left, the
 // caller's own membership tier aligned right. Read-only, so nothing here is a
 // button and nothing here can change a balance.
+//
+// There is no Stars-spent tile any more: it only described money already gone.
+// In its place, and directly after the spins entry, the bar shows how many
+// people are online right now.
 const TILE_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -38,8 +43,8 @@ const TIER_COLORS: Record<StatusTier, string> = {
 };
 
 export default function StatusBarModule({
-  starsSpent,
   tickets,
+  onlineUsers,
   gramBalance,
   tier,
   copy,
@@ -64,15 +69,15 @@ export default function StatusBarModule({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, overflow: 'hidden' }}>
-        <span style={TILE_STYLE} title={copy.starsHint} data-testid="status-stars">
-          <span aria-hidden="true">⭐</span>
-          <span>{copy.stars}</span>
-          <strong style={{ color: '#fff', fontWeight: 700 }}>{formatStarsSpent(starsSpent)}</strong>
-        </span>
         <span style={TILE_STYLE} data-testid="status-tickets">
           <span aria-hidden="true">🎟</span>
           <span>{copy.tickets}</span>
           <strong style={{ color: '#fff', fontWeight: 700 }}>{tickets}</strong>
+        </span>
+        <span style={TILE_STYLE} data-testid="status-online">
+          <span aria-hidden="true">🟢</span>
+          <span>{copy.online}</span>
+          <strong style={{ color: '#4ade80', fontWeight: 700 }}>{onlineUsers}</strong>
         </span>
         <span style={TILE_STYLE} data-testid="status-gram">
           <span aria-hidden="true">💎</span>
