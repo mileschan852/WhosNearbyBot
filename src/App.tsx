@@ -2504,6 +2504,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     (path: string, body?: Record<string, unknown>) => Promise<any>
   >(async () => { throw new Error('Worker request handler is not initialized.'); });
   const fetchUsersDataRef = useRef<((includeMapCoordinates?: boolean) => Promise<UserProfile[] | null>) | null>(null);
+  // One in-flight grid request at a time, keyed by whether it carries map
+  // coordinates. Several paths (startup, a location fix, a visibility change,
+  // a win, an expiry restore) can ask for a refresh in the same tick; before
+  // this they each fired /api/nearby, so the same payload was fetched 2-4 times.
+  const nearbyRequestRef = useRef<{ key: string; promise: Promise<UserProfile[] | null> } | null>(null);
   const lastMapProfileRefreshAtRef = useRef(0);
   const confirmPendingAccessRef = useRef<
     (marker: PendingAccessRecheck, profile: UserProfile) => boolean
@@ -3101,7 +3106,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       // way; without it a backgrounded mini app kept 1,800 requests/hour going.
       if (document.visibilityState !== 'visible') return;
       void pollMessages();
-    }, 2000);
+      // 5s instead of 2s: the feed route only returns messages from the last
+      // 12 seconds, so a tighter loop re-reads the same rows. This cuts the
+      // steady-state request rate by 60% with no visible difference.
+    }, 5000);
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') void pollMessages();
     };
@@ -3242,8 +3250,12 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const fetchUsersData = async (
     includeMapCoordinates = view === 'map',
   ): Promise<UserProfile[] | null> => {
-    try {
-      const data = await workerPost('/api/nearby', { mapRequest: includeMapCoordinates });
+    const requestKey = includeMapCoordinates ? 'map' : 'grid';
+    const inFlight = nearbyRequestRef.current;
+    if (inFlight && inFlight.key === requestKey) return inFlight.promise;
+    const request = (async () => {
+      try {
+        const data = await workerPost('/api/nearby', { mapRequest: includeMapCoordinates });
       if (!Array.isArray(data)) throw new Error('Nearby search returned invalid data.');
       const processed: UserProfile[] = data.map((u: any) => ({
         id: u.id || 'unknown',
@@ -3289,6 +3301,13 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     } catch (error) {
       console.error('Error fetching nearby users:', error);
       return null;
+    }
+    })();
+    nearbyRequestRef.current = { key: requestKey, promise: request };
+    try {
+      return await request;
+    } finally {
+      if (nearbyRequestRef.current?.promise === request) nearbyRequestRef.current = null;
     }
   };
   fetchUsersDataRef.current = fetchUsersData;
