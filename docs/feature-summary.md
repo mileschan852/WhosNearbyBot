@@ -61,7 +61,7 @@ Optional entitlements use Telegram Stars invoices. The Worker validates payment 
 
 ## 9. Wheel of Fortune
 
-The star menu keeps its three external actions and its ticket slot; that slot is now a spin wheel rather than a raffle ticket. One spin costs 100 Telegram Stars or 1 TON and requires a Telegram username. The wheel rolls four prizes in three durations (VIP, name hiding, filter unlock and invisible mode, at 30, 7 and 1 days), and the odds are enforced in the database, not the browser. They are not printed in the app, so the disc shows the prize names without a chance list. Every win is announced with a flying message and in the linked chat. Admins gift spins from a dialog with three dropdowns: who (all, or the first 1, 3, 10 or 20 users by most recent login), the login window (any time, today, last 3 days, this week, this month) and how long the gift lasts. The gift is announced in the app and in every linked chat, and the announcement names the slice so people who did not receive it know why.
+The star menu keeps its three external actions and its ticket slot; that slot is now a spin wheel rather than a raffle ticket. One spin costs 100 Telegram Stars or 1 TON and requires a Telegram username. The wheel rolls four prizes in three durations (VIP, name hiding, filter unlock and invisible mode, at 30, 7 and 1 days), and the odds are enforced in the database, not the browser. They are not printed in the app, so the disc shows the prize names without a chance list. Every win is announced with a flying message and in the linked chat. Admins gift spins from a dialog with two fields: how many spins (between 1 and 1000) and how many recipients, entered on the same line, where 0 means every eligible account. Gifts never expire. Eligibility is enforced in SQL: an account created after the giveaway's reference time cannot receive one, even if a client tries to write the row directly. The gift is announced in the app and in every linked chat, and the announcement names the recipient slice so people who did not receive it know why.
 
 ![Illustrative wheel of fortune prize list](screenshots/monthly-raffle.png)
 
@@ -69,10 +69,12 @@ The star menu keeps its three external actions and its ticket slot; that slot is
 
 A thin read-only strip sits directly under the header with three counters on the left and the caller's own membership tier on the right:
 
-- **⭐ Stars spent** — the total the caller has paid in Telegram Stars inside this app, read from the payment ledger. Telegram does not expose a user's personal Stars balance to a Mini App, so this is spend, not a wallet balance, and the tile's tooltip says so.
 - **🎟 Tickets** — spendable spins, the same number the wheel shows.
+- **🟢 Online** — how many profiles are showing the green dot in the caller's grid right now, i.e. seen within the last 15 minutes. It replaced the total nearby count, which said nothing about who is actually around.
 - **💎 Gram** — the connected wallet's live on-chain balance, rounded to two decimals, read from the public TonAPI account endpoint once a wallet is connected. With no wallet it shows a dash rather than a zero.
 - **Tier badge** — `VIP` (admin reads as VIP, since admin unlocks exactly the VIP set), `Unlocked` for a paid or filter-subscribed account, otherwise `Free`.
+
+There is no Stars-spent tile: it described money already gone, not anything the caller could act on.
 
 ## 11. Flying messages
 

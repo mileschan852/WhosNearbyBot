@@ -8,6 +8,48 @@ minor versions may include UI behaviour changes.
 
 ---
 
+## [1.5.0] — 2026-12-09
+
+Credential audit and documentation standardisation. No product behaviour change:
+the shipped UI is byte-identical in intent to 1.4.0.
+
+### Security (audit result)
+
+- **No hardcoded secret found.** `src/`, `public/`, `scripts/`, the CI
+  workflows and every commit reachable from any ref were scanned for GitHub
+  PATs, Telegram bot tokens, Supabase keys, JWTs, `sk-` keys and private keys:
+  zero hits. No tracked `.env` file. Nothing to rotate and no history to rewrite.
+- The GUI reads **no** provider credential. The Worker URL stays a reviewed
+  code constant (`PAYMENT_WORKER_URL`).
+
+### Changed
+
+- `.env.example` rewritten to list **exactly** what the code reads. Added the
+  four deploy-script variables (`PAGES_URL`, `GITHUB_REPOSITORY`, `GITHUB_REF`,
+  `GITHUB_STEP_SUMMARY`) and `CI`.
+- **`WHOS_NEARBY_GUI_REPO_PATH` removed from this repo's `.env.example`** — this
+  repository does not read it. It belongs to `dating-app-backend`'s tests and is
+  documented there.
+- `package.json` version `1.4.0 → 1.5.0`; added the missing `keywords` field
+  (it was the only unfilled metadata field; name, description, author, license,
+  repository, homepage, bugs and engines were already present).
+
+### Documentation
+
+- New [`docs/screens.md`](docs/screens.md): every screen, the admin menu entry
+  points, and the notable screen states, each mapped to its source file.
+- New [`docs/shared-credentials.md`](docs/shared-credentials.md): the
+  credential model, where each value lives, the standardisation performed, and
+  rotation.
+- README: corrected the Pages workflow name (`deploy.yml`, not
+  `deploy-pages.yml`), rewrote the environment-variable table, added a runbook
+  and a test summary, and linked the new pages.
+- `docs/feature-summary.md`: the status bar section still documented the removed
+  **Stars spent** tile and the old three-dropdown spin gift; both corrected to
+  the shipped behaviour (online count; amount + recipient count, 0 = all).
+
+---
+
 ## [1.4.0] — 2026-12-08
 
 Six requested changes, plus documentation to the same standard as the
@@ -98,8 +140,3 @@ WolfKeep and MilesHighClub repositories.
 - The monthly raffle was replaced by the wheel of fortune. `StarMenuWheelModule`
   keeps the rail and swaps the ticket item for the wheel.
 
----
-
-## Unreleased
-
-Nothing yet.

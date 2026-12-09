@@ -92,16 +92,24 @@ decides an entitlement; it renders what the Worker returns.
 
 ## Environment variables
 
-The GUI ships **no secrets**. Anything in `public/` or `src/` is public.
+The GUI ships **no secrets** and reads no provider credentials. Anything in
+`public/` or `src/` is public.
 
 | Variable | Where | Purpose |
 | --- | --- | --- |
-| `PAYMENT_WORKER_URL` (code constant) | `src/App.tsx` | Base URL of the Worker. It is deliberately a reviewed constant rather than an env var: it is the one endpoint every authenticated request uses. |
+| `PAYMENT_WORKER_URL` (code constant) | `src/App.tsx` | Base URL of the Worker. Deliberately a reviewed constant rather than an env var: it is the one endpoint every authenticated request uses. |
 | `CHROMIUM_PATH` | shell | Browser binary for the `*.browser.test.mjs` suites. Defaults to `chromium` on `PATH`; those suites skip without it. |
-| `WHOS_NEARBY_GUI_REPO_PATH` | backend shell | Set in `dating-app-backend` so its tests can read this repo's `public/config.json`. |
+| `CI` | shell | Set to `true` by GitHub Actions; one artefact check only asserts the shared wrappers are byte-identical in CI. |
+| `PAGES_URL` | deploy script | `scripts/check-published-pages-assets.mjs` fetches the deployed site after a Pages deploy. Set by the workflow. |
+| `GITHUB_REPOSITORY`, `GITHUB_REF` | deploy script | The publish-target guard; set by Actions. |
+| `GITHUB_STEP_SUMMARY` | deploy script | Where the HKMO Date asset check appends its result table in Actions. |
 
-See [`.env.example`](.env.example). The Worker's own secrets live in
-`dating-app-backend` and in Cloudflare Worker secrets.
+`WHOS_NEARBY_GUI_REPO_PATH` is **not** read here; it belongs to
+`dating-app-backend`, whose admin tests read this repo's `public/config.json`.
+
+See [`.env.example`](.env.example), which lists exactly these names. The
+Worker's own secrets live in `dating-app-backend` and in Cloudflare Worker
+secrets; the sharing model is in [`docs/shared-credentials.md`](docs/shared-credentials.md).
 
 ---
 
@@ -152,9 +160,10 @@ Last known run: **249 tests, 249 pass, 0 fail.**
 
 ### GitHub Pages (canonical)
 
-Pushing `main` triggers `.github/workflows/deploy-pages.yml`, which verifies the
-publish target, installs, builds, tests, checks the HKMO Date loader contract,
-then deploys `dist/` to Pages.
+Pushing `main` triggers `.github/workflows/deploy.yml`, which verifies the
+publish target, installs, builds, runs the tests, checks the HKMO Date loader
+contract, deploys `dist/` to Pages, then re-fetches the deployed site to prove
+`index.html` and its hashed assets resolve.
 
 ```bash
 git push gui-publish main
@@ -217,6 +226,38 @@ not bypass with `--no-verify`.
 **Build fails on `tsc -b`** — Node must be 20.19+. Older Node cannot parse the
 TypeScript 6 configuration.
 
+**Pages deploy succeeded but the site 404s on assets** — the post-deploy
+`check-published-pages-assets.mjs` step fails in that case. Re-run the workflow
+with `workflow_dispatch` rather than pushing an empty commit; GitHub's Pages API
+occasionally fails to resolve the artifact it just uploaded.
+
+---
+
+## Runbook
+
+| Task | Command / place |
+| --- | --- |
+| Deploy canonical | push `main`, or `git push gui-publish main` |
+| Deploy the mirror | `vercel --prod` with the shared `VERCEL_TOKEN` (project `whosnearbybot`) |
+| Rebuild a broken Pages deploy | Actions → "Deploy to GitHub Pages" → Run workflow |
+| Typecheck only | `npx tsc -b` |
+| Bundle size sanity | `npm run build`, read the `dist/assets` table |
+| Roll back | revert the commit and push; Pages and Vercel both redeploy from `main` |
+
+---
+
+## Tests
+
+| Suite | What it covers | Cost |
+| --- | --- | --- |
+| Unit | pure helpers in `src/utils/` | fast |
+| Contract | assertions against shipped source and compiled output | fast |
+| Browser | real Chromium against a mocked Worker, driving the app | slow, skipped without Chromium |
+
+Latest verified run: **249 tests, 249 pass, 0 fail, 0 skipped** (Node 20.20,
+Chromium present). `npm run lint` (oxlint) and `npm run build` (`tsc -b` +
+Vite) both pass.
+
 ---
 
 ## Related documentation
@@ -224,8 +265,10 @@ TypeScript 6 configuration.
 - [`docs/architecture.md`](docs/architecture.md) — components, data flow, trust boundaries
 - [`docs/data-model.md`](docs/data-model.md) — the real Supabase tables and columns this GUI reads
 - [`docs/telegram-bot.md`](docs/telegram-bot.md) — what the bot actually does, and how to set it up
+- [`docs/screens.md`](docs/screens.md) — every screen, its states, and where it lives in the code
 - [`docs/admin-panel.md`](docs/admin-panel.md) — every admin control and what it changes
 - [`docs/runbook.md`](docs/runbook.md) — deploy, roll back, debug
+- [`docs/shared-credentials.md`](docs/shared-credentials.md) — the credential model and what was consolidated
 - [`docs/OPTIMISATION.md`](docs/OPTIMISATION.md) — known performance and correctness improvements
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed and when
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — local loop, tests, commits
