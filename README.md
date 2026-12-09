@@ -19,6 +19,7 @@ must therefore be treated as public.
 | Area | What it is |
 | --- | --- |
 | Discovery grid | Cards of people nearby, each with a green "online" dot when seen in the last 15 minutes |
+| Status bar | Under the header: tickets, then **users online** (the green dots in the grid right now), then the wallet's Gram balance, and the caller's tier |
 | Map | Leaflet map with party and cruising-spot pins plus activity reports |
 | Daily swipe | One-at-a-time card deck over the same nearby pool |
 | Filters | Gender, age, height, role, safety, playstyle, location, group size, M2M preference matching |
