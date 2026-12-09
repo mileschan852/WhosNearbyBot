@@ -3163,22 +3163,24 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       if (!active || polling) return;
       polling = true;
       try {
-        try {
-          const value = await workerPostRef.current('/api/spin/state');
-          if (active) setSpinState(value as SpinState);
-        } catch {
-          // Keep the last known balance; the next interval retries.
+        // Balance and pending reward are independent reads; awaiting them in
+        // series doubled the latency of every 30s poll for no reason. Each
+        // keeps its own failure rule below.
+        const [stateResult, rewardsResult] = await Promise.allSettled([
+          workerPostRef.current('/api/spin/state'),
+          workerPostRef.current('/api/rewards/pending'),
+        ]);
+        if (!active) return;
+        if (stateResult.status === 'fulfilled') {
+          setSpinState(stateResult.value as SpinState);
         }
-        try {
-          const pendingRewards = await workerPostRef.current('/api/rewards/pending');
-          if (active) {
-            const notice = parseRewardNotice(pendingRewards?.rewardNotice);
-            setRewardNotice(notice);
-            setProfileUpdateOfferAt(notice?.profileUpdateOfferAt ?? null);
-          }
-        } catch {
-          // Keep any notice already shown; the next poll retries the lookup.
+        // Keep the last known balance on failure; the next interval retries.
+        if (rewardsResult.status === 'fulfilled') {
+          const notice = parseRewardNotice(rewardsResult.value?.rewardNotice);
+          setRewardNotice(notice);
+          setProfileUpdateOfferAt(notice?.profileUpdateOfferAt ?? null);
         }
+        // Keep any notice already shown; the next poll retries the lookup.
       } finally {
         polling = false;
       }

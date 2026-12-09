@@ -35,6 +35,15 @@ test('the grid refresh shares one in-flight /api/nearby request', async () => {
   );
 });
 
+test('the wheel poll fetches its two independent reads together', async () => {
+  const source = await read('src/App.tsx');
+  assert.match(
+    source,
+    /const \[stateResult, rewardsResult\] = await Promise\.allSettled\(\[\s*workerPostRef\.current\('\/api\/spin\/state'\),\s*workerPostRef\.current\('\/api\/rewards\/pending'\),/,
+    'spin state and pending rewards must not be awaited in series.',
+  );
+});
+
 test('the flying-message feed is polled every 5 seconds, not every 2', async () => {
   const source = await read('src/App.tsx');
   const feedPoll = source.match(
