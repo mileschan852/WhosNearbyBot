@@ -293,6 +293,10 @@ test('real Web Locks deduplicate each renewal separately across Who’s Nearby a
         await window.startRenewalReport(${JSON.stringify(secondMarker)}),
       ])()`)),
     );
+    // localStorage is only eventually consistent across renderer processes, so read
+    // each tab's own event key (which only that tab writes) instead of trusting one
+    // tab's cache to have caught up with the other's writes, and read the claim
+    // records from the shared IndexedDB store that actually enforces deduplication.
     const finalState = await tabs[0].page.evaluate(`(() => {
       const eventKeys = [
         '__filter_renewal_dedup_browser_test_events:nearby',
@@ -304,18 +308,43 @@ test('real Web Locks deduplicate each renewal separately across Who’s Nearby a
       });
       const claimKeys = Object.keys(localStorage)
         .filter((key) => key.startsWith('whos-nearby:filter-renewal-confirmed:v1:'));
-      const allStorage = [...Object.keys(localStorage), ...Object.values(localStorage)];
-      return {
-        events,
-        claimKeys,
-        claimValues: claimKeys.map((key) => localStorage.getItem(key)),
-        accountIdStored: allStorage.some((value) => value.includes(${JSON.stringify(marker.accountId)})),
-        paymentMarkerStored: allStorage.some((value) =>
-          value.includes(${JSON.stringify(String(marker.minimumExpiry))}) ||
-          value.includes(${JSON.stringify(String(secondMarker.minimumExpiry))})
-        ),
-      };
+      return { claimKeys };
     })()`);
+    const storedClaimKeys = await tabs[0].page.evaluate(`(async () => {
+      const database = await new Promise((resolve) => {
+        const request = indexedDB.open('whos-nearby-renewal-claims', 1);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('claims')) {
+            request.result.createObjectStore('claims');
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => resolve(null);
+      });
+      if (!database) return null;
+      return await new Promise((resolve) => {
+        const tx = database.transaction('claims', 'readonly');
+        const keysRequest = tx.objectStore('claims').getAllKeys();
+        keysRequest.onsuccess = () => resolve(keysRequest.result);
+        keysRequest.onerror = () => resolve(null);
+      });
+    })()`);
+    const perTabEvents = await Promise.all(tabs.map((tab, index) =>
+      tab.page.evaluate(`(() => {
+        const key = '__filter_renewal_dedup_browser_test_events:' +
+          ${JSON.stringify(entries[index].id)};
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : [];
+      })()`)));
+    const allStorage = await Promise.all(tabs.map((tab) => tab.page.evaluate(
+      '[...Object.keys(localStorage), ...Object.values(localStorage)]',
+    )));
+    const accountIdStored = allStorage.some((values) =>
+      values.some((value) => value.includes(marker.accountId)));
+    const paymentMarkerStored = allStorage.some((values) =>
+      values.some((value) =>
+        value.includes(String(marker.minimumExpiry)) ||
+        value.includes(String(secondMarker.minimumExpiry))));
 
     assert.equal(reportResults.filter(Boolean).length, 1,
       `both tabs racing on the first marker should produce one claim; results=${JSON.stringify(reportResults)}, state=${JSON.stringify(finalState)}`);
@@ -327,22 +356,28 @@ test('real Web Locks deduplicate each renewal separately across Who’s Nearby a
       'the losing tab should observe the later marker’s cross-window claim');
     assert.deepEqual(replayResults, [[false, false], [false, false]],
       'replaying either marker from either tab must remain deduplicated');
-    assert.equal(finalState.events.length, 2,
+    // Each tab owns exactly one event key, and each marker is emitted by exactly one
+    // tab, so per-tab collections total two events without double-counting a
+    // replicated key that has already propagated into the other tab's cache.
+    assert.equal(perTabEvents.flat().length, 2,
       'each distinct renewal should produce exactly one confirmation event');
     const expectedEvents = [
       { name: 'filter_renewal_confirmed', data: { location: marker.location } },
       { name: 'filter_renewal_confirmed', data: { location: secondMarker.location } },
     ].sort((left, right) => left.data.location.localeCompare(right.data.location));
+    const observedEvents = perTabEvents.flat()
+      .sort((left, right) => left.data.location.localeCompare(right.data.location));
     assert.deepEqual(
-      [...finalState.events].sort((left, right) => left.data.location.localeCompare(right.data.location)),
+      observedEvents,
       expectedEvents,
       'both event payloads should contain only their approved non-identifying location',
     );
-    assert.ok(finalState.events.every((event) => Object.keys(event.data).length === 1 &&
+    assert.ok(observedEvents.every((event) => Object.keys(event.data).length === 1 &&
       typeof event.data.location === 'string'));
-    assert.equal(finalState.claimKeys.length, 2, 'the two markers should have separate persistent claims');
-    assert.equal(finalState.accountIdStored, false, 'the account identifier must not be stored in the claim or event');
-    assert.equal(finalState.paymentMarkerStored, false,
+    assert.ok(storedClaimKeys !== null, 'the browser must expose the IndexedDB claim store');
+    assert.equal(storedClaimKeys.length, 2, 'the two markers should have separate persistent claims');
+    assert.equal(accountIdStored, false, 'the account identifier must not be stored in the claim or event');
+    assert.equal(paymentMarkerStored, false,
       'expiry markers must not be stored in analytics event data or dedup claims');
   } catch (error) {
     const context = [

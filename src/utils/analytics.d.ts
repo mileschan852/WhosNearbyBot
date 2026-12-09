@@ -29,4 +29,5 @@ export function createFilterRenewalConfirmationReporter(
 export function createSharedRenewalClaim(options?: {
   locks?: SharedLockManager;
   storage?: SharedStorage;
+  indexedDb?: IDBFactory | null;
 }): RenewalClaim;
