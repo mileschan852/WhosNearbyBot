@@ -8,6 +8,26 @@ minor versions may include UI behaviour changes.
 
 ---
 
+## [Unreleased] — performance pass
+
+No visible change: same screens, same data, fewer requests.
+
+### Performance
+
+- `fetchUsersData` keeps one in-flight `/api/nearby` per payload shape. Start-up,
+  the following precise-location fix, a visibility change, a wheel win and the
+  invisibility-expiry restore all asked for a refresh in the same tick, and each
+  fired its own request: the same payload was fetched 2–4 times per launch.
+- The flying-message feed poll moved from 2s to 5s. The route returns only
+  messages from the last 12 seconds, so the tighter loop re-read the same rows;
+  5s removes 60% of that steady-state traffic with no visible difference.
+
+### Added
+
+- `test/client-request-efficiency.test.mjs` pins both behaviours.
+
+---
+
 ## [1.5.0] — 2026-12-09
 
 Credential audit and documentation standardisation. No product behaviour change:
