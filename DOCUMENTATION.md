@@ -2,11 +2,8 @@
 
 Single source of truth for this repository. It replaces `README.md`,
 `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md` and every file that used to
-live under `docs/`; those have been merged here and removed. Code stays in its
-own files; only documentation is consolidated.
-
-`docs/screenshots/` remains only because it holds image assets referenced from
-this file. It contains no prose.
+live under `docs/`; those have been merged here and removed, whitespace aside.
+Code stays in its own files; only documentation is consolidated.
 
 Last consolidated: 2026-12-10, source `main` at `db31cd2`.
 
@@ -21,10 +18,10 @@ backend.
 | Thing | Where |
 | --- | --- |
 | Production (canonical and only) | https://mileschan852.github.io/WhosNearbyBot/ |
-| Backend | [`dating-app-backend`](https://github.com/mileschan852/dating-app-backend) (private): Cloudflare Worker + Supabase |
-| HKMO Date shell | [`HKMODate`](https://github.com/mileschan852/HKMODate): launch page that loads this build |
+| Backend | `dating-app-backend` (private): Cloudflare Worker + Supabase |
+| HKMO Date shell | `HKMODate`: launch page that loads this build |
 | Worker host | https://whosnearbybot.mileschan852.workers.dev |
-| Worker health | `GET /api/health` → `{"ok":true,"version":"rls-hardened-1.2"}` |
+| Worker health | `GET /api/health` returns ok true, version rls-hardened-1.2 |
 | Supabase project | `uslxmetypzqnuutbgbkl` (WhosNearby, ap-southeast-2) |
 
 This repository is the GUI only. It holds no credentials, no database rules and
@@ -84,25 +81,14 @@ decides an entitlement; it renders what the Worker returns.
 │   ├── index.css
 │   ├── assets/                 Star-menu app icons
 │   ├── components/             ErrorBoundary, MapView, PaymentReviewPanel
-│   ├── config/
-│   │   ├── entries.ts          Entry config schema + resolution
-│   │   ├── app-modules.js      Module toggles
-│   │   ├── star-menu.js        Star menu item schema
-│   │   └── resolve-app-entry.js
-│   ├── modules/
-│   │   ├── status-bar/         The thin bar under the header
-│   │   ├── nearby-grid/        Grid + daily swipe
-│   │   ├── map/                Map view and activity copy
-│   │   ├── grid-filter/        Filter button shell
-│   │   ├── navigation/         Bottom navigation
-│   │   ├── star-menu/          Wheel of fortune panel
-│   │   ├── profile-completion/ Profile form
-│   │   ├── flying-message/     Flying message composer
-│   │   └── wallet/             TON Connect wallet
+│   ├── config/                 Entry schema, module toggles, star menu, resolution
+│   ├── modules/                status-bar, nearby-grid, map, grid-filter,
+│   │                           navigation, star-menu, profile-completion,
+│   │                           flying-message, wallet
 │   └── utils/                  Pure helpers (filters, storage, entitlements)
 ├── scripts/                    Build artefacts, publish guard, benchmarks
 ├── test/                       node:test suites (*.test.mjs)
-├── docs/screenshots/           Illustrative UI images used by this file
+├── DOCUMENTATION.md            This file
 └── publish-target.json         Which repository/branch a publish may target
 ```
 
@@ -110,36 +96,15 @@ decides an entitlement; it renders what the Worker returns.
 
 ## 5. Architecture
 
-```
-┌──────────────────────────┐        ┌──────────────────────────┐
-│  WhosNearbyBot           │        │  HKMODate                │
-│  React GUI (this repo)   │        │  Launch shell            │
-│  · components, filters   │        │  · docs/index.html       │
-│  · config.json entries   │        │  · docs/config.json      │
-│  · GitHub Pages          │        │  · GitHub Pages          │
-└───────────┬──────────────┘        └───────────┬──────────────┘
-            │  loads the shared build           │ loads the shared build
-            └──────────────┬────────────────────┘
-                           ▼
-             ┌────────────────────────────┐
-             │  dating-app-backend        │
-             │  Cloudflare Worker         │
-             │  · auth (initData HMAC)    │
-             │  · payments / Telegram API │
-             │  · admin authorization     │
-             └─────────────┬──────────────┘
-                           ▼
-             ┌────────────────────────────┐
-             │  Supabase (Postgres)       │
-             │  profiles, app_settings,   │
-             │  app_roles, spin_*, …      │
-             │  RLS + security-definer    │
-             └────────────────────────────┘
-```
-
 The GUI holds no service credential. Every read and write that needs one goes
 through the Worker, which authenticates the caller from
 `Telegram.WebApp.initData` before touching Supabase with its service-role key.
+
+```
+WhosNearbyBot (Pages) ─┐
+                       ├─► dating-app-backend (Worker) ─► Supabase
+HKMODate (Pages shell) ┘
+```
 
 HKMODate does not contain a second copy of the React app. It is a launch page
 plus its own `config.json`, and it loads the build published by this repository.
@@ -158,8 +123,8 @@ Shared interface changes are therefore made here, once.
    profile, and returns the caller's own profile, role, global VIP expiry,
    pending reward notices, `telegramPremium`, and the admin-editable
    destinations.
-5. The app requests location, saves it, then loads `/api/nearby`, `/api/spin/state`
-   and the rest of the screen data.
+5. The app requests location, saves it, then loads `/api/nearby`,
+   `/api/spin/state` and the rest of the screen data.
 6. A 12-second watchdog in `index.html` replaces the loading screen with an
    explicit error if the bundle never mounts.
 
@@ -198,8 +163,8 @@ rendering half an app.
   namespaced keys; the user id is cached so a returning user paints instantly.
 
 The server is the only authority for entitlements.
-`src/utils/access-entitlements.js` computes what the UI *shows*; the Worker
-independently decides what is *allowed*.
+`src/utils/access-entitlements.js` computes what the UI shows; the Worker
+independently decides what is allowed.
 
 ### Filter semantics
 
@@ -210,33 +175,33 @@ pills and the map. Two rules matter:
   will play either part.
 - **VT/VB** mean "Top or Versatile" / "Bottom or Versatile".
 
-The role filter has no separate "Off" value. The unfiltered state *is* the Slut
+The role filter has no separate "Off" value. The unfiltered state is the Slut
 role, so the single role button reads **Slut(off)** when no filter is applied,
 and cycling past Side clears the filter. `matchesRoleFilter` still accepts
-`null`, `''` and legacy `'Off'` values so stored preferences from older clients
+`null`, empty and legacy `Off` values so stored preferences from older clients
 keep working.
 
 ### Trust boundaries
 
 | Boundary | Rule |
 | --- | --- |
-| Browser → Worker | Every state-changing call carries `initData`; the Worker verifies the HMAC before reading the body's intent. |
-| Worker → Supabase | Service-role key, server-side only. Contains SECURITY DEFINER functions that enforce product rules (spin odds, giveaway eligibility) in SQL. |
-| Browser → Telegram | Only `openTelegramLink` / `openInvoice` / `openLink`. The GUI never calls the Bot API. |
-| Public files | `public/config.json` and everything in `src/` is visible to every user. No secrets, no prices, no rules. |
+| Browser → Worker | Every state-changing call carries `initData`; the Worker verifies the HMAC before reading the body's intent |
+| Worker → Supabase | Service-role key, server-side only. SECURITY DEFINER functions enforce product rules (spin odds, giveaway eligibility) in SQL |
+| Browser → Telegram | Only `openTelegramLink` / `openInvoice` / `openLink`. The GUI never calls the Bot API |
+| Public files | `public/config.json` and everything in `src/` is visible to every user. No secrets, no prices, no rules |
 
-Anything a client could lie about must be re-checked server-side. Two examples
-that follow this rule: a spin's prize is chosen in SQL, and a giveaway's
-eligibility is enforced by a database trigger, not by the button that started it.
+Anything a client could lie about must be re-checked server-side: a spin's prize
+is chosen in SQL, and a giveaway's eligibility is enforced by a database
+trigger, not by the button that started it.
 
 ### Rendering and performance
 
-- The map and the swipe deck are **lazy-loaded** so the grid paints first.
+- The map and the swipe deck are lazy-loaded so the grid paints first.
 - `index.html` starts the config fetch before the bundle parses, removing one
   round trip from first paint.
-- The app is one bundle plus code-split map/wallet/profile chunks; there is no
-  server-side rendering because the Mini App is always a logged-in SPA.
-- `scripts/benchmark-mobile-startup.mjs` records the startup budget (section 12).
+- One bundle plus code-split map/wallet/profile chunks; no server-side
+  rendering, because the Mini App is always a logged-in SPA.
+- `scripts/benchmark-mobile-startup.mjs` records the startup budget (section 17).
 
 ### Shared build artefacts
 
@@ -268,8 +233,8 @@ the client only renders the block screen.
 A fixed header (label, language globe, admin gear for admins) and a status bar
 sit above one of three discovery views; a five-slot bottom navigation sits below.
 
-- **Status bar** — read-only, directly under the header: 🎟 tickets, 🟢 online,
-  💎 Gram balance, and the tier badge on the right. There are no buttons in it.
+- **Status bar** — read-only, directly under the header: tickets, online,
+  Gram balance, and the tier badge on the right. There are no buttons in it.
 - **Grid** (`view === 'grid'`) — card grid of nearby people. Each card shows
   derived age, rounded distance, activity and interests, plus a green online dot
   when the profile was seen within 15 minutes. Exact coordinates are never sent
@@ -288,20 +253,20 @@ sit above one of three discovery views; a five-slot bottom navigation sits below
 
 | Surface | What it does |
 | --- | --- |
-| **Profile form** | Birth date, identity, measurements, preferences, mode. Section order and identity lock come from `config.json`. |
-| **Profile card** | Full details of one person, with actions: open Telegram chat, send an interest, mark Known, private note. |
-| **Private note** | A note only the caller can see, stored in the browser under `whos_nearby_private_note_<viewerId>_<targetId>`; it never leaves the device. |
-| **Known** | One-time "we have met" request with karma. Dialogs cover yes/no, recommend / not recommend, retry and blocking. |
+| **Profile form** | Birth date, identity, measurements, preferences, mode. Section order and identity lock come from `config.json` |
+| **Profile card** | Full details of one person, with actions: open Telegram chat, send an interest, mark Known, private note |
+| **Private note** | A note only the caller can see, stored in the browser under `whos_nearby_private_note_<viewerId>_<targetId>`; it never leaves the device |
+| **Known** | One-time "we have met" request with karma. Dialogs cover yes/no, recommend / not recommend, retry and blocking |
 
 ### Paid and reward surfaces
 
 | Surface | What it does |
 | --- | --- |
-| **Star menu / wheel** | Fixed wheel entry plus up to three configured external app actions. A spin costs 100 Stars or 1 TON. |
-| **Payment review** | Shows a Stars or TON payment awaiting confirmation and polls until the grant lands. |
-| **Wallet** | TON Connect wallet. Its live Gram balance appears in the status bar. |
-| **Filter paywall** | Paid filters unlock via subscription, VIP, or a wheel prize. |
-| **Privacy controls** | Hide age or go invisible, each with an expiry; both are paid. |
+| **Star menu / wheel** | Fixed wheel entry plus up to three configured external app actions. A spin costs 100 Stars or 1 TON |
+| **Payment review** | Shows a Stars or TON payment awaiting confirmation and polls until the grant lands |
+| **Wallet** | TON Connect wallet. Its live Gram balance appears in the status bar |
+| **Filter paywall** | Paid filters unlock via subscription, VIP, or a wheel prize |
+| **Privacy controls** | Hide age or go invisible, each with an expiry; both are paid |
 
 Every entitlement above is decided by the Worker and only rendered here. The
 client never grants access to itself.
@@ -310,9 +275,9 @@ client never grants access to itself.
 
 | Surface | What it does |
 | --- | --- |
-| **Flying messages** | Short paid messages that scroll across every screen. Wheel wins are announced this way too. |
-| **Language picker** | English, 简体中文, 繁體中文, 日本語, 한국어, Русский. A manual choice is stored and outranks the Telegram locale. |
-| **Help overlay** | Per-screen explainer opened by the help button. |
+| **Flying messages** | Short paid messages that scroll across every screen. Wheel wins are announced this way too |
+| **Language picker** | English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Russian. A manual choice is stored and outranks the Telegram locale |
+| **Help overlay** | Per-screen explainer opened by the help button |
 
 ### Wheel of fortune and status bar detail
 
@@ -325,10 +290,10 @@ printed in the app.
 
 Status bar counters:
 
-- **🎟 Tickets** — spendable spins, the same number the wheel shows.
-- **🟢 Online** — how many profiles are showing the green dot in the caller's grid
+- **Tickets** — spendable spins, the same number the wheel shows.
+- **Online** — how many profiles are showing the green dot in the caller's grid
   right now, i.e. seen within the last 15 minutes.
-- **💎 Gram** — the connected wallet's live on-chain balance, rounded to two
+- **Gram** — the connected wallet's live on-chain balance, rounded to two
   decimals, read from the public TonAPI account endpoint. With no wallet it shows
   a dash rather than a zero.
 - **Tier badge** — `VIP` (admin reads as VIP), `Unlocked` for a paid or
@@ -415,18 +380,18 @@ The GUI ships **no secrets** and reads no provider credentials.
 
 | Variable | Where | Purpose |
 | --- | --- | --- |
-| `PAYMENT_WORKER_URL` (code constant) | `src/App.tsx` | Base URL of the Worker. Deliberately a reviewed constant rather than an env var. |
-| `CHROMIUM_PATH` | shell | Browser binary for `*.browser.test.mjs`. Defaults to `chromium` on `PATH`. |
-| `CI` | shell | Set by GitHub Actions. |
-| `PAGES_URL` | deploy script | `scripts/check-published-pages-assets.mjs` fetches the deployed site afterwards. |
-| `GITHUB_REPOSITORY`, `GITHUB_REF` | deploy script | The publish-target guard; set by Actions. |
-| `GITHUB_STEP_SUMMARY` | deploy script | Where the HKMO Date asset check appends its result table. |
+| `PAYMENT_WORKER_URL` (code constant) | `src/App.tsx` | Base URL of the Worker. Deliberately a reviewed constant rather than an env var |
+| `CHROMIUM_PATH` | shell | Browser binary for `*.browser.test.mjs`. Defaults to `chromium` on `PATH` |
+| `CI` | shell | Set by GitHub Actions |
+| `PAGES_URL` | deploy script | `scripts/check-published-pages-assets.mjs` fetches the deployed site afterwards |
+| `GITHUB_REPOSITORY`, `GITHUB_REF` | deploy script | The publish-target guard; set by Actions |
+| `GITHUB_STEP_SUMMARY` | deploy script | Where the HKMO Date asset check appends its result table |
 
 `WHOS_NEARBY_GUI_REPO_PATH` is **not** read here; it belongs to
 `dating-app-backend`, whose admin tests read this repo's `public/config.json`.
 
 See `.env.example`, which lists exactly these names. The Worker's own secrets
-live in Cloudflare Worker secrets; see section 11.
+live in Cloudflare Worker secrets; see section 12.
 
 ---
 
@@ -512,10 +477,10 @@ One row per Telegram account, keyed `tg_<telegram_id>`: `id`, `name`,
 `karma`, `created_at`, `profile_update_offer_at`,
 `profile_completion_skipped_after_reset`, `updated_at`.
 
-`last_seen` drives the online dot (seen ≤ 15 min). `created_at` matters beyond
-bookkeeping: a ticket giveaway records a reference instant and only accounts
-whose `created_at` is at or before it are eligible. Accounts created later are
-excluded by a database trigger, not just by the Worker.
+`last_seen` drives the online dot (seen within 15 min). `created_at` matters
+beyond bookkeeping: a ticket giveaway records a reference instant and only
+accounts whose `created_at` is at or before it are eligible. Accounts created
+later are excluded by a database trigger, not just by the Worker.
 
 ### Settings
 
@@ -570,7 +535,7 @@ disabled ids fail closed.
 | GUI need | Worker route | Tables |
 | --- | --- | --- |
 | Sign in / profile | `POST /api/auth` | `profiles`, `app_roles`, `app_settings`, `vip_grant_notices` |
-| Nearby grid & map | `POST /api/nearby` | `profiles` via `get_nearby_users()` |
+| Nearby grid and map | `POST /api/nearby` | `profiles` via `get_nearby_users()` |
 | Status bar counters | `POST /api/spin/state` | `spin_credits` |
 | Wheel | `POST /api/spin`, `/api/spin/purchase` | `spin_credits`, `spin_intents`, `spin_awards` |
 | Flying messages | `/api/messages*` | `flying_messages`, `flying_message_intents` |
@@ -591,13 +556,13 @@ session or `403` for a non-admin.
 
 | Item | Route | Writes |
 | --- | --- | --- |
-| Admin / VIP list | `POST /api/roles` (`action: list\|add\|remove`) | `app_roles` (+ `vip_grant_notices`, pinned channel notice) |
-| Payment review (read-only) | `POST /api/admin/payments` | — |
+| Admin / VIP list | `POST /api/roles` (list, add, remove) | `app_roles`, `vip_grant_notices`, pinned channel notice |
+| Payment review (read-only) | `POST /api/admin/payments` | none |
 | Flying message price | `POST /api/admin/flying-message-price` | `app_settings.flying_message_price` |
 | Party posting price | `POST /api/admin/map-party-price` | `app_settings.map_party_post_price_<instance>` |
 | Gift tickets | `POST /api/admin/spins` | `spin_credits`, `spin_giveaways`, `raffle_tickets` |
 | Gift update info | `POST /api/reset-all` | `profiles.dob`, `profile_update_offer_at` |
-| App settings (channel / chat / notify) | `POST /api/admin/settings` | `app_settings` |
+| App settings (channel, chat, notify) | `POST /api/admin/settings` | `app_settings` |
 | Admin edit (per user) | `POST /api/admin/profile` | `profiles` |
 | Reset profile (per user) | `POST /api/reset-profile` | `profiles.dob`, `profile_update_offer_at` |
 | Map activity reports | `POST /api/admin/map-activity-reports` | `map_activity_reports`, `map_activity_moderation_events` |
@@ -605,9 +570,9 @@ session or `403` for a non-admin.
 
 ### Gift tickets specifics
 
-Two inputs share one row: **tickets to give** (1–1000 per user) and **users**
-(0 or empty meaning every eligible user). There is no expiry choice — tickets
-never expire — and no login-window choice. Eligibility is: the account existed
+Two inputs share one row: **tickets to give** (1-1000 per user) and **users**
+(0 or empty meaning every eligible user). There is no expiry choice (tickets
+never expire) and no login-window choice. Eligibility is: the account existed
 before the giveaway. The Worker records `reference_at` and the database refuses
 any granted ticket for an account whose `profiles.created_at` is after it. The
 response reports `credited` and `skipped`.
@@ -618,26 +583,17 @@ and echoed in the app feed and every announcement destination.
 ### Grant notifications and pinning
 
 VIP grant, profile reset and ticket giveaway all post to the notify channel and
-pin the message there. The response carries:
-
-```json
-{
-  "delivered": true,
-  "pinned": false,
-  "channel": "@WhosNearby",
-  "messageId": 1234,
-  "pinError": "The bot could not pin the message (it needs pin rights in that channel)."
-}
-```
+pin the message there. The response carries `delivered`, `pinned`, `channel`,
+`messageId` and, on failure, a `pinError` explaining that pin rights are needed.
 
 A pin failure is reported, never fatal: the entitlement is already stored and
 the message is already visible. To fix it, give the bot administrator rights
-with *Pin messages* in that channel.
+with Pin messages in that channel.
 
 ### App settings validation
 
-The channel link and chat button target must be an `https://t.me/…` link; the
-notify channel must be `@name` or a `-100…` chat id. An empty value is refused.
+The channel link and chat button target must be an `https://t.me/` link; the
+notify channel must be `@name` or a `-100` chat id. An empty value is refused.
 Each field saves independently and takes effect on the next read; no redeploy is
 needed.
 
@@ -722,7 +678,7 @@ git push gui-publish main
 Verify the deployed bundle changed:
 
 ```bash
-curl -s https://mileschan852.github.io/WhosNearbyBot/ | grep -o 'assets/index-[^"]*\.js'
+curl -s https://mileschan852.github.io/WhosNearbyBot/ | grep -o 'assets/index-[^"]*'
 ```
 
 ### Deploy the Worker (backend repository)
@@ -745,13 +701,13 @@ psql "$DATABASE_URL" -c 'select version, name, applied_at from schema_migrations
 ```
 
 Through the Management API a migration is one POST to
-`/v1/projects/<ref>/database/query` with `{"query": "<sql>"}`. Each file is
-wrapped in `begin; … commit;`. To rehearse, replace the trailing `commit;` with
-`rollback;`. Every migration ends with `notify pgrst, 'reload schema';`.
+`/v1/projects/<ref>/database/query`. Each file is wrapped in begin/commit. To
+rehearse, replace the trailing `commit;` with `rollback;`. Every migration ends
+with `notify pgrst, 'reload schema';`.
 
 ### Verify a change is live
 
-1. **Health:** `curl .../api/health` returns `ok: true`.
+1. **Health:** `curl .../api/health` returns ok true.
 2. **Bundle:** the deployed `index.html` references the new asset hash.
 3. **Behaviour:** open the Mini App from the bot, pull to refresh, check the screen.
 4. **Settings:** `curl '.../api/settings?bot=botB'` returns the three destinations.
@@ -781,14 +737,14 @@ wrapped in `begin; … commit;`. To rehearse, replace the trailing `commit;` wit
 | Blank grid with no error | Location permission refused, or `dob` missing. Both are explicit screens |
 | Admin menu missing | The caller's role is not `admin` in `app_roles` |
 | Payments say "access is still updating" | The payment webhook has not arrived; refresh, the grant is idempotent |
-| Pushed and the guard refused it | Wrong repository/branch, or not explicitly `gui-publish main` |
+| Pushed and the guard refused it | Wrong repository or branch, or not explicitly `gui-publish main` |
 | Browser tests all skip | Install Chromium or set `CHROMIUM_PATH` |
 | Build fails on `tsc -b` | Node must be 20.19+ |
 | Pages deploy succeeded but assets 404 | Re-run the workflow with `workflow_dispatch`; GitHub's Pages API occasionally fails to resolve the artefact it just uploaded |
-| Every request fails | `POST /api/auth` is the canary: a `400` means the Worker is up, `5xx` means it is failing |
+| Every request fails | `POST /api/auth` is the canary: a 400 means the Worker is up, a 5xx means it is failing |
 | Sign-in says "Telegram sign-in could not be verified" | Wrong bot for the `bot` field, stale `auth_date`, or a token mismatch |
 | Admin actions return 403 | No `admin` row in `app_roles`, or it was just removed |
-| Grant posted but not pinned | The bot is not an administrator with *Pin messages* |
+| Grant posted but not pinned | The bot is not an administrator with Pin messages |
 | Ticket giveaway says "0 users received" | Reference instant is now and every account was created after it; check the DB clock |
 | `notify pgrst: schema cache` errors after a migration | `NOTIFY pgrst, 'reload schema';` again, or restart PostgREST |
 
@@ -817,8 +773,8 @@ Concrete improvements, each pointing at code that exists.
 
 **P1 — correctness and money**
 
-1. `App.tsx` is ~7,600 lines in one component. Extract in the order the file is
-   already organised: admin menu, profile card, filter panel, then a
+1. `App.tsx` is about 7,600 lines in one component. Extract in the order the file
+   is already organised: admin menu, profile card, filter panel, then a
    `useSession()` hook. Measure: `wc -l src/App.tsx` under 3,000.
 2. Client-side filtering over the whole nearby set. Push the enabled filter into
    `get_nearby_users` as parameters; keep the client pass for rendering.
@@ -826,15 +782,15 @@ Concrete improvements, each pointing at code that exists.
    load-bearing. Add an integration test that inserts a granted ticket for a
    profile created after `reference_at` and asserts the trigger raises.
 4. Settings reads happen on every sign-in and every grant. Memoise per
-   `(env, instance)` for the isolate lifetime, accepting ~60 s of staleness.
+   `(env, instance)` for the isolate lifetime, accepting about 60 s of staleness.
 
 **P2 — performance**
 
 5. The status bar re-renders on every `uiClock` tick. Compute the online count in
    a `useMemo` keyed on `discoveryProfiles` only.
 6. `NearbyMapModule` is a separate chunk but imported at module scope, so it is
-   fetched on first paint. `React.lazy` it behind `view === 'map'`.
-7. Marker clustering rebuilds on every poll. Diff by `id` and only add/remove
+   fetched on first paint. Lazy-load it behind `view === 'map'`.
+7. Marker clustering rebuilds on every poll. Diff by `id` and only add or remove
    changed markers.
 
 **P3 — developer experience**
@@ -843,8 +799,8 @@ Concrete improvements, each pointing at code that exists.
    as components are extracted.
 9. Styling is inline everywhere. Introduce CSS custom properties for the palette;
    leave layout inline.
-10. The startup budget is documented but not enforced. Fail CI when TTI grows
-    more than 20% over baseline.
+10. The startup budget is documented but not enforced. Fail CI when time to
+    interactive grows more than 20% over baseline.
 
 **Deliberately not doing:** a state library, server-side rendering, replacing
 Leaflet.
@@ -858,19 +814,19 @@ GitHub Pages routes. This is a repeatable mobile-Chromium emulation, not a
 physical Telegram client test (no Android emulator or iOS simulator is
 available in the build environment).
 
-Each run used a fresh Chromium profile, disabled cache, a 402 × 874 viewport at
-DSF 2, 4× CPU throttling, and a 400 ms RTT / 500 Kbps down profile. The Telegram
+Each run used a fresh Chromium profile, disabled cache, a 402 x 874 viewport at
+DSF 2, 4x CPU throttling, and a 400 ms RTT / 500 Kbps down profile. The Telegram
 SDK was mocked and Worker calls carried 400 ms latency.
 
 | Configuration | App mounted | First paint | First visible tile | Wallet JS request |
 | --- | ---: | ---: | ---: | ---: |
-| Who's Nearby (`nearby`) | 3.70 s | 0.99 s | **5.04 s** | 6.62 s (done 8.95 s) |
-| HKMO Date | 3.56 s | 0.91 s | **5.09 s** | 6.80 s (done 9.15 s) |
+| Who's Nearby (`nearby`) | 3.70 s | 0.99 s | 5.04 s | 6.62 s (done 8.95 s) |
+| HKMO Date | 3.56 s | 0.91 s | 5.09 s | 6.80 s (done 9.15 s) |
 
-Published Pages, same day: Who's Nearby tile at **5.40 s**, HKMO shell at
-**6.05 s** — about 2.20 s (29%) and 1.89 s (24%) earlier than the preceding live
-baseline. No admin, map or profile-setup chunk is requested on the initial path;
-the wallet chunk begins after the grid is usable.
+Published Pages, same day: Who's Nearby tile at 5.40 s, HKMO shell at 6.05 s,
+about 2.20 s (29%) and 1.89 s (24%) earlier than the preceding live baseline.
+No admin, map or profile-setup chunk is requested on the initial path; the
+wallet chunk begins after the grid is usable.
 
 Run it yourself:
 
@@ -886,18 +842,19 @@ Physical Telegram Android/iOS startup remains unverified.
 
 ## 18. History
 
-- **2026-12-10** — documentation consolidated into this file; Vercel mirror and
-  its environment variables removed; GitHub Pages is the only host.
+- **2026-12-10** — documentation consolidated into this file; orphaned
+  illustrative screenshots removed; Vercel mirror and its environment variables
+  removed; GitHub Pages is the only host.
 - **2026-12-09** — owner-requested release: online count replaces stars-spent and
   total users in the status bar; ticket giver with a recipient box (0 = all, no
-  expiry, SQL cutoff excluding later accounts); admin-editable channel/chat/notify;
-  single "Slut(off)" role button; bot post + pin notice on VIP/gift/reset.
-  Migration 061 applied. 249 GUI tests, 197 backend tests.
+  expiry, SQL cutoff excluding later accounts); admin-editable
+  channel/chat/notify; single role button; bot post and pin notice on VIP, gift
+  and reset. Migration 061 applied. 249 GUI tests, 197 backend tests.
 - **2026-11-24** — Known and Karma released (migration 051, Worker `19987bb`,
   GUI `b6f4ae5`).
 - **2026-11-23** — worker release `1ff94ab` removed the retired gender-change
   endpoints; migration 049 applied and recorded.
 - **2026-11-20** — production audit: map refresh stale-callback fix, HKMO TonFlip
   URL correction, bundle 506.27 kB above Vite's advisory threshold (deferred),
-  daily swipe/config-defined fields/analytics identified as not shipped.
+  daily swipe and config-defined fields and analytics identified as not shipped.
 - **2026-11-11** — spin wheel replaced the monthly raffle; admin gifting reworked.
