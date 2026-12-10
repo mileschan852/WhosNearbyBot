@@ -20,16 +20,17 @@ repository contains a value.
 | Provider | Credential | Scope | Used by Who's Nearby for |
 | --- | --- | --- | --- |
 | GitHub | `GITHUB_TOKEN` (classic PAT, `mileschan852`) | account, all repos | push, Pages deploy, releases |
-| Vercel | `VERCEL_TOKEN` | account / team `RIFADj2UV8xbYn1yGI4XxFxW` | the `whosnearbybot` mirror project |
 | Supabase | `SUPABASE_ACCESS_TOKEN` (org token) | org, management API | migrations, project config |
-| Supabase | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | **project** `uslxmetypzqnuutbgbkl` | Worker runtime |
+| Supabase | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY` | **project** `uslxmetypzqnuutbgbkl` | Worker runtime |
 | Cloudflare | `CLOUDFLARE_API_TOKEN` | account | Worker deploy (`dating-app-backend` CI) |
 | Telegram | `HKMODATE_BOT_TOKEN`, `WHOSNEARBY_BOT_TOKEN` | **one bot each** | Bot API, webhook |
 
-Account-level tokens are skeleton keys: one leaked `VERCEL_TOKEN` reaches every
-Vercel project on the account, one leaked PAT reaches every repo. The Supabase
-`anon`/`service_role` keys and the Cloudflare D1/R2 bindings are project-scoped
-and cannot reach another project.
+Account-level tokens are skeleton keys: one leaked PAT reaches every repo. The
+Supabase `anon`/`service_role` keys and the Cloudflare D1/R2 bindings are
+project-scoped and cannot reach another project.
+
+There is **no Vercel credential** in this project. The GUI is hosted on GitHub
+Pages only; the Vercel project that mirrored it was deleted on 2026-12-10.
 
 ---
 
@@ -37,7 +38,6 @@ and cannot reach another project.
 
 | Credential | Stored in | Read by |
 | --- | --- | --- |
-| `VERCEL_TOKEN` | Vercel account settings / deploy CLI environment | `vercel` CLI only, never the build |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions repository secrets on `dating-app-backend` | `deploy-worker-production.yml` |
 | `SUPABASE_SERVICE_KEY` | Cloudflare Worker secret on `whosnearbybot` | `worker.js` (`serviceKey()`) |
 | `SUPABASE_URL` | Cloudflare Worker secret | `worker.js` |
@@ -48,7 +48,8 @@ and cannot reach another project.
 
 **The GUI repository (`WhosNearbyBot`) holds no credential at all.** It reads no
 `import.meta.env` or `process.env` key that carries a secret; the Worker base URL
-is a reviewed code constant. Anything in `public/` or `src/` is public.
+is a reviewed code constant. Anything in `public/` or `src/` is public, and the
+Pages deploy uses the workflow's own `GITHUB_TOKEN`.
 
 `.env.example` and `.dev.vars.example` list **names only**, with empty values.
 
@@ -73,13 +74,11 @@ Specifically verified clean:
 
 ### Names normalised
 
-`dating-app-backend` previously accepted three interchangeable names for the
-Supabase server key. The canonical name is now stated explicitly and the
-alternatives are documented rather than left implicit:
-
-| Canonical name | Accepted alias | Removed as a third name |
-| --- | --- | --- |
-| `SUPABASE_SERVICE_KEY` | `SUPABASE_SERVICE_ROLE_KEY` | (unchanged — all three still read) |
+`dating-app-backend` previously accepted two interchangeable names for the
+Supabase server key. `SUPABASE_SERVICE_KEY` is now the only one the code reads;
+`SUPABASE_SERVICE_ROLE_KEY` was dropped from the Worker and from the code on
+2026-12-09, after a `service_role`-only table read was proven to work through the
+surviving name.
 
 The bot token names were already normalised: `HKMODATE_BOT_TOKEN` and
 `WHOSNEARBY_BOT_TOKEN` take priority, with `BOT_A_TOKEN` / `BOT_B_TOKEN` and the
@@ -102,18 +101,11 @@ scripts actually read (`PAGES_URL`, `GITHUB_REPOSITORY`, `GITHUB_REF`,
 
 ### Vercel environment variables
 
-The Vercel project `whosnearbybot` is a static Vite build. It needs **no
-environment variables**: the only build-time value is the Worker URL, which is
-a code constant, and the GUI holds no secrets. If any environment variable is
-present on that project it is unused by the code in this repository.
-
-> **Status of the live Vercel audit:** the Vercel API token was not available in
-> the environment where this change was made, so the production/preview/
-> development env sets could not be listed or pruned directly. The code-side
-> finding is definitive — this repository reads no Vercel env var — so any entry
-> on that project is dead and safe to delete. Prune it with
-> `vercel env ls` / `vercel env rm <name> <env>` using the shared
-> `VERCEL_TOKEN`. This is recorded again in the CHANGELOG.
+The Vercel project `whosnearbybot` was a static Vite build that needed **no
+environment variables**; every entry it carried was dead. All 16 keys were
+removed on 2026-12-09, the genuinely unused ones were deleted from the Worker
+too, and the project itself was deleted on 2026-12-10. There is nothing left to
+prune.
 
 ---
 

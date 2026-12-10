@@ -8,9 +8,22 @@ minor versions may include UI behaviour changes.
 
 ---
 
-## [Unreleased] — performance pass
+## [Unreleased]
 
-No visible change: same screens, same data, fewer requests.
+### Removed
+
+- **The Vercel deployment.** The `whosnearbybot` Vercel project was a second
+  copy of the same static build: it served the identical bundle from a second
+  host, carried no environment variables, and was never the URL Telegram or
+  HKMO Date launches. `vercel.json` is deleted, the project is deleted, and
+  GitHub Pages is the only deployment. README, the runbook and the credential
+  model no longer describe a mirror.
+
+### Changed
+
+- Status bar order is now **online → tickets → Gram**, ahead of the tier badge.
+  It was tickets → online → Gram. Only the tile order changed; values, labels and
+  styling are untouched.
 
 ### Performance
 
@@ -21,10 +34,17 @@ No visible change: same screens, same data, fewer requests.
 - The flying-message feed poll moved from 2s to 5s. The route returns only
   messages from the last 12 seconds, so the tighter loop re-read the same rows;
   5s removes 60% of that steady-state traffic with no visible difference.
+- `localStorage` was not a safe place for the shared renewal claim: two tabs
+  could both read their own stale `null` and both emit. The claim's
+  check-and-set now runs inside one IndexedDB read-write transaction, which is
+  serialised by the browser and sees committed writes, with a fail-closed
+  fallback. This fixed duplicate conversion events in production, not just a
+  flaky test.
 
 ### Added
 
-- `test/client-request-efficiency.test.mjs` pins both behaviours.
+- `test/client-request-efficiency.test.mjs` pins the request-efficiency work.
+- `test/analytics-renewal-dedup.browser.test.mjs` covers the IndexedDB claim.
 
 ---
 
@@ -92,10 +112,10 @@ WolfKeep and MilesHighClub repositories.
 
 ### Added
 
-- **Online count in the status bar**, directly after the spins entry: how many
-  profiles are showing the green dot right now, i.e. seen in the last 15
-  minutes. Shared helper `countOnlineUsers` so the bar and the grid cannot
-  disagree. (`src/utils/status-bar.ts`)
+- **Online count in the status bar** — how many profiles are showing the green
+  dot right now, i.e. seen in the last 15 minutes. Shared helper
+  `countOnlineUsers` so the bar and the grid cannot disagree.
+  (`src/utils/status-bar.ts`)
 - **`Slut(off)` label** for the role filter when no role is applied; cycling past
   Side clears the filter. Legacy `'Off'` values in stored preferences still
   parse. (`src/App.tsx`)
@@ -125,7 +145,8 @@ WolfKeep and MilesHighClub repositories.
 
 ### Changed
 
-- Status bar order is now tickets → online → Gram → tier.
+- Status bar order is tickets → online → Gram → tier. (Since reordered, see
+  Unreleased.)
 - The gift dialog is titled "Gift tickets" and sends `{chances, limit}`; it no
   longer sends `duration`, `audience` or `window`.
 - `profile_status_bar` no longer computes `starsSpent` (signature unchanged, so a
@@ -158,5 +179,4 @@ WolfKeep and MilesHighClub repositories.
 ### Changed
 
 - The monthly raffle was replaced by the wheel of fortune. `StarMenuWheelModule`
-  keeps the rail and swaps the ticket item for the wheel.
-
+  keeps the rail and swaps the ticket item for a wheel.
