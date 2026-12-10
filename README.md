@@ -3,8 +3,7 @@
 The Telegram Mini App interface for **Who's Nearby** and the **HKMO Date** launch
 shell. One React application, two entry configurations, one shared backend.
 
-- **Production (canonical):** <https://mileschan852.github.io/WhosNearbyBot/>
-- **Production (Vercel mirror):** <https://project-wrqg7.vercel.app>
+- **Production (canonical and only):** <https://mileschan852.github.io/WhosNearbyBot/>
 - **Backend:** [`dating-app-backend`](https://github.com/mileschan852/dating-app-backend) (private) — Cloudflare Worker + Supabase
 - **HKMO Date shell:** [`HKMODate`](https://github.com/mileschan852/HKMODate) — launch page that loads this build
 
@@ -19,7 +18,7 @@ must therefore be treated as public.
 | Area | What it is |
 | --- | --- |
 | Discovery grid | Cards of people nearby, each with a green "online" dot when seen in the last 15 minutes |
-| Status bar | Under the header: tickets, then **users online** (the green dots in the grid right now), then the wallet's Gram balance, and the caller's tier |
+| Status bar | Under the header: **users online**, then tickets, then the wallet's Gram balance, and the caller's tier |
 | Map | Leaflet map with party and cruising-spot pins plus activity reports |
 | Daily swipe | One-at-a-time card deck over the same nearby pool |
 | Filters | Gender, age, height, role, safety, playstyle, location, group size, M2M preference matching |
@@ -46,7 +45,7 @@ decides an entitlement; it renders what the Worker returns.
 | Wallet | `@tonconnect/ui-react` 3 |
 | Tests | `node --test` (unit, contract and real-Chromium browser suites) |
 | Lint | oxlint |
-| Hosting | GitHub Pages (canonical), Vercel (mirror) |
+| Hosting | GitHub Pages (the only host) |
 
 ---
 
@@ -84,7 +83,6 @@ decides an entitlement; it renders what the Worker returns.
 ├── scripts/                    Build artefacts, publish guard, benchmarks
 ├── test/                       node:test suites (*.test.mjs)
 ├── docs/                       This documentation
-├── vercel.json                 Vercel mirror config
 └── publish-target.json         Which repository/branch a publish may target
 ```
 
@@ -152,18 +150,16 @@ The suite mixes three kinds of test:
    (`*.browser.test.mjs`). These are the slow ones and they skip when no
    Chromium is installed.
 
-Last known run: **249 tests, 249 pass, 0 fail.**
+Last known run: **252 tests, 252 pass, 0 fail.**
 
 ---
 
 ## Deploy
 
-### GitHub Pages (canonical)
-
 Pushing `main` triggers `.github/workflows/deploy.yml`, which verifies the
 publish target, installs, builds, runs the tests, checks the HKMO Date loader
-contract, deploys `dist/` to Pages, then re-fetches the deployed site to prove
-`index.html` and its hashed assets resolve.
+contract, deploys `dist/` to GitHub Pages, then re-fetches the deployed site to
+prove `index.html` and its hashed assets resolve.
 
 ```bash
 git push gui-publish main
@@ -172,12 +168,8 @@ git push gui-publish main
 The pre-push guard rejects an implicit main push, a mismatched repository, a
 deletion, or a non-fast-forward update.
 
-### Vercel (mirror)
-
-The `whosnearbybot` Vercel project builds `npm ci → npm run build → dist` from
-`vercel.json` and rewrites every path to `index.html` for client-side routing.
-It is a secondary mirror; GitHub Pages remains canonical and Telegram launch
-URLs point at Pages.
+There is no second host. GitHub Pages is what Telegram launches, what HKMO Date
+loads, and what the post-deploy checks read.
 
 ---
 
@@ -237,26 +229,11 @@ occasionally fails to resolve the artifact it just uploaded.
 
 | Task | Command / place |
 | --- | --- |
-| Deploy canonical | push `main`, or `git push gui-publish main` |
-| Deploy the mirror | `vercel --prod` with the shared `VERCEL_TOKEN` (project `whosnearbybot`) |
-| Rebuild a broken Pages deploy | Actions → "Deploy to GitHub Pages" → Run workflow |
+| Deploy | push `main`, or `git push gui-publish main` |
+| Rebuild a broken deploy | Actions → "Deploy to GitHub Pages" → Run workflow |
 | Typecheck only | `npx tsc -b` |
 | Bundle size sanity | `npm run build`, read the `dist/assets` table |
-| Roll back | revert the commit and push; Pages and Vercel both redeploy from `main` |
-
----
-
-## Tests
-
-| Suite | What it covers | Cost |
-| --- | --- | --- |
-| Unit | pure helpers in `src/utils/` | fast |
-| Contract | assertions against shipped source and compiled output | fast |
-| Browser | real Chromium against a mocked Worker, driving the app | slow, skipped without Chromium |
-
-Latest verified run: **249 tests, 249 pass, 0 fail, 0 skipped** (Node 20.20,
-Chromium present). `npm run lint` (oxlint) and `npm run build` (`tsc -b` +
-Vite) both pass.
+| Roll back | revert the commit and push; Pages redeploys from `main` |
 
 ---
 

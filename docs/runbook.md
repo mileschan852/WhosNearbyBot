@@ -7,17 +7,16 @@ Production endpoints:
 
 | Thing | Value |
 | --- | --- |
-| Canonical GUI | <https://mileschan852.github.io/WhosNearbyBot/> |
-| Vercel mirror | <https://project-wrqg7.vercel.app> |
+| GUI | <https://mileschan852.github.io/WhosNearbyBot/> |
 | Worker | <https://whosnearbybot.mileschan852.workers.dev> |
 | Worker health | `GET /api/health` → `{"ok":true,"version":"…"}` |
 | Supabase project | `uslxmetypzqnuutbgbkl` (WhosNearby, ap-southeast-2) |
 
 ---
 
-## Deploy the GUI (GitHub Pages)
+## Deploy the GUI
 
-Canonical path. Pushing `main` triggers the Pages workflow.
+Pushing `main` triggers the Pages workflow.
 
 ```bash
 git checkout main
@@ -42,26 +41,6 @@ Verify the deployed bundle changed:
 ```bash
 curl -s https://mileschan852.github.io/WhosNearbyBot/ | grep -o 'assets/index-[^"]*\.js'
 ```
-
----
-
-## Deploy the GUI (Vercel mirror)
-
-```bash
-npx vercel --prod --token "$SECRET_VERCEL_COM_PASSWORD" \
-  --scope team_eFoBsgWQYWkQOKK4gakDwmD9 --yes
-```
-
-Then check the deployment state:
-
-```bash
-curl -s -H "Authorization: Bearer $SECRET_VERCEL_COM_PASSWORD" \
-  "https://api.vercel.com/v6/deployments?projectId=whosnearbybot&teamId=team_eFoBsgWQYWkQOKK4gakDwmD9&limit=1" \
-  | jq '.deployments[0] | {uid, url, state, readyState}'
-```
-
-`readyState` must be `READY`. Anything else is a failed deploy and the previous
-deployment is still serving.
 
 ---
 
@@ -129,13 +108,6 @@ deployments, but a revert commit is the honest record:
 git revert --no-edit <sha> && git push gui-publish main
 ```
 
-**Vercel** — promote a previous deployment:
-
-```bash
-curl -X POST -H "Authorization: Bearer $SECRET_VERCEL_COM_PASSWORD" \
-  "https://api.vercel.com/v9/projects/whosnearbybot/rollback/<deploymentId>?teamId=team_eFoBsgWQYWkQOKK4gakDwmD9"
-```
-
 **Worker** — `npx wrangler rollback` restores the previous version.
 
 **Database** — migrations are forward-only. Write a new migration that reverses
@@ -188,11 +160,6 @@ Fix by granting pin rights, not by retrying the grant.
 
 The reload notification did not take. `NOTIFY pgrst, 'reload schema';` again, or
 restart the project's PostgREST from the Supabase dashboard.
-
-### Vercel build fails but Pages is fine
-
-The mirror uses `npm ci`, which requires `package-lock.json` to be in sync. If
-`npm install` was run locally, commit the updated lockfile.
 
 ---
 
