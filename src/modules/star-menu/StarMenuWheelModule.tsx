@@ -28,9 +28,8 @@ const externalAppIcons: Record<string, string> = {
   photify: photifyIcon,
 };
 
-// The wheel itself. Twelve equal slices, drawn from the same odds the server
-// enforces: one slice per prize/duration pair, plus the "no win" remainder
-// folded into the empty slices so the disc always reads as a full wheel.
+// One equal visual slice per prize/duration pair, plus a dedicated no-prize
+// slice. The server remains authoritative for the odds and the result.
 const SEGMENT_COLORS = [
   '#b45309', '#7c2d12', '#0f766e', '#155e75',
   '#4c1d95', '#831843', '#166534', '#7c2d12',
@@ -73,19 +72,22 @@ export default function StarMenuWheelModule({
     if (!open) setWheelOpen(false);
   }, [open]);
 
-  // The disc is static; only the rotation animates. A landing index is derived
-  // from the result so the pointer ends on the slice that actually won.
-  const segments = Math.max(1, odds.length);
+  // The landing slice is derived only from the result returned by the server.
+  // A no-prize result lands on the explicit final no-prize slice, never a random
+  // slice that could misleadingly look like a win.
+  const segments = Math.max(1, odds.length + 1);
   useEffect(() => {
     if (!lastResult) return;
-    const index = lastResult.prizeKey
+    const target = lastResult.prizeKey
       ? odds.findIndex((slice) =>
           slice.prize === lastResult.prizeKey &&
           slice.durationDays === lastResult.durationDays)
-      : -1;
-    const target = index >= 0 ? index : Math.floor(Math.random() * segments);
+      : odds.length;
+    // If the returned win no longer exists in the current odds, do not animate
+    // to a different result. The status text below still shows the server result.
+    if (target < 0) return;
     const sliceAngle = 360 / segments;
-    // Five full turns plus the offset that puts the chosen slice under the
+    // Five full turns plus the offset that puts the actual result under the
     // pointer at the top, minus half a slice so the pointer sits inside it.
     const landing = 360 * 5 + (360 - target * sliceAngle - sliceAngle / 2);
     setAnimating(true);
@@ -122,7 +124,10 @@ export default function StarMenuWheelModule({
       ctx.textAlign = 'right';
       ctx.fillStyle = '#f8fafc';
       ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
-      const label = segmentLabel(odds, index, copy).split('\n');
+      const labelText = segmentLabel(odds, index, copy);
+      const label = index >= odds.length
+        ? labelText.split(/\s+/)
+        : labelText.split('\n');
       label.forEach((line, lineIndex) => {
         ctx.fillText(line, radius - 12, lineIndex * 10 - (label.length - 1) * 5);
       });
