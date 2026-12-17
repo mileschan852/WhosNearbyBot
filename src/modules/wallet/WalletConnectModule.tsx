@@ -72,7 +72,9 @@ function WalletConnectionController({
         if (tonConnectUI.wallet) {
           await tonConnectUI.disconnect();
         } else {
-          await tonConnectUI.openSingleWalletModal('telegram-wallet');
+          // Generic TonConnect wallet picker: lets the user choose any installed wallet
+          // instead of being pinned to Telegram Wallet only.
+          await tonConnectUI.openModal();
         }
       } catch (error) {
         console.error(
@@ -98,22 +100,7 @@ export default function WalletConnectModule({
   onPayerChange,
 }: WalletConnectModuleProps) {
   return (
-    <TonConnectUIProvider
-      manifestUrl={manifestUrl}
-      walletsListConfiguration={{
-        includeWallets: [
-          {
-            appName: 'telegram-wallet',
-            name: 'Wallet',
-            imageUrl: 'https://config.ton.org/assets/telegram_wallet.png',
-            aboutUrl: 'https://wallet.tg/',
-            universalLink: 'https://t.me/wallet?attach=wallet',
-            bridgeUrl: 'https://walletbot.me/tonconnect-bridge/bridge',
-            platforms: ['ios', 'android', 'macos', 'windows', 'linux'],
-          },
-        ],
-      }}
-    >
+    <TonConnectUIProvider manifestUrl={manifestUrl}>
       <WalletConnectionController
         actionRequest={actionRequest}
         receivingWallet={receivingWallet}
