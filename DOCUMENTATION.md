@@ -5,7 +5,7 @@ Single source of truth for this repository. It replaces `README.md`,
 live under `docs/`; those have been merged here and removed, whitespace aside.
 Code stays in its own files; only documentation is consolidated.
 
-Last consolidated: 2026-12-10, source `main` at `db31cd2`.
+Last consolidated: 2026-12-18, source `main` at `c4444279`.
 
 ---
 
@@ -40,8 +40,8 @@ must be treated as public.
 | Daily swipe | One-at-a-time card deck over the same nearby pool |
 | Filters | Gender, age, height, role, safety, playstyle, location, group size, M2M preference matching |
 | Profile | Birth date, identity, measurements, preferences, mode (browsing / online / meet-up) |
-| Wallet | TON Connect wallet with a live Gram balance in the status bar |
-| Wheel of fortune | Spin for VIP, filter unlock, invisible mode or a hidden name |
+| Wallet | TON Connect wallet with a live Gram balance in the status bar; the Wallet tab opens the generic TonConnect wallet picker |
+| Wheel of fortune | Spin for VIP, filter unlock, invisible mode or a hidden name, or an empty no-prize slice |
 | Flying messages | Short paid messages that scroll across everyone's screen |
 | Known | One-time "we have met" requests with karma |
 | Admin | Map-activity reports, party price, ticket gifts, profile reset, roles, app settings |
@@ -264,7 +264,7 @@ sit above one of three discovery views; a five-slot bottom navigation sits below
 | --- | --- |
 | **Star menu / wheel** | Fixed wheel entry plus up to three configured external app actions. A spin costs 100 Stars or 1 TON |
 | **Payment review** | Shows a Stars or TON payment awaiting confirmation and polls until the grant lands |
-| **Wallet** | TON Connect wallet. Its live Gram balance appears in the status bar |
+| **Wallet** | TON Connect wallet. Its live Gram balance appears in the status bar. The Wallet tab opens the generic TonConnect wallet picker (`openModal`) rather than a pinned single wallet |
 | **Filter paywall** | Paid filters unlock via subscription, VIP, or a wheel prize |
 | **Privacy controls** | Hide age or go invisible, each with an expiry; both are paid |
 
@@ -283,10 +283,14 @@ client never grants access to itself.
 
 The star menu keeps its three external actions and its ticket slot; that slot is
 now a spin wheel rather than a raffle ticket. One spin costs 100 Telegram Stars
-or 1 TON and requires a Telegram username. The wheel rolls four prizes in three
-durations (VIP, name hiding, filter unlock and invisible mode, at 30, 7 and 1
-days), and the odds are enforced in the database, not the browser. They are not
-printed in the app.
+or 1 TON and requires a Telegram username. The wheel offers four prize types in
+three durations (VIP, name hiding, filter unlock and invisible mode, at 30, 7
+and 1 days) **plus one dedicated no-prize slice**, so a spin can legitimately
+return "Try again next time". The segment count is the odds count plus one, and
+a no-prize result lands the needle on that last slice instead of a random prize.
+A result naming a prize that is no longer in the current odds stops without
+animating and only shows the server's status text. Odds are enforced in the
+database, not the browser, and are not printed in the app.
 
 Status bar counters:
 
@@ -429,7 +433,8 @@ The suite mixes three kinds of test:
 3. **Browser** — real Chromium against a mocked Worker, driving the actual app
    (`*.browser.test.mjs`). These skip when no Chromium is installed.
 
-Last known run: **252 tests, 252 pass, 0 fail.**
+Last recorded run (2026-12-10): **252 tests, 252 pass, 0 fail.** Runs after that
+have not been recorded here.
 
 ### Deploy
 
@@ -505,8 +510,9 @@ disabled ids fail closed.
   `updated_at`.
 - `spin_intents` — purchase intents: `rail` (`stars`/`ton`), `amount`, `status`,
   `telegram_payment_charge_id`, `tx_hash`.
-- `spin_awards` — one row per spin: `prize_key` (`vip`/`hide_name`/`filter`/
-  `invisible`), `duration_days`, `expires_at`.
+- `spin_awards` — one row per winning spin: `prize_key` (`vip`/`hide_name`/
+  `filter`/`invisible`), `duration_days`, `expires_at`. A no-prize spin records no
+  award; the authoritative response carries the outcome instead.
 - `spin_giveaways` — created by migration 061: `instance_id`, `tickets`,
   `recipients`, `reference_at` (eligibility cutoff), `created_by`.
 - `raffle_tickets` — historically the paid-raffle ledger, now also the giveaway
@@ -737,6 +743,7 @@ with `notify pgrst, 'reload schema';`.
 | Blank grid with no error | Location permission refused, or `dob` missing. Both are explicit screens |
 | Admin menu missing | The caller's role is not `admin` in `app_roles` |
 | Payments say "access is still updating" | The payment webhook has not arrived; refresh, the grant is idempotent |
+| Wheel says "Try again next time" | That is the documented no-prize slice, not an error |
 | Pushed and the guard refused it | Wrong repository or branch, or not explicitly `gui-publish main` |
 | Browser tests all skip | Install Chromium or set `CHROMIUM_PATH` |
 | Build fails on `tsc -b` | Node must be 20.19+ |
@@ -842,6 +849,15 @@ Physical Telegram Android/iOS startup remains unverified.
 
 ## 18. History
 
+- **2026-12-18** — documentation re-consolidated (no structural change); header
+  refreshed to `main` at `c4444279`, the wheel section now documents the no-prize
+  slice, and the test counts are labelled with the date they were recorded.
+- **2026-12-17** — PR #13 (merges `7938911`, `a846b28`): the spin wheel gained a
+  dedicated no-prize slice labelled "Try again next time"; the segment count is
+  now the odds count plus one, a no-prize result lands the needle on that slice,
+  and a win for a prize no longer in the current odds stops without animating.
+  PR #14 (merges `b99e4eb`, `c4444279`): the Wallet tab restored the generic
+  TonConnect wallet picker (`openModal`) instead of pinning the wallet list.
 - **2026-12-10** — documentation consolidated into this file; orphaned
   illustrative screenshots removed; Vercel mirror and its environment variables
   removed; GitHub Pages is the only host.
