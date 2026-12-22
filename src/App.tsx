@@ -4991,15 +4991,15 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
 
   const handleStartChat = (targetUser: UserProfile) => {
     if (!checkFilterPass(targetUser)) return;
-    if (targetUser.username) {
+    if (targetUser.username && /^[A-Za-z0-9_]{5,32}$/.test(targetUser.username)) {
       const chatUrl = `https://t.me/${targetUser.username}`;
       if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(chatUrl);
-      else window.open(chatUrl, '_blank');
-    } else if (targetUser.id.startsWith('tg_')) {
+      else window.open(chatUrl, '_blank', 'noopener,noreferrer');
+    } else if (/^tg_[0-9]{1,20}$/.test(targetUser.id)) {
       const rawTgId = targetUser.id.replace('tg_', '');
       const profileUrl = `https://t.me/user?id=${rawTgId}`;
       if (window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(profileUrl);
-      else window.open(profileUrl, '_blank');
+      else window.open(profileUrl, '_blank', 'noopener,noreferrer');
     } else { alert(t('selectedUser').replace('{n}', targetUser.name)); }
     setSelectedProfile(null);
   };
@@ -5248,9 +5248,17 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   };
 
   const handleOpenExternalApp = (url: string) => {
-    if (url.includes('t.me') && window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
+    // Parse and compare the hostname: a substring check would treat
+    // https://t.me.evil.example/ or https://evil.example/t.me as Telegram.
+    let isTelegramLink = false;
+    try {
+      const parsed = new URL(url);
+      isTelegramLink = parsed.protocol === 'https:' &&
+        (parsed.hostname === 't.me' || parsed.hostname === 'telegram.me');
+    } catch {}
+    if (isTelegramLink && window.Telegram?.WebApp?.openTelegramLink) window.Telegram.WebApp.openTelegramLink(url);
     else if (window.Telegram?.WebApp?.openLink) window.Telegram.WebApp.openLink(url);
-    else window.open(url, '_blank');
+    else window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   // On app load: read ALL existing private notes from Telegram CloudStorage
@@ -5273,13 +5281,23 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     } catch {}
     const cs: any = window.Telegram?.WebApp?.CloudStorage;
     if (cs?.getItems) {
-      try {
-        const keys: string[] = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith(NOTE_PREFIX)) keys.push(k);
+      const fetchKeys = (keys: string[]) => {
+        const noteKeys = keys.filter((k) => k.startsWith(NOTE_PREFIX));
+        if (noteKeys.length) {
+          cs.getItems(noteKeys, (err: any, val: any) => { if (!err && val) Object.entries(val).forEach(([k, v]) => hydrate(k, v as string)); });
         }
-        cs.getItems(keys, (err: any, val: any) => { if (!err && val) Object.entries(val).forEach(([k, v]) => hydrate(k, v as string)); });
+      };
+      try {
+        // Discover cloud keys so notes survive a new device / cleared
+        // localStorage; fall back to locally known keys when getKeys is absent.
+        if (cs.getKeys) {
+          cs.getKeys((err: any, keys: any) => {
+            if (!err && Array.isArray(keys)) fetchKeys(keys);
+            else fetchKeys(Object.keys(localStorage));
+          });
+        } else {
+          fetchKeys(Object.keys(localStorage));
+        }
       } catch {}
     } else if (cs?.getItem) {
       try {
