@@ -39,7 +39,7 @@ must be treated as public.
 | Map | Leaflet map with party and cruising-spot pins plus activity reports |
 | Daily swipe | One-at-a-time card deck over the same nearby pool |
 | Filters | Gender, age, height, role, safety, playstyle, location, group size, M2M preference matching |
-| Profile | Birth date, identity, measurements, preferences, mode (browsing / online / meet-up) |
+| Profile | Birth date, identity, measurements, preferences, display-only status for non-M2M profiles (just browsing / looking to chat/cam online / looking to meet; filterable, never affects chat or grid/map visibility) |
 | Wallet | TON Connect wallet with a live Gram balance in the status bar; the Wallet tab opens the generic TonConnect wallet picker |
 | Wheel of fortune | Spin for VIP, filter unlock, invisible mode or a hidden name, or an empty no-prize slice |
 | Flying messages | Short paid messages that scroll across everyone's screen |
@@ -253,7 +253,7 @@ sit above one of three discovery views; a five-slot bottom navigation sits below
 
 | Surface | What it does |
 | --- | --- |
-| **Profile form** | Birth date, identity, measurements, preferences, mode. Section order and identity lock come from `config.json` |
+| **Profile form** | Birth date, identity, measurements, preferences, status (non-M2M only, display-only). Section order and identity lock come from `config.json` |
 | **Profile card** | Full details of one person, with actions: open Telegram chat, send an interest, mark Known, private note |
 | **Private note** | A note only the caller can see, stored in the browser under `whos_nearby_private_note_<viewerId>_<targetId>`; it never leaves the device |
 | **Known** | One-time "we have met" request with karma. Dialogs cover yes/no, recommend / not recommend, retry and blocking |

@@ -163,7 +163,7 @@ function renderCompletionForm(entry, overrides = {}) {
     playstylePref: 'Clean',
     howManyPref: '1on1',
     wherePref: null,
-    nonManMode: 'Meet up',
+    nonManMode: 'Looking to meet',
     ...overrides.values,
   };
   const missingFields = {
@@ -288,7 +288,7 @@ test('profile fields are editable by default and a caller can lock only selected
     values: { gender: 'woman', seeking: 'men' },
     lockedFields: ['nonManMode'],
   });
-  assert.match(modeMarkup, /<select id="profile-completion-mode"[^>]*disabled=""/);
+  assert.match(modeMarkup, /<select id="profile-completion-status"[^>]*disabled=""/);
 });
 
 test('runtime config accepts supported defaults for locked identity fields', () => {
@@ -692,8 +692,8 @@ test('every profile control has an accessible name and its state is described', 
   const modeMarkup = renderCompletionForm(entry, {
     values: { gender: 'woman', seeking: 'men' },
   });
-  assert.ok(modeMarkup.includes('for="profile-completion-mode"'));
-  assert.ok(modeMarkup.includes('id="profile-completion-mode"'));
+  assert.ok(modeMarkup.includes('for="profile-completion-status"'));
+  assert.ok(modeMarkup.includes('id="profile-completion-status"'));
 
   const hkmoControls = getFormControls(renderCompletionForm(config.entries['hkmo-date']));
   assert.match(hkmoControls.birthDate, /aria-describedby="profile-field-status-dob"/);
@@ -717,7 +717,10 @@ test('profile completion labels, instructions, and validation text are translate
     'weight',
     'selectWeight',
     'tapToChange',
-    'mode',
+    'status',
+    'justBrowsing',
+    'lookingChatCam',
+    'lookingToMeet',
     'rolePreference',
     'safetyPreference',
     'playstylePreference',
@@ -748,37 +751,37 @@ test('profile completion labels, instructions, and validation text are translate
     'editWarning',
   ];
   const statusLabelKeys = ['dob', 'gender', 'height', 'weight', 'where'];
-  const modeKeys = ['browsingOnly', 'onlineOnly', 'meetUp'];
+  const modeKeys = ['justBrowsing', 'lookingChatCam', 'lookingToMeet'];
   const modeMeaningPhrases = {
     en: {
-      browsingOnly: ['send or receive private messages'],
-      onlineOnly: ['not on the map', 'map access is disabled'],
-      meetUp: ['grid and map'],
+      justBrowsing: [],
+      lookingChatCam: [],
+      lookingToMeet: [],
     },
     'zh-CN': {
-      browsingOnly: ['不能发送或接收私信'],
-      onlineOnly: ['不会显示在地图上', '无法使用地图'],
-      meetUp: ['网格和地图'],
+      justBrowsing: [],
+      lookingChatCam: [],
+      lookingToMeet: [],
     },
     'zh-TW': {
-      browsingOnly: ['無法傳送或接收私訊'],
-      onlineOnly: ['不會顯示在地圖上', '無法使用地圖'],
-      meetUp: ['網格和地圖'],
+      justBrowsing: [],
+      lookingChatCam: [],
+      lookingToMeet: [],
     },
     ja: {
-      browsingOnly: ['送信したり受信したりできません'],
-      onlineOnly: ['地図には表示されず', '地図も利用できません'],
-      meetUp: ['グリッドと地図'],
+      justBrowsing: [],
+      lookingChatCam: [],
+      lookingToMeet: [],
     },
     ko: {
-      browsingOnly: ['메시지를 보내거나 받을 수 없습니다'],
-      onlineOnly: ['지도에는 표시되지 않으며', '지도도 사용할 수 없습니다'],
-      meetUp: ['그리드와 지도'],
+      justBrowsing: [],
+      lookingChatCam: [],
+      lookingToMeet: [],
     },
     ru: {
-      browsingOnly: ['отправлять и получать личные сообщения'],
-      onlineOnly: ['но не на карте', 'карта недоступна'],
-      meetUp: ['и в сетке, и на карте'],
+      justBrowsing: [],
+      lookingChatCam: [],
+      lookingToMeet: [],
     },
   };
 
@@ -809,7 +812,7 @@ test('profile completion labels, instructions, and validation text are translate
 
     assert.deepEqual(
       Object.keys(statusCopy).sort(),
-      [...statusKeys, 'labels', 'modes'].sort(),
+      [...statusKeys, 'labels', 'statuses'].sort(),
       `${language} should provide every profile status message`,
     );
     assert.deepEqual(
@@ -818,9 +821,9 @@ test('profile completion labels, instructions, and validation text are translate
       `${language} should provide all status field labels`,
     );
     assert.deepEqual(
-      Object.keys(statusCopy.modes).sort(),
+      Object.keys(statusCopy.statuses).sort(),
       [...modeKeys].sort(),
-      `${language} should provide all profile mode descriptions`,
+      `${language} should provide all profile status options`,
     );
 
     const statusValues = {
@@ -829,7 +832,7 @@ test('profile completion labels, instructions, and validation text are translate
         statusLabelKeys.map((key) => [`labels.${key}`, statusCopy.labels[key]]),
       ),
       ...Object.fromEntries(
-        modeKeys.map((key) => [`modes.${key}`, statusCopy.modes[key]]),
+        modeKeys.map((key) => [`statuses.${key}`, statusCopy.statuses[key]]),
       ),
     };
     const englishStatusValues = {
@@ -838,7 +841,7 @@ test('profile completion labels, instructions, and validation text are translate
         statusLabelKeys.map((key) => [`labels.${key}`, englishStatusCopy.labels[key]]),
       ),
       ...Object.fromEntries(
-        modeKeys.map((key) => [`modes.${key}`, englishStatusCopy.modes[key]]),
+        modeKeys.map((key) => [`statuses.${key}`, englishStatusCopy.statuses[key]]),
       ),
     };
     for (const [key, value] of Object.entries(statusValues)) {
@@ -896,15 +899,15 @@ test('profile completion labels, instructions, and validation text are translate
       values: { gender: 'woman', seeking: 'men' },
     });
     for (const modeKey of modeKeys) {
-      assert.ok(modeMarkup.includes(statusCopy.modes[modeKey]));
+      assert.ok(modeMarkup.includes(statusCopy.statuses[modeKey]));
       for (const phrase of modeMeaningPhrases[language][modeKey]) {
         assert.ok(
-          statusCopy.modes[modeKey].includes(phrase),
-          `${language} ${modeKey} should explain ${phrase}`,
+          statusCopy.statuses[modeKey].includes(phrase),
+          `${language} ${modeKey} should include ${phrase}`,
         );
       }
     }
-    assert.ok(!modeMarkup.includes('\uFFFD'), `${language} mode options should not render replacement characters`);
+    assert.ok(!modeMarkup.includes('\uFFFD'), `${language} status options should not render replacement characters`);
 
     const savingErrorMarkup = renderCompletionForm(entry, {
       language,

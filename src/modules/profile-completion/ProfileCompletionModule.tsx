@@ -98,10 +98,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     weight: string;
     where: string;
   };
-  modes: {
-    browsingOnly: string;
-    onlineOnly: string;
-    meetUp: string;
+  statuses: {
+    justBrowsing: string;
+    lookingChatCam: string;
+    lookingToMeet: string;
   };
 }> = {
   en: {
@@ -116,10 +116,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     warning: 'Complete all required details to continue. Existing details remain editable here unless this app locks them.',
     editWarning: 'Edit your profile details and preferences here. Your choices affect who you can see and interact with.',
     labels: { dob: 'Date of birth', gender: 'Gender', height: 'Height', weight: 'Weight', where: 'Where' },
-    modes: {
-      browsingOnly: 'Browsing only — you cannot send or receive private messages.',
-      onlineOnly: 'Online only — visible on the grid, not on the map; map access is disabled.',
-      meetUp: 'Meet up — visible on the grid and map.',
+    statuses: {
+      justBrowsing: 'Just browsing',
+      lookingChatCam: 'Looking to chat/cam online',
+      lookingToMeet: 'Looking to meet',
     },
   },
   'zh-CN': {
@@ -134,10 +134,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     warning: '请填写所有必填资料以继续。除非此应用锁定，否则已填写的资料仍可在此编辑。',
     editWarning: '在此编辑资料和偏好。你的选择会影响你可以看到和互动的用户。',
     labels: { dob: '出生日期', gender: '性别', height: '身高', weight: '体重', where: '地点' },
-    modes: {
-      browsingOnly: '仅浏览 — 不能发送或接收私信。',
-      onlineOnly: '仅在线 — 在网格中可见，但不会显示在地图上；无法使用地图。',
-      meetUp: '见面 — 在网格和地图上都可见。',
+    statuses: {
+      justBrowsing: '只是看看',
+      lookingChatCam: '想在线聊天/视频',
+      lookingToMeet: '想见面',
     },
   },
   'zh-TW': {
@@ -152,10 +152,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     warning: '請填寫所有必填資料以繼續。除非此應用鎖定，否則已填寫的資料仍可在此編輯。',
     editWarning: '在此編輯資料和偏好。你的選擇會影響你可以看到和互動的使用者。',
     labels: { dob: '出生日期', gender: '性別', height: '身高', weight: '體重', where: '地點' },
-    modes: {
-      browsingOnly: '僅瀏覽 — 無法傳送或接收私訊。',
-      onlineOnly: '僅在線 — 會顯示在網格上，但不會顯示在地圖上；無法使用地圖。',
-      meetUp: '見面 — 在網格和地圖上都會顯示。',
+    statuses: {
+      justBrowsing: '只是看看',
+      lookingChatCam: '想在線聊天/視訊',
+      lookingToMeet: '想見面',
     },
   },
   ja: {
@@ -170,10 +170,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     warning: '続行するには必須項目をすべて入力してください。このアプリでロックされていない既存情報はここで編集できます。',
     editWarning: 'ここでプロフィール情報と好みを編集できます。選択内容は、表示・交流できる相手に影響します。',
     labels: { dob: '生年月日', gender: '性別', height: '身長', weight: '体重', where: '場所' },
-    modes: {
-      browsingOnly: '閲覧のみ — 他のユーザーにプライベートメッセージを送信したり受信したりできません。',
-      onlineOnly: 'オンラインのみ — グリッドには表示されますが、地図には表示されず、地図も利用できません。',
-      meetUp: '会う — グリッドと地図の両方に表示されます。',
+    statuses: {
+      justBrowsing: '見ているだけ',
+      lookingChatCam: 'オンラインでチャット/カムしたい',
+      lookingToMeet: '会いたい',
     },
   },
   ko: {
@@ -188,10 +188,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     warning: '계속하려면 필수 정보를 모두 입력하세요. 이 앱에서 잠그지 않은 기존 정보도 여기서 수정할 수 있습니다.',
     editWarning: '여기서 프로필 정보와 선호도를 수정할 수 있습니다. 선택한 내용은 볼 수 있고 교류할 수 있는 상대에 영향을 줍니다.',
     labels: { dob: '생년월일', gender: '성별', height: '키', weight: '몸무게', where: '장소' },
-    modes: {
-      browsingOnly: '둘러보기 전용 — 다른 사용자에게 비공개 메시지를 보내거나 받을 수 없습니다.',
-      onlineOnly: '온라인 전용 — 그리드에는 표시되지만 지도에는 표시되지 않으며 지도도 사용할 수 없습니다.',
-      meetUp: '만남 — 그리드와 지도 모두에 표시됩니다.',
+    statuses: {
+      justBrowsing: '둘러보는 중',
+      lookingChatCam: '온라인 채팅/캠 원함',
+      lookingToMeet: '만남 원함',
     },
   },
   ru: {
@@ -206,10 +206,10 @@ const completionStatusCopy: Record<ProfileCompletionLanguage, {
     warning: 'Чтобы продолжить, заполните все обязательные поля. Здесь можно изменить уже сохранённые данные, если приложение не заблокировало их.',
     editWarning: 'Здесь можно изменить профиль и предпочтения. Выбор влияет на то, кого вы видите и с кем можете общаться.',
     labels: { dob: 'Дата рождения', gender: 'Пол', height: 'Рост', weight: 'Вес', where: 'Место' },
-    modes: {
-      browsingOnly: 'Только просмотр — нельзя отправлять и получать личные сообщения.',
-      onlineOnly: 'Только онлайн — профиль виден в сетке, но не на карте; карта недоступна.',
-      meetUp: 'Встреча — профиль виден и в сетке, и на карте.',
+    statuses: {
+      justBrowsing: 'Просто смотрю',
+      lookingChatCam: 'Хочу общаться онлайн/по камере',
+      lookingToMeet: 'Хочу встретиться',
     },
   },
 };
@@ -531,19 +531,17 @@ export default function ProfileCompletionModule({
         if (isManSeekingMan) return null;
         return (
           <div key={section} style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <label htmlFor="profile-completion-mode" style={{ fontSize: '11px', fontWeight: 'bold', color: '#38bdf8' }}>{t('mode')}</label>
+            <label htmlFor="profile-completion-status" style={{ fontSize: '11px', fontWeight: 'bold', color: '#38bdf8' }}>{t('status')}</label>
             <select
-              id="profile-completion-mode"
+              id="profile-completion-status"
               value={values.nonManMode}
               onChange={(event) => onChange.nonManMode(event.target.value)}
               style={{ ...inputStyle, padding: '6px', fontSize: '10px' }}
               disabled={isFieldLocked('nonManMode')}
-              data-profile-incomplete-editable={isCompletionFlow && !isFieldLocked('nonManMode') && !values.nonManMode.trim() ? 'true' : undefined}
-              required
             >
-              <option value="Browsing only - You cannot send not receive private message from others">{statusCopy.modes.browsingOnly}</option>
-              <option value="Online only - You are visible on grid but not on map, map is inaccessible">{statusCopy.modes.onlineOnly}</option>
-              <option value="Meet up - You are visible on grid and map">{statusCopy.modes.meetUp}</option>
+              <option value="Just browsing">{statusCopy.statuses.justBrowsing}</option>
+              <option value="Looking to chat/cam online">{statusCopy.statuses.lookingChatCam}</option>
+              <option value="Looking to meet">{statusCopy.statuses.lookingToMeet}</option>
             </select>
           </div>
         );

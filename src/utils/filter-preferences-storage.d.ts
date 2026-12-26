@@ -13,6 +13,7 @@ export interface FilterPreferences {
   playstyleVal: string | null;
   howManyVal: string;
   whereVal: string | null;
+  statusVal: string | null;
 }
 
 export interface KeyValueStorage {
