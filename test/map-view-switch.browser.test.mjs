@@ -78,7 +78,7 @@ function browserBootstrap() {
       seeking: 'women',
       height: '170',
       weight: incompleteProfileScenario ? '' : '70',
-      non_man_mode: 'Meet up',
+      non_man_mode: 'Looking to meet',
       role_pref: null,
       safety_pref: null,
       playstyle_pref: null,

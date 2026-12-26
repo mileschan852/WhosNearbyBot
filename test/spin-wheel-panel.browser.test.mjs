@@ -54,7 +54,7 @@ function spinBootstrap() {
       lat: 22.3193, lng: 114.1694, dob: '1990-01-01', gender: 'man', seeking: 'women',
       height: '170', weight: '70', role_pref: 'Versatile', safety_pref: 'Safe',
       playstyle_pref: 'Clean', how_many_pref: 'DoesntMatter', where_pref: null,
-      non_man_mode: 'Meet up', is_underage: false, hide_age: false, hide_age_expiry: null,
+      non_man_mode: 'Looking to meet', is_underage: false, hide_age: false, hide_age_expiry: null,
       grid_visible: true, invisible_expiry: null, map_visible: false, vip_expiry: null,
       filter_sub_expiry: null, edit_profile_pass: false, edit_profile_expiry: null,
     };

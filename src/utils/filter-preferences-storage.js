@@ -15,6 +15,7 @@ export const DEFAULT_FILTER_PREFERENCES = Object.freeze({
   playstyleVal: null,
   howManyVal: DEFAULT_HOW_MANY_FILTER,
   whereVal: null,
+  statusVal: null,
 });
 
 export function getFilterPreferencesKey(accountId) {
