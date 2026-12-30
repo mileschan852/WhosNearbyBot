@@ -66,6 +66,7 @@ import {
   matchesEntryGenderAccess,
   matchesGenderFilter,
   matchesMutualSeekingVisibility,
+  matchesOwnPlaystyleTag,
   matchesPlaystyleFilter,
   matchesRoleFilter,
   nextFilterCycleValue,
@@ -2355,8 +2356,11 @@ const tagMatchesSafety = (filterVal: string | null, userPref: string | null) => 
   if (!filterVal || filterVal === 'Off') return true;
   return filterVal === userPref;
 };
-const tagMatchesPlaystyle = (filterVal: string | null, userPref: string | null) => {
-  return matchesPlaystyleFilter(filterVal, userPref);
+// The playstyle pill lights from the viewer's own tag, not the filter
+// value: the filter can be saved/reset independently of the viewer's own
+// Party tag, which left matching Party/Party\u2713 pills dimmed.
+const tagMatchesPlaystyle = (ownVal: string | null, userPref: string | null) => {
+  return matchesOwnPlaystyleTag(ownVal, userPref);
 };
 const tagMatchesHowMany = (filterVal: string | null, userPref: string | null) => {
   return matchesHowManyFilter(filterVal, userPref);
@@ -5055,10 +5059,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     if (filterPrefMatcherOn && userIsManSeekingMan) {
       if (!matchesRoleFilter(filterRoleVal, user.role_pref)) return false;
       if (filterSafetyVal && filterSafetyVal !== 'Off') { if (user.safety_pref !== filterSafetyVal) return false; }
-      if (filterPlaystyleVal && filterPlaystyleVal !== 'Off') {
-        if (filterPlaystyleVal === 'Party') { if (user.playstyle_pref !== 'Party' && user.playstyle_pref !== 'Party✓') return false; }
-        else if (user.playstyle_pref !== filterPlaystyleVal) return false;
-      }
+      if (!matchesPlaystyleFilter(filterPlaystyleVal, user.playstyle_pref)) return false;
       if (!matchesHowManyFilter(filterHowManyVal, user.how_many_pref)) return false;
       if (filterWhereVal && filterWhereVal !== 'Off') { if (user.where_pref !== filterWhereVal) return false; }
     }
@@ -6768,7 +6769,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                   {isViewingSelf ? (<div style={{ flex: 1, position: 'relative', display: 'flex' }}>
                     <button type="button" onClick={async () => { if (currentUser?.playstyle_pref !== 'Party' && currentUser?.playstyle_pref !== 'Party✓') return; const nextPlaystyle = playstylePref === 'Party✓' ? 'Party' : 'Party✓'; setPlaystylePref(nextPlaystyle); setFilterPlaystyleVal(nextPlaystyle); const updated = { ...activeProfile, playstyle_pref: nextPlaystyle }; setSelectedProfile(updated); await handleUpdateSelfField({ playstyle_pref: nextPlaystyle }); if (nextPlaystyle === 'Party✓') { setShowStuffBubble(true); setTimeout(() => setShowStuffBubble(false), 3000); } }} style={{ width: '100%', padding: '10px 4px', backgroundColor: '#16a34a', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: (currentUser?.playstyle_pref === 'Party' || currentUser?.playstyle_pref === 'Party✓') ? 'pointer' : 'not-allowed', textAlign: 'center', opacity: (currentUser?.playstyle_pref === 'Party' || currentUser?.playstyle_pref === 'Party✓') ? 1 : 0.4 }}>{formatTagText(t(playstylePref))}</button>
                     {showStuffBubble && (<div style={{ position: 'absolute', bottom: '115%', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#ffffff', color: '#000000', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(0,0,0,0.4)', zIndex: 20 }}>{t('iGotStuff')}<div style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', borderWidth: '4px', borderStyle: 'solid', borderColor: '#ffffff transparent transparent transparent' }} /></div>)}
-                  </div>) : (<div style={{ flex: 1, padding: '10px 4px', backgroundColor: '#16a34a', color: '#fff', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', textAlign: 'center', opacity: tagMatchesPlaystyle(filterPlaystyleVal, activeProfile.playstyle_pref || 'Clean') ? 1 : 0.3, filter: tagMatchesPlaystyle(filterPlaystyleVal, activeProfile.playstyle_pref || 'Clean') ? 'none' : 'grayscale(100%)' }}>{formatTagText(t(activeProfile.playstyle_pref || 'Clean'))}</div>)}
+                  </div>) : (<div style={{ flex: 1, padding: '10px 4px', backgroundColor: '#16a34a', color: '#fff', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', textAlign: 'center', opacity: tagMatchesPlaystyle(currentUser?.playstyle_pref ?? playstylePref, activeProfile.playstyle_pref || 'Clean') ? 1 : 0.3, filter: tagMatchesPlaystyle(currentUser?.playstyle_pref ?? playstylePref, activeProfile.playstyle_pref || 'Clean') ? 'none' : 'grayscale(100%)' }}>{formatTagText(t(activeProfile.playstyle_pref || 'Clean'))}</div>)}
                   <div style={{ flex: 1, padding: '10px 4px', backgroundColor: '#9333ea', color: '#fff', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', textAlign: 'center', opacity: (isViewingSelf ? false : tagMatchesHowMany(filterHowManyVal, activeProfile.how_many_pref || 'DoesntMatter')) ? 1 : 0.3, filter: (isViewingSelf ? false : tagMatchesHowMany(filterHowManyVal, activeProfile.how_many_pref || 'DoesntMatter')) ? 'none' : 'grayscale(100%)' }}>{formatTagText(howManyLabel(activeProfile.how_many_pref))}</div>
                   {isViewingSelf ? (<button type="button" onClick={async () => { const nextWhere = wherePref === 'Host' ? 'Travel' : (wherePref === 'Travel' ? null : 'Host'); setWherePref(nextWhere); const updated = { ...activeProfile, where_pref: nextWhere }; setSelectedProfile(updated); await handleUpdateSelfField({ where_pref: nextWhere }); }} style={{ flex: 1, padding: '10px 4px', backgroundColor: '#d97706', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center', opacity: 1 }}>{formatTagText(wherePref === null ? t('Anywhere') : t(wherePref))}</button>) : (<div style={{ flex: 1, padding: '10px 4px', backgroundColor: '#d97706', color: '#fff', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', textAlign: 'center', opacity: tagMatchesWhere(filterWhereVal, activeProfile.where_pref || null) ? 1 : 0.3, filter: tagMatchesWhere(filterWhereVal, activeProfile.where_pref || null) ? 'none' : 'grayscale(100%)' }}>{formatTagText(activeProfile.where_pref ? t(activeProfile.where_pref) : t('Anywhere'))}</div>)}
                 </div>

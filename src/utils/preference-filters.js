@@ -106,8 +106,45 @@ export function matchesRoleFilter(filterValue, profileRole) {
   return filterValue === profileRole;
 }
 
+/**
+ * Canonical playstyle value. Stored values have arrived in more than one
+ * form ("party", "Party ✓"), and exact string comparison made a Party
+ * profile fail to match another Party profile, so every comparison goes
+ * through here first.
+ */
+export function normalizePlaystyleValue(value) {
+  if (typeof value !== 'string') return null;
+  const compact = value.trim().toLowerCase().replace(/\s+/g, '');
+  if (!compact) return null;
+  if (compact === 'party') return 'Party';
+  if (compact === 'party\u2713' || compact === 'party\u2714' || compact === 'party\u2714\ufe0f') return 'Party\u2713';
+  if (compact === 'clean') return 'Clean';
+  if (compact === 'off') return 'Off';
+  return value.trim();
+}
+
 export function matchesPlaystyleFilter(filterValue, profileValue) {
-  if (!filterValue || filterValue === 'Off') return true;
-  if (filterValue === 'Party') return profileValue === 'Party' || profileValue === 'Party✓';
-  return filterValue === profileValue;
+  const filter = normalizePlaystyleValue(filterValue);
+  const profile = normalizePlaystyleValue(profileValue);
+  if (!filter || filter === 'Off') return true;
+  if (filter === 'Party') return profile === 'Party' || profile === 'Party\u2713';
+  return filter === profile;
+}
+
+/**
+ * Whether another profile's playstyle tag matches the viewer's own tag,
+ * which is what lights the pill on their card. Party and Party\u2713 are the
+ * same family in both directions: a Party viewer matches a Party\u2713
+ * profile and vice versa. This deliberately does not use the playstyle
+ * filter value, which can be saved/reset independently of the viewer's
+ * own tag and left matching Party pills dimmed.
+ */
+export function matchesOwnPlaystyleTag(ownValue, profileValue) {
+  const own = normalizePlaystyleValue(ownValue);
+  const profile = normalizePlaystyleValue(profileValue);
+  if (!own || !profile || own === 'Off' || profile === 'Off') return false;
+  const ownIsParty = own === 'Party' || own === 'Party\u2713';
+  const profileIsParty = profile === 'Party' || profile === 'Party\u2713';
+  if (ownIsParty || profileIsParty) return ownIsParty && profileIsParty;
+  return own === profile;
 }
