@@ -56,7 +56,16 @@ export function matchesRoleFilter(
   profileRole: string | null | undefined,
 ): boolean;
 
+export function normalizePlaystyleValue(
+  value: string | null | undefined,
+): string | null;
+
 export function matchesPlaystyleFilter(
   filterValue: string | null,
   profileValue: string | null,
+): boolean;
+
+export function matchesOwnPlaystyleTag(
+  ownValue: string | null | undefined,
+  profileValue: string | null | undefined,
 ): boolean;

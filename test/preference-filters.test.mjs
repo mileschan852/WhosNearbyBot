@@ -8,6 +8,7 @@ import {
   matchesDefaultSeekingGender,
   matchesEntryGenderAccess,
   matchesGenderFilter,
+  matchesOwnPlaystyleTag,
   matchesPlaystyleFilter,
   nextFilterCycleValue,
   normalizeGenderFilterValues,
@@ -102,4 +103,24 @@ test('Party matches both party profiles while Party with stuff matches Party✓ 
   assert.equal(matchesPlaystyleFilter('Party✓', 'Party'), false);
   assert.equal(matchesPlaystyleFilter('Party✓', 'Party✓'), true);
   assert.equal(matchesPlaystyleFilter(null, 'No Drugs'), true);
+});
+
+test('own Party tag lights Party and Party\u2713 profiles, in any stored form', () => {
+  assert.equal(matchesOwnPlaystyleTag('Party', 'Party'), true);
+  assert.equal(matchesOwnPlaystyleTag('Party', 'Party\u2713'), true);
+  assert.equal(matchesOwnPlaystyleTag('party', 'party\u2713'), true);
+  assert.equal(matchesOwnPlaystyleTag('Party\u2713', 'Party'), true);
+  assert.equal(matchesOwnPlaystyleTag('Party', 'Party \u2713'), true);
+  assert.equal(matchesOwnPlaystyleTag('Party', 'Clean'), false);
+  assert.equal(matchesOwnPlaystyleTag('Clean', 'Party'), false);
+  assert.equal(matchesOwnPlaystyleTag('Clean', 'Clean'), true);
+  assert.equal(matchesOwnPlaystyleTag(null, 'Party'), false);
+  assert.equal(matchesOwnPlaystyleTag('Party', null), false);
+});
+
+test('playstyle filter comparisons ignore case and spacing variants', () => {
+  assert.equal(matchesPlaystyleFilter('Party', 'party'), true);
+  assert.equal(matchesPlaystyleFilter('party', 'Party\u2713'), true);
+  assert.equal(matchesPlaystyleFilter('Party\u2713', 'party'), false);
+  assert.equal(matchesPlaystyleFilter('Clean', 'party'), false);
 });
