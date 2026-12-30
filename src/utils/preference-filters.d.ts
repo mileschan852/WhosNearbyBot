@@ -61,8 +61,8 @@ export function normalizePlaystyleValue(
 ): string | null;
 
 export function matchesPlaystyleFilter(
-  filterValue: string | null,
-  profileValue: string | null,
+  filterValue: string | null | undefined,
+  profileValue: string | null | undefined,
 ): boolean;
 
 export function matchesOwnPlaystyleTag(
