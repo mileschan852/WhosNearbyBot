@@ -378,49 +378,49 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
 }> = {
   en: {
     title: 'Free profile update',
-    body: 'You have received one free opportunity to update your profile. Your existing info is kept and prefilled — use it now or forfeit it.',
-    useNow: 'Use now',
-    forfeit: 'Forfeit',
+    body: 'You have received one free opportunity to update your profile. Your existing info is kept and prefilled. Accept to open the edit profile page, or Decline to forfeit this chance.',
+    useNow: 'Accept',
+    forfeit: 'Decline',
     failed: 'We could not save your choice. Please refresh the app and try again.',
     resetAllConfirm: 'Gift update info to all users? Nothing is cleared — every user keeps all their info and is shown the edit-info screen, prefilled, at their next login for one free update.',
   },
   'zh-CN': {
     title: '免费更新资料',
     body: '您获得了一次免费的资料更新机会。请现在使用或放弃。',
-    useNow: '现在使用',
-    forfeit: '放弃',
+    useNow: '接受',
+    forfeit: '拒绝',
     failed: '无法保存您的选择。请刷新应用后重试。',
     resetAllConfirm: '向所有用户赠送资料更新机会？不会清除任何资料——每位用户保留全部信息，下次登录时将显示已预填现有资料的编辑页面，可免费更新一次。',
   },
   'zh-TW': {
     title: '免費更新資料',
     body: '您獲得了一次免費的資料更新機會。請現在使用或放棄。',
-    useNow: '現在使用',
-    forfeit: '放棄',
+    useNow: '接受',
+    forfeit: '拒絕',
     failed: '無法儲存您的選擇。請重新整理應用程式後重試。',
     resetAllConfirm: '向所有使用者贈送資料更新機會？不會清除任何資料——每位使用者保留全部資訊，下次登入時將顯示已預填現有資料的編輯頁面，可免費更新一次。',
   },
   ja: {
     title: 'プロフィール無料更新',
     body: 'プロフィールを無料で更新できる機会を1回受け取りました。今すぐ利用するか、放棄してください。',
-    useNow: '今すぐ利用',
-    forfeit: '放棄する',
+    useNow: '受け入れる',
+    forfeit: '辞退する',
     failed: '選択を保存できませんでした。アプリを更新して、もう一度お試しください。',
     resetAllConfirm: '全ユーザーにプロフィール更新の機会を贈りますか？何も消去されません。全員が既存の情報を保持し、次回ログイン時に現在の内容が入力済みの編集画面が表示され、1回無料で更新できます。',
   },
   ko: {
     title: '무료 프로필 업데이트',
     body: '프로필을 한 번 무료로 업데이트할 수 있습니다. 지금 사용하거나 포기하세요.',
-    useNow: '지금 사용',
-    forfeit: '포기',
+    useNow: '수락',
+    forfeit: '거절',
     failed: '선택을 저장하지 못했습니다. 앱을 새로고침한 후 다시 시도해 주세요.',
     resetAllConfirm: '모든 사용자에게 프로필 업데이트 기회를 선물할까요? 아무것도 지워지지 않습니다. 모든 사용자가 기존 정보를 유지하고, 다음 로그인 때 현재 정보가 채워진 편집 화면이 표시되어 한 번 무료로 업데이트할 수 있습니다.',
   },
   ru: {
     title: 'Бесплатное обновление профиля',
     body: 'Вам доступно одно бесплатное обновление профиля. Используйте его сейчас или откажитесь.',
-    useNow: 'Использовать',
-    forfeit: 'Отказаться',
+    useNow: 'Принять',
+    forfeit: 'Отклонить',
     failed: 'Не удалось сохранить выбор. Обновите приложение и попробуйте снова.',
     resetAllConfirm: 'Подарить всем пользователям обновление профиля? Ничего не удаляется — все сохраняют свои данные, а при следующем входе откроется экран редактирования с уже заполненными данными для одного бесплатного обновления.',
   },
@@ -1308,15 +1308,15 @@ type FlyingMessageTerminalOutcome = 'cancelled' | 'refunded' | 'rejected';
 // the same list back, so this is only the fallback before the first response.
 const DEFAULT_SPIN_ODDS: SpinOddsSlice[] = [
   { prize: 'vip', durationDays: 30, percent: 1 },
-  { prize: 'hide_name', durationDays: 30, percent: 1 },
+  { prize: 'hide_age', durationDays: 30, percent: 1 },
   { prize: 'filter', durationDays: 30, percent: 1 },
   { prize: 'invisible', durationDays: 30, percent: 1 },
   { prize: 'vip', durationDays: 7, percent: 2 },
-  { prize: 'hide_name', durationDays: 7, percent: 2 },
+  { prize: 'hide_age', durationDays: 7, percent: 2 },
   { prize: 'filter', durationDays: 7, percent: 2 },
   { prize: 'invisible', durationDays: 7, percent: 2 },
   { prize: 'vip', durationDays: 1, percent: 3 },
-  { prize: 'hide_name', durationDays: 1, percent: 3 },
+  { prize: 'hide_age', durationDays: 1, percent: 3 },
   { prize: 'filter', durationDays: 1, percent: 3 },
   { prize: 'invisible', durationDays: 1, percent: 3 },
 ];
@@ -1327,7 +1327,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
   en: {
     menu: 'Wheel of Fortune',
     title: 'Wheel of Fortune',
-    subtitle: '100 Stars or 1 TON per spin. Every spin can win VIP, name hiding, filter unlock or invisible mode.',
+    subtitle: '100 Stars or 1 TON per spin. Every spin can win VIP, age hiding, filter unlock or invisible mode.',
     spinButton: 'Spin the wheel',
     spinning: 'Spinning…',
     idle: 'Ready to spin',
@@ -1342,7 +1342,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
     daysShort: 'd',
     prizes: {
       vip: 'VIP',
-      hide_name: 'Name hidden',
+      hide_age: 'Age hidden',
       filter: 'Filter unlock',
       invisible: 'Invisible mode',
     },
@@ -1350,7 +1350,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
   'zh-CN': {
     menu: '幸运转盘',
     title: '幸运转盘',
-    subtitle: '每次 100 ★ 或 1 TON。每次都有机会获得 VIP、隐藏昵称、筛选解锁或隐身模式。',
+    subtitle: '每次 100 ★ 或 1 TON。每次都有机会获得 VIP、隐藏年龄、筛选解锁或隐身模式。',
     spinButton: '转动转盘',
     spinning: '转动中…',
     idle: '可以开始',
@@ -1365,7 +1365,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
     daysShort: '天',
     prizes: {
       vip: 'VIP',
-      hide_name: '隐藏昵称',
+      hide_age: '隐藏年龄',
       filter: '筛选解锁',
       invisible: '隐身模式',
     },
@@ -1373,7 +1373,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
   'zh-TW': {
     menu: '幸運轉盤',
     title: '幸運轉盤',
-    subtitle: '每次 100 ★ 或 1 TON。每次都有機會獲得 VIP、隱藏暱稱、篩選解鎖或隱形模式。',
+    subtitle: '每次 100 ★ 或 1 TON。每次都有機會獲得 VIP、隱藏年齡、篩選解鎖或隱形模式。',
     spinButton: '轉動轉盤',
     spinning: '轉動中…',
     idle: '可以開始',
@@ -1388,7 +1388,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
     daysShort: '天',
     prizes: {
       vip: 'VIP',
-      hide_name: '隱藏暱稱',
+      hide_age: '隱藏年齡',
       filter: '篩選解鎖',
       invisible: '隱形模式',
     },
@@ -1396,7 +1396,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
   ja: {
     menu: 'ルーレット',
     title: 'ルーレット',
-    subtitle: '1回100★または1 TON。VIP、名前非表示、フィルター解除、透明化が当たります。',
+    subtitle: '1回100★または1 TON。VIP、年齢非表示、フィルター解除、透明化が当たります。',
     spinButton: 'ルーレットを回す',
     spinning: '回転中…',
     idle: '回せます',
@@ -1411,7 +1411,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
     daysShort: '日',
     prizes: {
       vip: 'VIP',
-      hide_name: '名前非表示',
+      hide_age: '年齢非表示',
       filter: 'フィルター解除',
       invisible: '透明モード',
     },
@@ -1434,7 +1434,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
     daysShort: '일',
     prizes: {
       vip: 'VIP',
-      hide_name: '이름 숨김',
+      hide_age: '나이 숨김',
       filter: '필터 해제',
       invisible: '비공개 모드',
     },
@@ -1457,7 +1457,7 @@ const spinWheelCopy: Record<LangKey, SpinWheelCopy> = {
     daysShort: 'д',
     prizes: {
       vip: 'VIP',
-      hide_name: 'Скрытие имени',
+      hide_age: 'Скрытие возраста',
       filter: 'Доступ к фильтрам',
       invisible: 'Невидимость',
     },
@@ -1978,9 +1978,11 @@ const translations: Record<LangKey, Record<string, string>> = {
 
 type VipRoleDuration = '1_day' | '1_week' | '1_month' | '1_year' | 'none';
 type VipGrantNotice = { id: string; expiresAt: string | null };
+type GiftCampaign={id:string;kind:string;amount:number;durationDays:number;expiresAt:string};
 type RewardNotice = {
   profileUpdateOfferAt: string | null;
   vipGrants: VipGrantNotice[];
+  giftCampaigns: GiftCampaign[];
 };
 
 function parseRewardNotice(value: unknown): RewardNotice | null {
@@ -2005,11 +2007,9 @@ function parseRewardNotice(value: unknown): RewardNotice | null {
           : null,
       }))
     : [];
-  if (!profileUpdateOfferAt && !vipGrants.length) return null;
-  return {
-    profileUpdateOfferAt,
-    vipGrants,
-  };
+  const giftCampaigns=Array.isArray(notice.giftCampaigns)?notice.giftCampaigns.filter((g:any)=>g&&typeof g.id==='string').map((g:any)=>({id:g.id,kind:String(g.kind),amount:Number(g.amount)||1,durationDays:Number(g.durationDays)||1,expiresAt:String(g.expiresAt||'')})):[];
+  if (!profileUpdateOfferAt && !vipGrants.length && !giftCampaigns.length) return null;
+  return { profileUpdateOfferAt, vipGrants, giftCampaigns };
 }
 
 const vipGrantCopy: Record<LangKey, {
@@ -2588,6 +2588,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [giftSpinRecipients, setGiftSpinRecipients] = useState<string>('0');
   const [giftSpinSaving, setGiftSpinSaving] = useState<boolean>(false);
   const [giftSpinError, setGiftSpinError] = useState<string>('');
+  const [giftKind,setGiftKind]=useState<'tickets'|'vip'|'edit_profile'>('tickets');
+  const [giftDuration,setGiftDuration]=useState<string>('7');
+  const [giftUsername,setGiftUsername]=useState<string>('');
+  const [giftEvents,setGiftEvents]=useState<any[]>([]);
+  // loaded when admin gift dialog opens (see buttons)
   const [adminEditTarget, setAdminEditTarget] = useState<UserProfile | null>(null);
   const [adminEditDraft, setAdminEditDraft] = useState<ProfileCompletionValues | null>(null);
   const [adminEditTouched, setAdminEditTouched] = useState<Set<keyof ProfileCompletionValues>>(
@@ -3753,18 +3758,23 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   };
 
   const handleProfileUpdateOfferDecision = async (decision: 'use_now' | 'forfeit') => {
-    if (!profileUpdateOfferAt || profileUpdateOfferBusy) return;
+    if (profileUpdateOfferBusy) return;
     const notice = rewardNotice;
     if (vipGrantAcknowledgementLockRef.current) return;
     vipGrantAcknowledgementLockRef.current = true;
     setProfileUpdateOfferBusy(true);
     setProfileUpdateOfferError('');
     try {
-      await workerPost('/api/rewards/ack', {
+      const editGiftIds=notice?.giftCampaigns.filter(g=>g.kind==='edit_profile').map(g=>g.id)??[];
+      const otherGiftIds=notice?.giftCampaigns.filter(g=>g.kind!=='edit_profile').map(g=>g.id)??[];
+      if(otherGiftIds.length) await workerPost('/api/gifts/claim',{campaignIds:otherGiftIds});
+      if(editGiftIds.length) await workerPost('/api/gifts/claim',decision==='use_now'?{campaignIds:editGiftIds}:{declineIds:editGiftIds});
+      if(profileUpdateOfferAt || notice?.vipGrants.length) await workerPost('/api/rewards/ack', {
         vipGrantIds: notice?.vipGrants.map(({ id }) => id) ?? [],
         profileUpdateOfferAt,
         profileUpdateDecision: decision,
       });
+      if(decision==='use_now' && editGiftIds.length) setProfileUpdateOfferAt(new Date().toISOString());
       setRewardNotice(null);
       setProfileUpdateOfferError('');
       setVipGrantAcknowledgementError('');
@@ -5553,7 +5563,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setRolesLoading(true);
     setRolesLoadError('');
     try {
-      const data = await workerPost('/api/roles', { action: 'list' });
+      const data = await workerPost('/api/roles', { action: 'list' }); workerPost('/api/admin/gifts',{action:'list'}).then((g:any)=>setGiftEvents(g.events||[])).catch(()=>{});
       if (!Array.isArray(data)) throw new Error('Invalid admin/VIP list response');
       const now = Date.now();
       setRoles(data.map((row: { username?: unknown; role?: unknown; expiresAt?: unknown; active?: unknown }) => {
@@ -5785,11 +5795,12 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
 
   const handleAcknowledgeRewards = async () => {
     const notice = rewardNotice;
-    if (!notice || notice.profileUpdateOfferAt || vipGrantAcknowledgementLockRef.current) return;
+    if (!notice || notice.profileUpdateOfferAt || notice.giftCampaigns.some(g=>g.kind==='edit_profile') || vipGrantAcknowledgementLockRef.current) return;
     vipGrantAcknowledgementLockRef.current = true;
     setVipGrantAcknowledging(true);
     setVipGrantAcknowledgementError('');
     try {
+      if(notice.giftCampaigns?.length){ const claim=await workerPost('/api/gifts/claim',{campaignIds:notice.giftCampaigns.map(g=>g.id)}); if(claim?.results?.some((r:any)=>r.ok&&r.kind==='edit_profile')) setProfileUpdateOfferAt(new Date().toISOString()); }
       await workerPost('/api/rewards/ack', {
         vipGrantIds: notice.vipGrants.map(({ id }) => id),
       });
@@ -5863,16 +5874,13 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setGiftSpinError('');
     setGiftSpinSaving(true);
     try {
-      const result = await workerPost('/api/admin/spins', {
-        chances,
-        // 0 = every eligible account; the Worker turns it into "no limit".
-        limit: recipients,
+      await workerPost('/api/admin/gifts', {
+        kind: giftKind, amount: chances, cap: recipients,
+        durationDays: Number(giftDuration), username: giftUsername.trim(),
       });
       setShowGiftSpinDialog(false);
       setShowAdminMenu(false);
-      let done = adminProfileActionCopy[lang].giftSpinsDone
-        .replace('{n}', String(Number(result?.credited) || 0))
-        .replace('{skipped}', String(Number(result?.skipped) || 0));
+      let done = `Gift created. Users who log in within ${giftDuration} day(s) see a popup; closing it claims it${recipients?` (first ${recipients})`:' (all users)'}${giftUsername.trim()?` for @${giftUsername.trim().replace(/^@/,'')}`:''}.`;
       window.alert(done);
       void refreshSpinStateRef.current?.().catch(() => {});
     } catch (e) {
@@ -5912,15 +5920,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     }
   };
 
-  const handleGiftUpdateInfoToAll = async () => {
-    const copy = adminProfileActionCopy[lang];
-    if (!window.confirm(PROFILE_UPDATE_OFFER_COPY[lang].resetAllConfirm)) return;
-    try {
-      await workerPost('/api/reset-all');
-      setShowAdminMenu(false);
-      alert(copy.giftUpdateInfoDone);
-    } catch (e) { console.error(e); alert(formatAdminFailure(e, t('resetFailed'))); }
-  };
 
   const filterSubStatusInfo = (() => {
     if (filterSubscriptionActive) return { label: t('subscribedUntil').replace('{d}', new Date(filterSubUntil).toLocaleDateString()), color: '#4ade80' };
@@ -6062,6 +6061,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           return `${vipGrantCopy[lang].rewardVipGrant}${until}`;
         }),
         rewardNotice.profileUpdateOfferAt ? vipGrantCopy[lang].rewardProfileUpdate : null,
+        ...rewardNotice.giftCampaigns.map(g=>g.kind==='tickets'?`${g.amount} ticket(s) — close to claim`:g.kind==='vip'?`VIP ${g.durationDays} day(s) — close to claim`:'Free edit profile — Accept to edit, Decline to forfeit'),
       ].filter((item): item is string => Boolean(item))
     : [];
 
@@ -7474,8 +7474,8 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                     </button>
                   </form>
                 )}
-                <button type="button" onClick={() => { setShowAdminMenu(false); setGiftSpinError(''); setShowGiftSpinDialog(true); }} data-testid="admin-gift-spins-all" style={{ padding: '9px 10px', backgroundColor: '#6b5310', border: '1px solid #f5c518', borderRadius: '6px', fontSize: '13px', color: '#ffe082', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftSpinsButton}</button>
-                <button type="button" onClick={handleGiftUpdateInfoToAll} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
+                <button type="button" onClick={() => { setShowAdminMenu(false); setGiftKind('tickets'); setGiftSpinError(''); setShowGiftSpinDialog(true); workerPost('/api/admin/gifts',{action:'list'}).then((g:any)=>setGiftEvents(g.events||[])).catch(()=>{}); }} data-testid="admin-gift-spins-all" style={{ padding: '9px 10px', backgroundColor: '#6b5310', border: '1px solid #f5c518', borderRadius: '6px', fontSize: '13px', color: '#ffe082', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftSpinsButton}</button>
+                <button type="button" onClick={()=>{setShowAdminMenu(false);setGiftKind('edit_profile');setGiftSpinError('');setShowGiftSpinDialog(true);}} data-testid="admin-gift-update-info-all" style={{ padding: '9px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{adminProfileActionCopy[lang].giftUpdateInfoButton}</button>
 
                 {/* Admin Menu → App settings: the three destinations that used
                     to be hardcoded. Each saves one app_settings row. */}
@@ -7581,6 +7581,17 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
               </label>
             </div>
 
+            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Gift type
+              <select value={giftKind} onChange={e=>setGiftKind(e.target.value as any)} data-testid="gift-kind" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
+                <option value="tickets">Tickets</option><option value="vip">VIP</option><option value="edit_profile">Edit profile</option>
+              </select></label>
+            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Duration (claim window{giftKind==='vip'?' + VIP length':''})
+              <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} data-testid="gift-duration" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
+                <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
+              </select></label>
+            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Specific username (optional)
+              <input value={giftUsername} onChange={e=>setGiftUsername(e.target.value)} placeholder="@username" data-testid="gift-username" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} /></label>
+            {giftEvents.length>0 && <div style={{fontSize:'11px',color:'#aaa'}}><b>Last 10 accepted / ticket gained or used</b>{giftEvents.map((e,i)=><div key={i}>@{e.username||e.tg_id} · {e.kind} · {new Date(e.created_at).toLocaleString()}</div>)}</div>}
             {giftSpinError && (
               <p role="alert" style={{ margin: 0, fontSize: '12px', color: '#fca5a5' }}>{giftSpinError}</p>
             )}
@@ -7646,6 +7657,18 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
               </div>
             </div>
 
+            <div style={{padding:'10px 16px',borderBottom:'1px solid #333',display:'flex',flexDirection:'column',gap:'8px'}}>
+              <b style={{color:'#ffe082',fontSize:'13px'}}>🎁 Gift VIP</b>
+              <div style={{display:'flex',gap:'8px'}}>
+                <input type="number" min={0} value={giftSpinRecipients} onChange={e=>setGiftSpinRecipients(e.target.value)} aria-label="Users (0 = all)" placeholder="Users (0=all)" style={{flex:1,minWidth:0,padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} />
+                <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} aria-label="Gift VIP duration" style={{flex:1,padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
+                  <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
+                </select>
+              </div>
+              <input value={giftUsername} onChange={e=>setGiftUsername(e.target.value)} placeholder="Specific @username (optional)" style={{padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} />
+              <button type="button" onClick={async()=>{try{await workerPost('/api/admin/gifts',{kind:'vip',amount:1,cap:Number(giftSpinRecipients)||0,durationDays:Number(giftDuration),username:giftUsername.trim()});alert('VIP gift created — popup on login, claim on close.');}catch(e){alert(formatAdminFailure(e,'Gift failed'));}}} style={{padding:'9px',background:'#6b5310',color:'#ffe082',border:'1px solid #f5c518',borderRadius:'6px',fontWeight:'bold',cursor:'pointer'}}>Gift VIP</button>
+              {giftEvents.length>0 && <div style={{fontSize:'11px',color:'#aaa'}}><b>Last 10</b>{giftEvents.map((e,i)=><div key={i}>@{e.username||e.tg_id} · {e.kind}</div>)}</div>}
+            </div>
             <div style={{ overflowY: 'auto', padding: '8px 16px 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', backgroundColor: '#232323', border: '1px solid #333', borderRadius: '8px', opacity: 0.55 }}>
                 <span style={{ fontSize: '13px', color: '#aaa' }}>@mileschan852 <span style={{ fontSize: '11px', color: '#f5c518' }}>· {t('owner')}</span></span>
@@ -7691,7 +7714,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
             <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#aaa' }}>Chance % for each outcome. Total at most 100%; the remainder is no prize.</p>
             {DEFAULT_SPIN_ODDS.map((slice, index) => (
               <div key={index} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '5px 0' }}>
-                <span style={{ fontSize: '13px', color: '#eee' }}>{({ vip: 'VIP', hide_name: 'Hide name', filter: 'Filter', invisible: 'Invisible' } as Record<string, string>)[slice.prize] || slice.prize} · {slice.durationDays}d</span>
+                <span style={{ fontSize: '13px', color: '#eee' }}>{({ vip: 'VIP', hide_age: 'Hide age', filter: 'Filter', invisible: 'Invisible' } as Record<string, string>)[slice.prize] || slice.prize} · {slice.durationDays}d</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#aaa', fontSize: '13px' }}>
                   <input type="number" min={0} max={100} step={0.1} value={spinOddsDraft[index] ?? ''} onChange={(e) => { const next = [...spinOddsDraft]; next[index] = e.target.value; setSpinOddsDraft(next); setSpinOddsSaved(false); }} aria-label={`Chance for ${slice.prize} ${slice.durationDays} days`} style={{ width: '72px', padding: '6px', background: '#2a2a2a', border: '1px solid #555', borderRadius: '5px', color: '#fff', textAlign: 'right' }} />%
                 </span>
@@ -7816,7 +7839,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       {isReady && rewardNotice && rewardNoticeItems.length > 0 && (
         <VipGrantNoticeDialog
           title={vipGrantCopy[lang].popupTitle}
-          body={rewardNotice.profileUpdateOfferAt
+          body={rewardNotice.profileUpdateOfferAt || rewardNotice.giftCampaigns.some(g=>g.kind==='edit_profile')
             ? PROFILE_UPDATE_OFFER_COPY[lang].body
             : rewardNotice.vipGrants.length > 0
               ? vipGrantCopy[lang].popupBodyVip
@@ -7827,7 +7850,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           confirmingLabel={vipGrantCopy[lang].popupSaving}
           confirming={vipGrantAcknowledging}
           errorMessage={profileUpdateOfferError || vipGrantAcknowledgementError}
-          profileOffer={rewardNotice.profileUpdateOfferAt ? {
+          profileOffer={rewardNotice.profileUpdateOfferAt || rewardNotice.giftCampaigns.some(g=>g.kind==='edit_profile') ? {
             useNowLabel: PROFILE_UPDATE_OFFER_COPY[lang].useNow,
             forfeitLabel: PROFILE_UPDATE_OFFER_COPY[lang].forfeit,
           } : null}
@@ -7835,7 +7858,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           onUseNow={() => { void handleProfileUpdateOfferDecision('use_now'); }}
           onForfeit={() => { void handleProfileUpdateOfferDecision('forfeit'); }}
           onDismiss={() => {
-            if (!rewardNotice.profileUpdateOfferAt) void handleAcknowledgeRewards();
+            if (!rewardNotice.profileUpdateOfferAt && !rewardNotice.giftCampaigns.some(g=>g.kind==='edit_profile')) void handleAcknowledgeRewards();
           }}
         />
       )}

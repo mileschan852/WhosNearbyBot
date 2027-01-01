@@ -1,4 +1,4 @@
-export type SpinPrizeKey = 'vip' | 'hide_name' | 'filter' | 'invisible';
+export type SpinPrizeKey = 'vip' | 'hide_age' | 'filter' | 'invisible';
 
 export interface SpinOddsSlice {
   prize: SpinPrizeKey;

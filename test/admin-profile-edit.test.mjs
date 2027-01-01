@@ -43,8 +43,8 @@ test('profile form defaults to editable and honors explicit field locks when sav
 test("the all-user action is labeled Gift update info and keeps the one-time offer flow", () => {
   assert.match(appSource, /giftUpdateInfoButton: 'Gift update info'/);
   assert.match(appSource, /data-testid="admin-gift-update-info-all"/);
-  assert.match(appSource, /onClick=\{handleGiftUpdateInfoToAll\}/);
-  assert.match(appSource, /workerPost\('\/api\/reset-all'\)/);
+  assert.match(appSource, /setGiftKind\('edit_profile'\)/);
+  assert.match(appSource, /\/api\/admin\/gifts/);
   // The gift clears nothing: it forces the prefilled edit-info screen at
   // next login instead of wiping any user info.
   assert.match(appSource, /Nothing is cleared/);
