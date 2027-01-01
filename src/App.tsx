@@ -2590,6 +2590,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [giftSpinError, setGiftSpinError] = useState<string>('');
   const [giftKind,setGiftKind]=useState<'tickets'|'vip'|'edit_profile'>('tickets');
   const [giftDuration,setGiftDuration]=useState<string>('7');
+  const [giftVipDuration,setGiftVipDuration]=useState<string>('30');
   const [giftUsername,setGiftUsername]=useState<string>('');
   const [giftEvents,setGiftEvents]=useState<any[]>([]);
   // loaded when admin gift dialog opens (see buttons)
@@ -7659,14 +7660,22 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
 
             <div style={{padding:'10px 16px',borderBottom:'1px solid #333',display:'flex',flexDirection:'column',gap:'8px'}}>
               <b style={{color:'#ffe082',fontSize:'13px'}}>🎁 Gift VIP</b>
-              <div style={{display:'flex',gap:'8px'}}>
-                <input type="number" min={0} value={giftSpinRecipients} onChange={e=>setGiftSpinRecipients(e.target.value)} aria-label="Users (0 = all)" placeholder="Users (0=all)" style={{flex:1,minWidth:0,padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} />
-                <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} aria-label="Gift VIP duration" style={{flex:1,padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
-                  <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
-                </select>
+              <div style={{display:'flex',gap:'8px',alignItems:'flex-end'}}>
+                <label style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:'3px',fontSize:'10px',color:'#aaa'}}>the next X users, 0 for all
+                  <input type="number" min={0} value={giftSpinRecipients} onChange={e=>setGiftSpinRecipients(e.target.value)} aria-label="the next X users, 0 for all" placeholder="0" style={{width:'100%',boxSizing:'border-box',padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} />
+                </label>
+                <label style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:'3px',fontSize:'10px',color:'#aaa'}}>who log in within:
+                  <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} aria-label="who log in within" style={{width:'100%',boxSizing:'border-box',padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
+                    <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
+                  </select>
+                </label>
+                <label style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:'3px',fontSize:'10px',color:'#aaa'}}>duration of VIP
+                  <select value={giftVipDuration} onChange={e=>setGiftVipDuration(e.target.value)} aria-label="duration of VIP" data-testid="gift-vip-duration" style={{width:'100%',boxSizing:'border-box',padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
+                    <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 week</option><option value="30">1 month</option><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option>
+                  </select>
+                </label>
               </div>
-              <input value={giftUsername} onChange={e=>setGiftUsername(e.target.value)} placeholder="Specific @username (optional)" style={{padding:'8px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} />
-              <button type="button" onClick={async()=>{try{await workerPost('/api/admin/gifts',{kind:'vip',amount:1,cap:Number(giftSpinRecipients)||0,durationDays:Number(giftDuration),username:giftUsername.trim()});alert('VIP gift created — popup on login, claim on close.');}catch(e){alert(formatAdminFailure(e,'Gift failed'));}}} style={{padding:'9px',background:'#6b5310',color:'#ffe082',border:'1px solid #f5c518',borderRadius:'6px',fontWeight:'bold',cursor:'pointer'}}>Gift VIP</button>
+              <button type="button" onClick={async()=>{try{await workerPost('/api/admin/gifts',{kind:'vip',amount:1,cap:Number(giftSpinRecipients)||0,durationDays:Number(giftDuration),vipDurationDays:Number(giftVipDuration)});alert('VIP gift created — popup on login, claim on close.');}catch(e){alert(formatAdminFailure(e,'Gift failed'));}}} style={{padding:'9px',background:'#6b5310',color:'#ffe082',border:'1px solid #f5c518',borderRadius:'6px',fontWeight:'bold',cursor:'pointer'}}>Gift VIP</button>
               {giftEvents.length>0 && <div style={{fontSize:'11px',color:'#aaa'}}><b>Last 10</b>{giftEvents.map((e,i)=><div key={i}>@{e.username||e.tg_id} · {e.kind}</div>)}</div>}
             </div>
             <div style={{ overflowY: 'auto', padding: '8px 16px 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
