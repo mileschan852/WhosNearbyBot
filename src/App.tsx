@@ -7690,7 +7690,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
             <h2 style={{ margin: '0 0 6px', fontSize: '16px', color: '#fff' }}>Spinwheel prize chances</h2>
             <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#aaa' }}>Chance % for each outcome. Total at most 100%; the remainder is no prize.</p>
             {DEFAULT_SPIN_ODDS.map((slice, index) => (
-              <div key={{index}} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '5px 0' }}>
+              <div key={index} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '5px 0' }}>
                 <span style={{ fontSize: '13px', color: '#eee' }}>{({ vip: 'VIP', hide_name: 'Hide name', filter: 'Filter', invisible: 'Invisible' } as Record<string, string>)[slice.prize] || slice.prize} · {slice.durationDays}d</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#aaa', fontSize: '13px' }}>
                   <input type="number" min={0} max={100} step={0.1} value={spinOddsDraft[index] ?? ''} onChange={(e) => { const next = [...spinOddsDraft]; next[index] = e.target.value; setSpinOddsDraft(next); setSpinOddsSaved(false); }} aria-label={`Chance for ${slice.prize} ${slice.durationDays} days`} style={{ width: '72px', padding: '6px', background: '#2a2a2a', border: '1px solid #555', borderRadius: '5px', color: '#fff', textAlign: 'right' }} />%
