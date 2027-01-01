@@ -109,7 +109,7 @@ test("the header renders the picker and the init path uses the stored choice", (
   assert.match(appSource, /data-testid="menu-language"/);
   assert.match(appSource, /setLang\(readStoredLang\(\) \?\? resolveTelegramLang\(tgLangCode\)\)/);
   assert.match(appSource, /storeLang\(option\)/);
-  assert.doesNotMatch(appSource, /rafflePayment|RafflePayment/, "the raffle panel must stay gone");
+  assert.doesNotMatch(appSource, /raffle/i, "no raffle naming remains");
   for (const name of declared) {
     assert.ok(appSource.includes(name), `${name} must still be declared`);
   }

@@ -2551,7 +2551,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     active: false,
   });
   const filterAccessNoticeEventRef = useRef<string | null>(null);
-  const [uiClock, setRaffleClock] = useState<number>(Date.now());
+  const [uiClock, setUiClock] = useState<number>(Date.now());
   const [uiServerOffset] = useState<number>(0);
   const [globalVipUntil, setGlobalVipUntil] = useState<number>(0);
   const [filterSubUntil, setFilterSubUntil] = useState<number>(0);
@@ -3166,14 +3166,14 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   useEffect(() => {
     // Snap the clock forward the instant a counter appears so it never reads
     // stale for up to one coarse tick.
-    if (secondsVisible) setRaffleClock(Date.now() + uiServerOffset);
+    if (secondsVisible) setUiClock(Date.now() + uiServerOffset);
   }, [secondsVisible, uiServerOffset]);
   useEffect(() => {
     let timer: number | undefined;
     const schedule = () => {
       timer = window.setTimeout(() => {
         if (document.visibilityState === 'visible') {
-          setRaffleClock(Date.now() + uiServerOffset);
+          setUiClock(Date.now() + uiServerOffset);
         }
         schedule();
       }, secondsVisibleRef.current && document.visibilityState === 'visible' ? 1000 : 15_000);
