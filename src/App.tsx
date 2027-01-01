@@ -2588,7 +2588,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [giftSpinRecipients, setGiftSpinRecipients] = useState<string>('0');
   const [giftSpinSaving, setGiftSpinSaving] = useState<boolean>(false);
   const [giftSpinError, setGiftSpinError] = useState<string>('');
-  const [giftKind,setGiftKind]=useState<'tickets'|'vip'|'edit_profile'>('tickets');
+  const [giftKind,setGiftKind]=useState<'tickets'|'edit_profile'>('tickets');
   const [giftDuration,setGiftDuration]=useState<string>('7');
   const [giftVipDuration,setGiftVipDuration]=useState<string>('30');
   const [giftUsername,setGiftUsername]=useState<string>('');
@@ -7582,11 +7582,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
               </label>
             </div>
 
-            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Gift type
-              <select value={giftKind} onChange={e=>setGiftKind(e.target.value as any)} data-testid="gift-kind" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
-                <option value="tickets">Tickets</option><option value="vip">VIP</option><option value="edit_profile">Edit profile</option>
-              </select></label>
-            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Duration (claim window{giftKind==='vip'?' + VIP length':''})
+            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Duration (claim window)
               <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} data-testid="gift-duration" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
                 <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
               </select></label>
