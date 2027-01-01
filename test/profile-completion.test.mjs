@@ -428,10 +428,12 @@ test('reset profiles reopen completion with the selected entry defaults as valid
     /profileSetupWasForfeited/,
     'forfeiting an optional reset offer must not bypass mandatory profile completion',
   );
+  // The gift clears nothing: use-now opens the prefilled edit-info screen,
+  // and forfeiting sends only genuinely incomplete profiles to setup.
   assert.match(
     appSource,
-    /if \(decision === 'use_now'\) \{[\s\S]*?setShowProfileSetup\(true\);[\s\S]*?\} else \{[\s\S]*?setShowProfileSetup\(true\);/,
-    'choosing either reset-offer response must keep incomplete users in profile completion',
+    /if \(decision === 'use_now'\) \{[\s\S]*?setShowProfileEditModal\(true\);[\s\S]*?\} else \{[\s\S]*?if \(!isComplete\) setShowProfileSetup\(true\);/,
+    'gift use-now must open the edit screen; forfeit keeps incomplete users in completion',
   );
 });
 
