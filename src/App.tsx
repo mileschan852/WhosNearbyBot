@@ -2606,6 +2606,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const [blockedLoading, setBlockedLoading] = useState(false);
   const [blockedError, setBlockedError] = useState('');
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
+  const [showSpinOddsModal, setShowSpinOddsModal] = useState<boolean>(false);
+  const [spinOddsDraft, setSpinOddsDraft] = useState<string[]>(DEFAULT_SPIN_ODDS.map((o) => String(o.percent)));
+  const [spinOddsSaving, setSpinOddsSaving] = useState(false);
+  const [spinOddsError, setSpinOddsError] = useState('');
+  const [spinOddsSaved, setSpinOddsSaved] = useState(false);
   const [newRoleDuration, setNewRoleDuration] = useState<VipRoleDuration>('none');
   const [rewardNotice, setRewardNotice] = useState<RewardNotice | null>(null);
   const [vipGrantAcknowledging, setVipGrantAcknowledging] = useState(false);
@@ -5607,6 +5612,45 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     }
   };
 
+  const loadSpinOddsEditor = async () => {
+    setSpinOddsError('');
+    setSpinOddsSaved(false);
+    try {
+      const data = await workerPost('/api/spin/state');
+      const odds = Array.isArray(data?.odds) && data.odds.length === DEFAULT_SPIN_ODDS.length ? data.odds : DEFAULT_SPIN_ODDS;
+      setSpinOddsDraft(odds.map((o: SpinOddsSlice) => String(o.percent)));
+      if (data) setSpinState((prev) => (prev ? { ...prev, odds } : prev));
+    } catch (error) {
+      console.error('Could not load spin odds:', error);
+      setSpinOddsError('Could not load current chances.');
+    }
+  };
+
+  const handleSaveSpinOdds = async () => {
+    if (spinOddsSaving) return;
+    const percents = spinOddsDraft.map((v) => Number(v));
+    const total = percents.reduce((sum, n) => sum + n, 0);
+    if (percents.some((n) => !Number.isFinite(n) || n < 0 || n > 100) || total > 100) {
+      setSpinOddsError('Each chance must be 0-100 and the total at most 100%.');
+      return;
+    }
+    setSpinOddsSaving(true);
+    setSpinOddsError('');
+    setSpinOddsSaved(false);
+    try {
+      const result = await workerPost('/api/admin/spin-odds', { percents });
+      if (result?.ok !== true || !Array.isArray(result.odds)) throw new Error('Save was not confirmed');
+      setSpinOddsDraft(result.odds.map((o: SpinOddsSlice) => String(o.percent)));
+      setSpinState((prev) => (prev ? { ...prev, odds: result.odds } : prev));
+      setSpinOddsSaved(true);
+    } catch (error) {
+      console.error('Could not save spin odds:', error);
+      setSpinOddsError('Save failed. Chances were not changed.');
+    } finally {
+      setSpinOddsSaving(false);
+    }
+  };
+
   const loadAdminPayments = async (
     search = paymentsSearch,
     offset = 0,
@@ -7339,6 +7383,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
           >
                 <button type="button" onClick={() => { setShowAdminMenu(false); setShowRolesModal(true); loadRoles(); }} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{t('adminVipList')}</button>
                 <button type="button" onClick={() => { setShowAdminMenu(false); setShowBlockedModal(true); void loadBlockedAccounts(); }} data-testid="button-open-blocked-accounts" style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>Blocked accounts</button>
+                <button type="button" onClick={() => { setShowAdminMenu(false); setShowSpinOddsModal(true); void loadSpinOddsEditor(); }} data-testid="button-open-spin-odds" style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>Spinwheel prize chances</button>
                 <button
                   type="button"
                   onClick={openPaymentReview}
@@ -7639,6 +7684,31 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       )}
 
 
+      {showSpinOddsModal && isAdmin && (
+        <div onClick={() => setShowSpinOddsModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 10001, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px' }}>
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Spinwheel prize chances" data-testid="spin-odds-modal" style={{ width: '100%', maxWidth: '420px', maxHeight: '85vh', overflowY: 'auto', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '12px', padding: '14px' }}>
+            <h2 style={{ margin: '0 0 6px', fontSize: '16px', color: '#fff' }}>Spinwheel prize chances</h2>
+            <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#aaa' }}>Chance % for each outcome. Total at most 100%; the remainder is no prize.</p>
+            {DEFAULT_SPIN_ODDS.map((slice, index) => (
+              <div key={{index}} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '5px 0' }}>
+                <span style={{ fontSize: '13px', color: '#eee' }}>{({ vip: 'VIP', hide_name: 'Hide name', filter: 'Filter', invisible: 'Invisible' } as Record<string, string>)[slice.prize] || slice.prize} · {slice.durationDays}d</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#aaa', fontSize: '13px' }}>
+                  <input type="number" min={0} max={100} step={0.1} value={spinOddsDraft[index] ?? ''} onChange={(e) => { const next = [...spinOddsDraft]; next[index] = e.target.value; setSpinOddsDraft(next); setSpinOddsSaved(false); }} aria-label={`Chance for ${slice.prize} ${slice.durationDays} days`} style={{ width: '72px', padding: '6px', background: '#2a2a2a', border: '1px solid #555', borderRadius: '5px', color: '#fff', textAlign: 'right' }} />%
+                </span>
+              </div>
+            ))}
+            {(() => { const total = spinOddsDraft.reduce((sum, v) => sum + (Number(v) || 0), 0); return (
+              <p style={{ fontSize: '13px', color: total > 100 ? '#fca5a5' : '#aaa', margin: '10px 0' }}>Total {total.toFixed(1)}% · No prize {Math.max(0, 100 - total).toFixed(1)}%</p>
+            ); })()}
+            {spinOddsError && <p role="alert" style={{ color: '#fca5a5', fontSize: '13px' }}>{spinOddsError}</p>}
+            {spinOddsSaved && <p style={{ color: '#86efac', fontSize: '13px' }}>Saved. New chances apply to the next spin.</p>}
+            <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+              <button type="button" onClick={() => void handleSaveSpinOdds()} disabled={spinOddsSaving} style={{ flex: 1, padding: '10px', backgroundColor: '#2563eb', border: 'none', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>{spinOddsSaving ? 'Saving…' : 'Save chances'}</button>
+              <button type="button" onClick={() => setShowSpinOddsModal(false)} style={{ padding: '10px 14px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '14px' }}>{t('close')}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showBlockedModal && isAdmin && (
         <div onClick={() => setShowBlockedModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 3000, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
           <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Blocked accounts" data-testid="blocked-accounts-modal" style={{ width: '100%', maxWidth: '420px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0,0,0,0.7)' }}>
