@@ -907,8 +907,6 @@ const STATUS_BAR_COPY: Record<LangKey, StatusBarCopy> = {
 };
 type GiftSpinCopy = {
   title: string;
-  amount: string;
-  amountHint: string;
   recipients: string;
   recipientsHint: string;
   confirm: string;
@@ -917,76 +915,63 @@ type GiftSpinCopy = {
   invalid: string;
 };
 
-// One row: how many tickets each user gets, and how many users. 0 recipients
-// means everyone. There is no expiry choice any more, because tickets never
-// expire, and no login-window choice: eligibility is "the account existed
-// before the giveaway", enforced server-side.
+// One row: how many users, then the claim window. Each user gets exactly
+// one ticket / one edit-profile update, so there is no per-user amount
+// field. 0 recipients means everyone.
 const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   en: {
     title: 'Gift tickets',
-    amount: 'Tickets to give',
-    amountHint: '1 to 1000 per user',
     recipients: 'Users (0 = all)',
     recipientsHint: '0 gives to every eligible user',
     confirm: 'Gift tickets',
     cancel: 'Cancel',
     working: 'Gifting…',
-    invalid: 'Enter 1 to 1000 tickets, and 0 or more users.',
+    invalid: 'Enter 0 or more users.',
   },
   'zh-CN': {
     title: '赠送门票',
-    amount: '赠送数量',
-    amountHint: '每人 1 到 1000 张',
     recipients: '用户数（0 = 全部）',
     recipientsHint: '0 表示所有符合条件的用户',
     confirm: '确认赠送',
     cancel: '取消',
     working: '赠送中…',
-    invalid: '请输入 1 到 1000 张门票，以及 0 或更多用户。',
+    invalid: '请输入 0 或更多用户。',
   },
   'zh-TW': {
     title: '贈送門票',
-    amount: '贈送數量',
-    amountHint: '每人 1 到 1000 張',
     recipients: '用戶數（0 = 全部）',
     recipientsHint: '0 表示所有符合條件的用戶',
     confirm: '確認贈送',
     cancel: '取消',
     working: '贈送中…',
-    invalid: '請輸入 1 到 1000 張門票，以及 0 或更多用戶。',
+    invalid: '請輸入 0 或更多用戶。',
   },
   ja: {
     title: 'チケットの贈り物',
-    amount: '贈る枚数',
-    amountHint: '1人あたり 1〜1000 枚',
     recipients: '人数（0 = 全員）',
     recipientsHint: '0 で対象ユーザー全員に贈ります',
     confirm: '贈る',
     cancel: 'キャンセル',
     working: '贈呈中…',
-    invalid: 'チケットは1〜1000枚、人数は0以上で入力してください。',
+    invalid: '人数は0以上で入力してください。',
   },
   ko: {
     title: '티켓 선물',
-    amount: '선물할 티켓',
-    amountHint: '1인당 1~1000장',
     recipients: '인원 (0 = 전체)',
     recipientsHint: '0이면 대상 사용자 전원에게 지급',
     confirm: '선물하기',
     cancel: '취소',
     working: '선물 중…',
-    invalid: '티켓은 1~1000장, 인원은 0 이상으로 입력하세요.',
+    invalid: '인원은 0 이상으로 입력하세요.',
   },
   ru: {
     title: 'Подарить билеты',
-    amount: 'Сколько билетов',
-    amountHint: 'от 1 до 1000 на пользователя',
     recipients: 'Пользователей (0 = все)',
     recipientsHint: '0 — всем подходящим пользователям',
     confirm: 'Подарить',
     cancel: 'Отмена',
     working: 'Отправляем…',
-    invalid: 'Билетов от 1 до 1000, пользователей 0 или больше.',
+    invalid: 'Пользователей 0 или больше.',
   },
 };
 
@@ -2582,7 +2567,6 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   // The gift-spins dialog's own state. Kept separate from the admin menu so
   // closing the menu does not silently discard a half-filled gift.
   const [showGiftSpinDialog, setShowGiftSpinDialog] = useState<boolean>(false);
-  const [giftSpinAmount, setGiftSpinAmount] = useState<string>('3');
   // Recipient count, not an audience slice: 0 means everyone. No expiry state
   // exists any more, because tickets never expire.
   const [giftSpinRecipients, setGiftSpinRecipients] = useState<string>('0');
@@ -5862,12 +5846,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   // notices is a gift nobody spends.
   const handleGiftSpinsSubmit = async () => {
     const copy = GIFT_SPIN_COPY[lang];
-    const chances = Number(giftSpinAmount);
     const recipients = giftSpinRecipients.trim() === '' ? 0 : Number(giftSpinRecipients);
-    if (!Number.isSafeInteger(chances) || chances < 1 || chances > 1000) {
-      setGiftSpinError(copy.invalid);
-      return;
-    }
     if (!Number.isSafeInteger(recipients) || recipients < 0 || recipients > 100000) {
       setGiftSpinError(copy.invalid);
       return;
@@ -5876,7 +5855,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     setGiftSpinSaving(true);
     try {
       await workerPost('/api/admin/gifts', {
-        kind: giftKind, amount: chances, cap: recipients,
+        kind: giftKind, amount: 1, cap: recipients,
         durationDays: Number(giftDuration), username: giftUsername.trim(),
       });
       setShowGiftSpinDialog(false);
@@ -7546,25 +7525,10 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
               🎡 {GIFT_SPIN_COPY[lang].title}
             </h2>
 
-            {/* One row: tickets per user, then how many users. 0 recipients
-                means every eligible user. */}
+            {/* One row: how many users, then the claim window. Each user
+                gets exactly one, so there is no per-user amount field.
+                0 recipients means every eligible user. */}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-              <label style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
-                {GIFT_SPIN_COPY[lang].amount}
-                <input
-                  type="number"
-                  min={1}
-                  max={1000}
-                  step={1}
-                  value={giftSpinAmount}
-                  onChange={(event) => setGiftSpinAmount(event.target.value)}
-                  aria-label={GIFT_SPIN_COPY[lang].amount}
-                  data-testid="gift-spin-amount"
-                  style={{ padding: '9px 10px', backgroundColor: '#121212', color: '#fff', border: '1px solid #555', borderRadius: '6px', fontSize: '14px' }}
-                />
-                <span style={{ fontSize: '11px', color: '#888' }}>{GIFT_SPIN_COPY[lang].amountHint}</span>
-              </label>
-
               <label style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
                 {GIFT_SPIN_COPY[lang].recipients}
                 <input
@@ -7580,12 +7544,15 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                 />
                 <span style={{ fontSize: '11px', color: '#888' }}>{GIFT_SPIN_COPY[lang].recipientsHint}</span>
               </label>
+
+              <label style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#bbb' }}>
+                Duration (claim window)
+                <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} data-testid="gift-duration" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px',fontSize:'14px'}}>
+                  <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
+                </select>
+              </label>
             </div>
 
-            <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Duration (claim window)
-              <select value={giftDuration} onChange={e=>setGiftDuration(e.target.value)} data-testid="gift-duration" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}}>
-                <option value="1">1 day</option><option value="3">3 days</option><option value="7">1 wk</option><option value="14">2 wks</option><option value="30">1m</option><option value="90">3m</option><option value="180">6m</option><option value="365">1yr</option>
-              </select></label>
             <label style={{display:'flex',flexDirection:'column',gap:'4px',fontSize:'12px',color:'#bbb'}}>Specific username (optional)
               <input value={giftUsername} onChange={e=>setGiftUsername(e.target.value)} placeholder="@username" data-testid="gift-username" style={{padding:'9px',background:'#2a2a2a',color:'#fff',border:'1px solid #444',borderRadius:'6px'}} /></label>
             {giftEvents.length>0 && <div style={{fontSize:'11px',color:'#aaa'}}><b>Last 10 accepted / ticket gained or used</b>{giftEvents.map((e,i)=><div key={i}>@{e.username||e.tg_id} · {e.kind} · {new Date(e.created_at).toLocaleString()}</div>)}</div>}
