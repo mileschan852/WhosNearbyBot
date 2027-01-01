@@ -45,5 +45,9 @@ test("the all-user action is labeled Gift update info and keeps the one-time off
   assert.match(appSource, /data-testid="admin-gift-update-info-all"/);
   assert.match(appSource, /onClick=\{handleGiftUpdateInfoToAll\}/);
   assert.match(appSource, /workerPost\('\/api\/reset-all'\)/);
-  assert.match(appSource, /birth date\/age/);
+  // The gift clears nothing: it forces the prefilled edit-info screen at
+  // next login instead of wiping any user info.
+  assert.match(appSource, /Nothing is cleared/);
+  assert.doesNotMatch(appSource, /clears only their birth date/);
+  assert.match(appSource, /decision === 'use_now'[\s\S]*?setShowProfileEditModal\(true\)/);
 });
