@@ -108,7 +108,7 @@ function spinBootstrap() {
         case '/api/known/review/pending':
           return json({ pending: null, requests: [] });
         case '/api/rewards/pending':
-          return json({ notices: [], raffleAwards: [] });
+          return json({ notices: [] });
         case '/api/profile':
           return json({ updated: true, profile: { ...profile, ...(body.profile || {}) } });
         case '/api/profile/check':

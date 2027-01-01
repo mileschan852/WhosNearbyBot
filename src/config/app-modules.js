@@ -1,16 +1,12 @@
 export const DEFAULT_APP_MODULES = Object.freeze({
   gridFilter: true,
   map: true,
-  // The star menu holds the wheel (the monthly raffle it replaced is gone).
-  // `starRaffle` is still accepted as an alias so an older deployment's
-  // config.json keeps working untouched.
+  // The star menu holds the spin wheel; tickets are the single currency.
   starWheel: true,
   flyingMessage: true,
 });
 
 const appModuleIds = Object.freeze(Object.keys(DEFAULT_APP_MODULES));
-const LEGACY_MODULE_ALIASES = Object.freeze({ starRaffle: 'starWheel' });
-
 function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -23,7 +19,7 @@ export function parseAppModules(value) {
 
   const normalized = {};
   for (const [rawId, enabled] of Object.entries(value)) {
-    const id = LEGACY_MODULE_ALIASES[rawId] || rawId;
+    const id = rawId;
     if (!appModuleIds.includes(id)) {
       throw new Error(`Unknown app module "${rawId}".`);
     }
