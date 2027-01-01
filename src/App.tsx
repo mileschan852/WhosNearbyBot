@@ -2601,6 +2601,11 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
   const adminEditRequestRef = useRef(0);
   const adminEditTargetId = adminEditTarget?.id ?? null;
   const [showRolesModal, setShowRolesModal] = useState<boolean>(false);
+  const [showBlockedModal, setShowBlockedModal] = useState<boolean>(false);
+  const [blockedAccounts, setBlockedAccounts] = useState<{ id: string; name: string | null; username: string | null }[]>([]);
+  const [blockedLoading, setBlockedLoading] = useState(false);
+  const [blockedError, setBlockedError] = useState('');
+  const [unblockingId, setUnblockingId] = useState<string | null>(null);
   const [newRoleDuration, setNewRoleDuration] = useState<VipRoleDuration>('none');
   const [rewardNotice, setRewardNotice] = useState<RewardNotice | null>(null);
   const [vipGrantAcknowledging, setVipGrantAcknowledging] = useState(false);
@@ -5554,6 +5559,40 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
     }
   };
 
+  const loadBlockedAccounts = async () => {
+    setBlockedLoading(true);
+    setBlockedError('');
+    try {
+      const data = await workerPost('/api/admin/blocked-accounts', { action: 'list' });
+      if (!Array.isArray(data?.blocked)) throw new Error('Invalid blocked accounts response');
+      setBlockedAccounts(data.blocked.filter((row: { id?: unknown }) => typeof row?.id === 'string'));
+    } catch (error) {
+      console.error('Could not load blocked accounts:', error);
+      setBlockedError('Could not load blocked accounts.');
+    } finally {
+      setBlockedLoading(false);
+    }
+  };
+
+  const handleUnblockAccount = async (id: string) => {
+    if (unblockingId) return;
+    setUnblockingId(id);
+    setBlockedError('');
+    try {
+      const result = await workerPost('/api/admin/blocked-accounts', {
+        action: 'unblock',
+        target_id: id.replace(/^tg_/, ''),
+      });
+      if (result?.unblocked !== true) throw new Error('Unblock was not confirmed');
+      setBlockedAccounts((rows) => rows.filter((row) => row.id !== id));
+    } catch (error) {
+      console.error('Could not unblock account:', error);
+      setBlockedError('Unblock failed. The account is still blocked.');
+    } finally {
+      setUnblockingId(null);
+    }
+  };
+
   const loadAdminPayments = async (
     search = paymentsSearch,
     offset = 0,
@@ -7285,6 +7324,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
             style={{ position: 'absolute', top: '56px', left: '12px', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '8px', padding: '6px', minWidth: '210px', maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100vh - 72px)', overflowY: 'auto', boxShadow: '0 6px 20px rgba(0,0,0,0.6)', display: 'flex', flexDirection: 'column', gap: '4px' }}
           >
                 <button type="button" onClick={() => { setShowAdminMenu(false); setShowRolesModal(true); loadRoles(); }} style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>{t('adminVipList')}</button>
+                <button type="button" onClick={() => { setShowAdminMenu(false); setShowBlockedModal(true); void loadBlockedAccounts(); }} data-testid="button-open-blocked-accounts" style={{ padding: '9px 10px', backgroundColor: '#2a2a2a', border: '1px solid #444', borderRadius: '6px', fontSize: '13px', color: '#fff', cursor: 'pointer', textAlign: 'left' }}>Blocked accounts</button>
                 <button
                   type="button"
                   onClick={openPaymentReview}
@@ -7584,6 +7624,41 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         </div>
       )}
 
+
+      {showBlockedModal && isAdmin && (
+        <div onClick={() => setShowBlockedModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 3000, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Blocked accounts" data-testid="blocked-accounts-modal" style={{ width: '100%', maxWidth: '420px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0,0,0,0.7)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid #333' }}>
+              <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#fff' }}>Blocked accounts</h2>
+              <button type="button" onClick={() => setShowBlockedModal(false)} style={{ background: 'none', border: 'none', color: '#888', fontSize: '22px', cursor: 'pointer', lineHeight: 1 }} aria-label={t('close')}>×</button>
+            </div>
+            <div style={{ overflowY: 'auto', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#999' }}>Unblocking resets the profile; the account must complete it again.</p>
+              {blockedLoading && <div role="status" style={{ fontSize: '12px', color: '#aaa', textAlign: 'center', padding: '10px' }}>{t('loading')}</div>}
+              {blockedError && (
+                <div role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#fca5a5', fontSize: '12px', padding: '10px' }}>
+                  <span>{blockedError}</span>
+                  <button type="button" onClick={() => void loadBlockedAccounts()} style={{ padding: '4px 8px', border: '1px solid #555', borderRadius: '5px', background: '#2a2a2a', color: '#fff', cursor: 'pointer' }}>{t('refresh')}</button>
+                </div>
+              )}
+              {!blockedLoading && blockedAccounts.map((account) => (
+                <div key={account.id} data-testid={`blocked-account-${account.id}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '10px', backgroundColor: '#232323', border: '1px solid #333', borderRadius: '8px' }}>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '13px', color: '#fff' }}>
+                    {account.id}
+                    {account.username ? <span style={{ fontSize: '11px', color: '#999' }}> · @{account.username}</span> : null}
+                  </span>
+                  <button type="button" disabled={unblockingId !== null} onClick={() => void handleUnblockAccount(account.id)} data-testid={`unblock-${account.id}`} style={{ flexShrink: 0, padding: '4px 10px', backgroundColor: '#166534', border: '1px solid #15803d', borderRadius: '6px', color: '#fff', fontSize: '12px', cursor: unblockingId !== null ? 'wait' : 'pointer' }}>
+                    {unblockingId === account.id ? 'Unblocking…' : 'Unblock'}
+                  </button>
+                </div>
+              ))}
+              {!blockedLoading && !blockedError && blockedAccounts.length === 0 && (
+                <div style={{ fontSize: '12px', color: '#777', textAlign: 'center', padding: '10px' }}>No blocked accounts.</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {showPaymentReview && isAdmin && (
         <Suspense
