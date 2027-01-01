@@ -378,11 +378,11 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
 }> = {
   en: {
     title: 'Free profile update',
-    body: 'You have received one free opportunity to update your profile. Use it now or forfeit it.',
+    body: 'You have received one free opportunity to update your profile. Your existing info is kept and prefilled — use it now or forfeit it.',
     useNow: 'Use now',
     forfeit: 'Forfeit',
     failed: 'We could not save your choice. Please refresh the app and try again.',
-    resetAllConfirm: 'Gift update info to all users? This clears only their birth date/age and shows the free-update offer at their next login. Photos, locations, and last-online data stay unchanged.',
+    resetAllConfirm: 'Gift update info to all users? Nothing is cleared — every user keeps all their info and is shown the edit-info screen, prefilled, at their next login for one free update.',
   },
   'zh-CN': {
     title: '免费更新资料',
@@ -390,7 +390,7 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
     useNow: '现在使用',
     forfeit: '放弃',
     failed: '无法保存您的选择。请刷新应用后重试。',
-    resetAllConfirm: '向所有用户赠送资料更新机会？此操作只会清除出生日期/年龄，并在下次登录时显示免费更新提示。照片、位置和最近上线时间保持不变。',
+    resetAllConfirm: '向所有用户赠送资料更新机会？不会清除任何资料——每位用户保留全部信息，下次登录时将显示已预填现有资料的编辑页面，可免费更新一次。',
   },
   'zh-TW': {
     title: '免費更新資料',
@@ -398,7 +398,7 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
     useNow: '現在使用',
     forfeit: '放棄',
     failed: '無法儲存您的選擇。請重新整理應用程式後重試。',
-    resetAllConfirm: '向所有使用者贈送資料更新機會？此操作只會清除出生日期／年齡，並在下次登入時顯示免費更新提示。照片、位置和最近上線時間保持不變。',
+    resetAllConfirm: '向所有使用者贈送資料更新機會？不會清除任何資料——每位使用者保留全部資訊，下次登入時將顯示已預填現有資料的編輯頁面，可免費更新一次。',
   },
   ja: {
     title: 'プロフィール無料更新',
@@ -406,7 +406,7 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
     useNow: '今すぐ利用',
     forfeit: '放棄する',
     failed: '選択を保存できませんでした。アプリを更新して、もう一度お試しください。',
-    resetAllConfirm: '全ユーザーにプロフィール更新の機会を贈りますか？生年月日／年齢のみを消去し、次回ログイン時に無料更新の案内を表示します。写真・位置情報・最終オンライン時刻は保持されます。',
+    resetAllConfirm: '全ユーザーにプロフィール更新の機会を贈りますか？何も消去されません。全員が既存の情報を保持し、次回ログイン時に現在の内容が入力済みの編集画面が表示され、1回無料で更新できます。',
   },
   ko: {
     title: '무료 프로필 업데이트',
@@ -414,7 +414,7 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
     useNow: '지금 사용',
     forfeit: '포기',
     failed: '선택을 저장하지 못했습니다. 앱을 새로고침한 후 다시 시도해 주세요.',
-    resetAllConfirm: '모든 사용자에게 프로필 업데이트 기회를 선물할까요? 생년월일/나이만 지우고 다음 로그인 때 무료 업데이트 안내를 표시합니다. 사진, 위치, 마지막 접속 시간은 유지됩니다.',
+    resetAllConfirm: '모든 사용자에게 프로필 업데이트 기회를 선물할까요? 아무것도 지워지지 않습니다. 모든 사용자가 기존 정보를 유지하고, 다음 로그인 때 현재 정보가 채워진 편집 화면이 표시되어 한 번 무료로 업데이트할 수 있습니다.',
   },
   ru: {
     title: 'Бесплатное обновление профиля',
@@ -422,7 +422,7 @@ const PROFILE_UPDATE_OFFER_COPY: Record<LangKey, {
     useNow: 'Использовать',
     forfeit: 'Отказаться',
     failed: 'Не удалось сохранить выбор. Обновите приложение и попробуйте снова.',
-    resetAllConfirm: 'Подарить всем пользователям обновление профиля? Будут удалены только дата рождения и возраст, а при следующем входе появится предложение бесплатного обновления. Фото, местоположение и время последнего входа сохранятся.',
+    resetAllConfirm: 'Подарить всем пользователям обновление профиля? Ничего не удаляется — все сохраняют свои данные, а при следующем входе откроется экран редактирования с уже заполненными данными для одного бесплатного обновления.',
   },
 };
 const FILTER_UI_COPY: Record<LangKey, {
@@ -2256,7 +2256,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditDone: 'Profile updated.',
     adminEditFailed: 'Could not update this profile.',
     giftUpdateInfoButton: 'Gift update info',
-    giftUpdateInfoDone: 'The free update offer was gifted to all users; their birth date/age was cleared. Photos, locations, and last-online data stayed unchanged.',
+    giftUpdateInfoDone: 'Gifted to all users. Nothing was cleared; each user will see the edit-info screen, prefilled with their existing info, at next login.',
     giftSpinsButton: 'Gift tickets',
     giftSpinsPrompt: 'How many tickets per user (1-1000), and how many users? 0 users means everyone.',
     giftSpinsDone: '{n} users received the tickets. {skipped} accounts registered after the giveaway were skipped. Announced in the app and every linked chat.',
@@ -2270,7 +2270,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditDone: '资料已更新。',
     adminEditFailed: '无法更新此资料。',
     giftUpdateInfoButton: '赠送资料更新',
-    giftUpdateInfoDone: '已向所有用户赠送免费更新机会，并清除出生日期/年龄；照片、位置和最近上线时间保持不变。',
+    giftUpdateInfoDone: '已赠送给所有用户。未清除任何资料；每位用户下次登录时将看到预填现有资料的编辑页面。',
     giftSpinsButton: '赠送门票',
     giftSpinsPrompt: '每位用户赠送多少门票（1-1000），赠送给多少用户？0 表示全部。',
     giftSpinsDone: '已向 {n} 位用户赠送门票，另有 {skipped} 个在赠送之后注册的账号被排除。已在应用和所有关联聊天中公告。',
@@ -2284,7 +2284,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditDone: '資料已更新。',
     adminEditFailed: '無法更新此資料。',
     giftUpdateInfoButton: '贈送資料更新',
-    giftUpdateInfoDone: '已向所有用戶贈送免費更新機會，並清除出生日期／年齡；照片、位置和最近上線時間保持不變。',
+    giftUpdateInfoDone: '已贈送給所有使用者。未清除任何資料；每位使用者下次登入時將看到預填現有資料的編輯頁面。',
     giftSpinsButton: '贈送門票',
     giftSpinsPrompt: '每位使用者贈送多少門票（1-1000），贈送給多少使用者？0 表示全部。',
     giftSpinsDone: '已向 {n} 位使用者贈送門票，另有 {skipped} 個在贈送之後註冊的帳號被排除。已在應用程式和所有關聯聊天中公告。',
@@ -2298,7 +2298,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditDone: 'プロフィールを更新しました。',
     adminEditFailed: 'プロフィールを更新できませんでした。',
     giftUpdateInfoButton: 'プロフィール更新を贈る',
-    giftUpdateInfoDone: '全ユーザーに無料更新の機会を贈り、生年月日／年齢を消去しました。写真・位置情報・最終オンライン時刻は保持されています。',
+    giftUpdateInfoDone: '全ユーザーに贈りました。何も消去されていません。次回ログイン時に、現在の情報が入力済みの編集画面が表示されます。',
     giftSpinsButton: 'チケットを贈る',
     giftSpinsPrompt: '1人あたり何枚（1〜1000）、何人に贈りますか？0 は全員です。',
     giftSpinsDone: '{n} 人にチケットを贈りました。{skipped} 件のアカウントは贈呈後に登録されたため除外されました。アプリとすべての連携チャットで告知しました。',
@@ -2312,7 +2312,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditDone: '프로필이 업데이트되었습니다.',
     adminEditFailed: '프로필을 업데이트하지 못했습니다.',
     giftUpdateInfoButton: '프로필 업데이트 선물',
-    giftUpdateInfoDone: '모든 사용자에게 무료 업데이트 기회를 선물하고 생년월일/나이를 지웠습니다. 사진, 위치, 마지막 접속 시간은 유지됩니다.',
+    giftUpdateInfoDone: '모든 사용자에게 선물했습니다. 아무것도 지워지지 않았으며, 다음 로그인 때 현재 정보가 채워진 편집 화면이 표시됩니다.',
     giftSpinsButton: '티켓 선물',
     giftSpinsPrompt: '1인당 몇 장(1-1000), 몇 명에게 선물할까요? 0이면 전원입니다.',
     giftSpinsDone: '{n}명에게 티켓을 선물했습니다. {skipped}개 계정은 선물 이후 가입해 제외되었습니다. 앱과 연결된 모든 채팅에 공지했습니다.',
@@ -2326,7 +2326,7 @@ const adminProfileActionCopy: Record<LangKey, AdminProfileActionCopy> = {
     adminEditDone: 'Профиль обновлён.',
     adminEditFailed: 'Не удалось обновить профиль.',
     giftUpdateInfoButton: 'Подарить обновление профиля',
-    giftUpdateInfoDone: 'Всем пользователям подарена возможность бесплатного обновления и удалены дата рождения/возраст. Фото, местоположение и время последнего входа сохранены.',
+    giftUpdateInfoDone: 'Подарено всем пользователям. Ничего не удалено; при следующем входе откроется экран редактирования с существующими данными.',
     giftSpinsButton: 'Подарить билеты',
     giftSpinsPrompt: 'Сколько билетов на пользователя (1-1000) и скольким пользователям? 0 — всем.',
     giftSpinsDone: 'Билеты подарены {n} пользователям; {skipped} аккаунтов зарегистрировались после розыгрыша и были пропущены. Объявлено в приложении и во всех привязанных чатах.',
@@ -3736,6 +3736,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         profile: profileUpdate,
       });
       applyOwnProfile(result.profile);
+      setProfileUpdateOfferAt(null);
     if (isManSeekingMan) applyDefaultFiltersFromPreferences(rolePref, safetyPref, playstylePref);
       setShowProfileSetup(false);
       setShowProfileEditModal(false);
@@ -3760,16 +3761,29 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         profileUpdateDecision: decision,
       });
       setRewardNotice(null);
-      setProfileUpdateOfferAt(null);
       setProfileUpdateOfferError('');
       setVipGrantAcknowledgementError('');
       if (decision === 'use_now') {
+        // The gift clears nothing: open the edit-info screen prefilled with
+        // the existing profile. The offer flag stays set until that edit is
+        // saved (the save consumes it and needs no edit pass); closing the
+        // screen without saving leaves it forced again at next login.
         setErrorMessage('');
-        setShowProfileSetup(true);
+        setShowProfileEditModal(true);
       } else {
-        // Forfeiting the optional reset offer never bypasses mandatory profile
-        // completion; incomplete users remain blocked until they fill required fields.
-        setShowProfileSetup(true);
+        setProfileUpdateOfferAt(null);
+        // Forfeiting never bypasses mandatory profile completion; only
+        // genuinely incomplete profiles are sent to the setup screen.
+        const profile = currentUser;
+        const isM2M = profile?.gender === 'man' && profile?.seeking === 'men';
+        const isComplete = Boolean(
+          profile?.dob && profile?.gender && profile?.seeking &&
+          profile?.height && profile?.weight &&
+          (!isM2M || (profile?.role_pref && profile?.safety_pref &&
+            profile?.playstyle_pref && profile?.how_many_pref &&
+            profile?.where_pref !== undefined)),
+        );
+        if (!isComplete) setShowProfileSetup(true);
       }
     } catch {
       setProfileUpdateOfferError(PROFILE_UPDATE_OFFER_COPY[lang].failed);
