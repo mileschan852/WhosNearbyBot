@@ -49,7 +49,7 @@ test('the destinations the Worker returns at sign-in become the rendered state',
 test('a settings save never closes the admin menu or reloads the app', () => {
   const start = source.indexOf('const handleSaveAppSetting');
   assert.ok(start > 0);
-  const body = source.slice(start, source.indexOf('const handleGiftUpdateInfoToAll'));
+  const body = source.slice(start, source.indexOf('const filterSubStatusInfo'));
   assert.doesNotMatch(body, /window\.location/, 'saving does not reload');
   assert.doesNotMatch(body, /setShowAdminMenu\(false\)/, 'saving leaves the menu open');
 });
