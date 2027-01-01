@@ -3,7 +3,7 @@
 // The bar only exists inside the real app, and the gift dialog only after an
 // admin taps the menu item, so both are driven here in a real Chromium against
 // a mocked Worker. The assertions are about what a user sees and what the app
-// actually posts to /api/admin/spins.
+// actually posts to /api/admin/gifts.
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -126,12 +126,8 @@ function statusBootstrap() {
             starsPrice: 100, tonAmount: 1,
             canSpin: true, canPurchase: true, usernameRequired: false, recentWins: [],
           });
-        case '/api/admin/spins':
-          return json({
-            ok: true, credited: 10, chances: Number(body.chances), expiresAt: null,
-            audience: body.audience || 'all', window: body.window || 'all',
-            announcementDelivery: 'app+chat',
-          });
+        case '/api/admin/gifts':
+          return json(body.action === 'list' ? { ok: true, events: [], campaigns: [] } : { ok: true, campaign: { id: 'test' } });
         case '/api/messages/feed':
           return json({ starsPrice: 0, messages: [] });
         default:
@@ -388,7 +384,8 @@ test('the gift dialog sends the chosen audience, window and duration', {
       };
     })()`, (value) => value !== null, 'the gift dialog');
 
-    assert.equal(dialog.selects.length, 0, 'the audience, window and expiry dropdowns are gone');
+    assert.deepEqual(dialog.selects.map((x) => x.testId), ['gift-kind', 'gift-duration'], 'gift type and duration dropdowns are shown');
+    assert.deepEqual(dialog.selects[1].options, ['1', '3', '7', '14', '30', '90', '180', '365'], 'duration options');
     assert.match(dialog.text, /Gift tickets/, 'the dialog is titled');
     assert.equal(dialog.amount, '3', 'the ticket amount keeps its default');
     assert.equal(dialog.recipients, '0', 'the recipient box defaults to 0, meaning everyone');
@@ -419,15 +416,14 @@ test('the gift dialog sends the chosen audience, window and duration', {
 
     await page.evaluate(`document.querySelector('[data-testid="gift-spin-confirm"]').click()`);
     const posted = await waitForPageValue(page, `(() => {
-      const call = (window.__statusCalls || []).find((c) => c.path === '/api/admin/spins');
+      const call = (window.__statusCalls || []).find((c) => c.path === '/api/admin/gifts' && c.body.kind);
       return call ? call.body : null;
     })()`, (value) => value !== null, 'the gift request');
 
-    assert.equal(posted.chances, 5, 'the number of tickets is sent');
-    assert.equal(posted.limit, 10, 'the single recipient count is sent');
-    assert.equal(Object.hasOwn(posted, 'duration'), false, 'no expiry is sent: tickets never expire');
-    assert.equal(Object.hasOwn(posted, 'audience'), false, 'no audience slice is sent');
-    assert.equal(Object.hasOwn(posted, 'window'), false, 'no login window is sent');
+    assert.equal(posted.kind, 'tickets', 'gift kind is sent');
+    assert.equal(posted.amount, 5, 'the number of tickets is sent');
+    assert.equal(posted.cap, 10, 'the recipient cap is sent');
+    assert.equal(posted.durationDays, 7, 'the claim duration is sent');
 
     const closed = await page.evaluate(`document.querySelector('[data-testid="gift-spin-dialog"]') === null`);
     assert.equal(closed, true, 'the dialog closes after a successful gift');
