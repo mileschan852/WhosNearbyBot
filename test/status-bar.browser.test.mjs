@@ -379,7 +379,7 @@ test('the gift dialog sends the chosen audience, window and duration', {
       return {
         text: dialog.innerText,
         selects,
-        amount: dialog.querySelector('[data-testid="gift-spin-amount"]')?.value || '',
+        amount: dialog.querySelector('[data-testid="gift-spin-amount"]'),
         recipients: dialog.querySelector('[data-testid="gift-spin-recipients"]')?.value || '',
       };
     })()`, (value) => value !== null, 'the gift dialog');
@@ -387,20 +387,20 @@ test('the gift dialog sends the chosen audience, window and duration', {
     assert.deepEqual(dialog.selects.map((x) => x.testId), ['gift-duration'], 'only the duration dropdown is shown, gift type is locked');
     assert.deepEqual(dialog.selects[0].options, ['1', '3', '7', '14', '30', '90', '180', '365'], 'duration options');
     assert.match(dialog.text, /Gift tickets/, 'the dialog is titled');
-    assert.equal(dialog.amount, '3', 'the ticket amount keeps its default');
+    assert.equal(dialog.amount, null, 'there is no per-user amount field; each user gets exactly one');
     assert.equal(dialog.recipients, '0', 'the recipient box defaults to 0, meaning everyone');
 
-    // The two inputs share one row: tickets per user, then how many users.
+    // Recipients and the claim window share one row.
     const layout = await page.evaluate(`(() => {
-      const amount = document.querySelector('[data-testid="gift-spin-amount"]').getBoundingClientRect();
       const recipients = document.querySelector('[data-testid="gift-spin-recipients"]').getBoundingClientRect();
-      return { amountTop: amount.top, recipientsTop: recipients.top, amountLeft: amount.left, recipientsLeft: recipients.left };
+      const duration = document.querySelector('[data-testid="gift-duration"]').getBoundingClientRect();
+      return { recipientsTop: recipients.top, durationTop: duration.top, recipientsLeft: recipients.left, durationLeft: duration.left };
     })()`);
     assert.ok(
-      Math.abs(layout.amountTop - layout.recipientsTop) < 2,
-      `the ticket count and recipient count sit on the same line (${layout.amountTop} vs ${layout.recipientsTop})`,
+      Math.abs(layout.recipientsTop - layout.durationTop) < 2,
+      `the recipient count and claim window sit on the same line (${layout.recipientsTop} vs ${layout.durationTop})`,
     );
-    assert.ok(layout.amountLeft < layout.recipientsLeft, 'the ticket count comes first');
+    assert.ok(layout.recipientsLeft < layout.durationLeft, 'the recipient count comes first');
 
     await page.evaluate(`(() => {
       const set = (testId, value) => {
@@ -409,7 +409,6 @@ test('the gift dialog sends the chosen audience, window and duration', {
         el.dispatchEvent(new Event('change', { bubbles: true }));
         el.dispatchEvent(new Event('input', { bubbles: true }));
       };
-      set('gift-spin-amount', '5');
       set('gift-spin-recipients', '10');
     })()`);
     await delay(200);
@@ -421,7 +420,7 @@ test('the gift dialog sends the chosen audience, window and duration', {
     })()`, (value) => value !== null, 'the gift request');
 
     assert.equal(posted.kind, 'tickets', 'gift kind is sent');
-    assert.equal(posted.amount, 5, 'the number of tickets is sent');
+    assert.equal(posted.amount, 1, 'exactly one ticket per user is sent');
     assert.equal(posted.cap, 10, 'the recipient cap is sent');
     assert.equal(posted.durationDays, 7, 'the claim duration is sent');
 
