@@ -384,8 +384,8 @@ test('the gift dialog sends the chosen audience, window and duration', {
       };
     })()`, (value) => value !== null, 'the gift dialog');
 
-    assert.deepEqual(dialog.selects.map((x) => x.testId), ['gift-kind', 'gift-duration'], 'gift type and duration dropdowns are shown');
-    assert.deepEqual(dialog.selects[1].options, ['1', '3', '7', '14', '30', '90', '180', '365'], 'duration options');
+    assert.deepEqual(dialog.selects.map((x) => x.testId), ['gift-duration'], 'only the duration dropdown is shown, gift type is locked');
+    assert.deepEqual(dialog.selects[0].options, ['1', '3', '7', '14', '30', '90', '180', '365'], 'duration options');
     assert.match(dialog.text, /Gift tickets/, 'the dialog is titled');
     assert.equal(dialog.amount, '3', 'the ticket amount keeps its default');
     assert.equal(dialog.recipients, '0', 'the recipient box defaults to 0, meaning everyone');
