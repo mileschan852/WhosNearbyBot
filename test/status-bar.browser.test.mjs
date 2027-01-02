@@ -385,13 +385,22 @@ test('the gift dialog sends the chosen audience, window and duration', {
     assert.equal(editPosted.kind, 'edit_profile', 'gift update info gifts edit profile, not tickets');
     assert.equal(editPosted.amount, 1, 'exactly one edit-profile update per user is sent');
 
-    // Reopen the admin menu for the tickets dialog.
-    await page.evaluate(`(() => {
+    // Reopen the admin menu for the tickets dialog, once the edit dialog
+    // has closed and the admin gear is present again.
+    await waitForPageValue(page, `document.querySelector('[data-testid="gift-spin-dialog"]') === null`, (value) => value === true, 'the edit dialog to close');
+    await waitForPageValue(page, `(() => {
+      if (document.querySelector('[data-testid="admin-gift-spins-all"]')) return true;
       const adminButton = [...document.querySelectorAll('button')]
         .find((button) => button.getAttribute('aria-label') === 'Admin Menu');
-      adminButton.click();
-    })()`);
-    await waitForPageValue(page, `Boolean(document.querySelector('[data-testid="admin-gift-spins-all"]'))`, (value) => value === true, 'the admin menu again');
+      if (adminButton && !window.__giftAdminReopenClicked) {
+        window.__giftAdminReopenClicked = true;
+        adminButton.click();
+      } else if (!adminButton && !window.__giftPinReopenClicked) {
+        const pin = document.querySelector('.leaflet-marker-icon');
+        if (pin) { window.__giftPinReopenClicked = true; pin.click(); }
+      }
+      return Boolean(document.querySelector('[data-testid="admin-gift-spins-all"]'));
+    })()`, (value) => value === true, 'the admin menu again');
 
     await page.evaluate(`document.querySelector('[data-testid="admin-gift-spins-all"]').click()`);
     const dialog = await waitForPageValue(page, `(() => {
