@@ -907,6 +907,8 @@ const STATUS_BAR_COPY: Record<LangKey, StatusBarCopy> = {
 };
 type GiftSpinCopy = {
   title: string;
+  editTitle: string;
+  editConfirm: string;
   recipients: string;
   recipientsHint: string;
   confirm: string;
@@ -921,6 +923,8 @@ type GiftSpinCopy = {
 const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   en: {
     title: 'Gift tickets',
+    editTitle: 'Gift update info',
+    editConfirm: 'Gift update info',
     recipients: 'Users (0 = all)',
     recipientsHint: '0 gives to every eligible user',
     confirm: 'Gift tickets',
@@ -930,6 +934,8 @@ const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   },
   'zh-CN': {
     title: '赠送门票',
+    editTitle: '赠送资料更新',
+    editConfirm: '赠送资料更新',
     recipients: '用户数（0 = 全部）',
     recipientsHint: '0 表示所有符合条件的用户',
     confirm: '确认赠送',
@@ -939,6 +945,8 @@ const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   },
   'zh-TW': {
     title: '贈送門票',
+    editTitle: '贈送資料更新',
+    editConfirm: '贈送資料更新',
     recipients: '用戶數（0 = 全部）',
     recipientsHint: '0 表示所有符合條件的用戶',
     confirm: '確認贈送',
@@ -948,6 +956,8 @@ const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   },
   ja: {
     title: 'チケットの贈り物',
+    editTitle: 'プロフィール更新を贈る',
+    editConfirm: 'プロフィール更新を贈る',
     recipients: '人数（0 = 全員）',
     recipientsHint: '0 で対象ユーザー全員に贈ります',
     confirm: '贈る',
@@ -957,6 +967,8 @@ const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   },
   ko: {
     title: '티켓 선물',
+    editTitle: '프로필 업데이트 선물',
+    editConfirm: '프로필 업데이트 선물',
     recipients: '인원 (0 = 전체)',
     recipientsHint: '0이면 대상 사용자 전원에게 지급',
     confirm: '선물하기',
@@ -966,6 +978,8 @@ const GIFT_SPIN_COPY: Record<LangKey, GiftSpinCopy> = {
   },
   ru: {
     title: 'Подарить билеты',
+    editTitle: 'Подарить обновление профиля',
+    editConfirm: 'Подарить обновление профиля',
     recipients: 'Пользователей (0 = все)',
     recipientsHint: '0 — всем подходящим пользователям',
     confirm: 'Подарить',
@@ -5860,7 +5874,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
       });
       setShowGiftSpinDialog(false);
       setShowAdminMenu(false);
-      let done = `Gift created. Users who log in within ${giftDuration} day(s) see a popup; closing it claims it${recipients?` (first ${recipients})`:' (all users)'}${giftUsername.trim()?` for @${giftUsername.trim().replace(/^@/,'')}`:''}.`;
+      let done = `${giftKind==='edit_profile'?'Edit-profile update gift':'Ticket gift'} created. Users who log in within ${giftDuration} day(s) see a popup; closing it claims it${recipients?` (first ${recipients})`:' (all users)'}${giftUsername.trim()?` for @${giftUsername.trim().replace(/^@/,'')}`:''}.`;
       window.alert(done);
       void refreshSpinStateRef.current?.().catch(() => {});
     } catch (e) {
@@ -7515,14 +7529,15 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
         >
           <form
             role="dialog"
-            aria-label={GIFT_SPIN_COPY[lang].title}
+            aria-label={giftKind==='edit_profile'?GIFT_SPIN_COPY[lang].editTitle:GIFT_SPIN_COPY[lang].title}
             data-testid="gift-spin-dialog"
+            data-gift-kind={giftKind}
             onClick={(e) => e.stopPropagation()}
             onSubmit={(event) => { event.preventDefault(); void handleGiftSpinsSubmit(); }}
             style={{ width: '100%', maxWidth: '360px', backgroundColor: '#1e1e1e', border: '1px solid #444', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0,0,0,0.7)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}
           >
             <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#ffe082' }}>
-              🎡 {GIFT_SPIN_COPY[lang].title}
+              {giftKind==='edit_profile'?'✏️':'🎡'} {giftKind==='edit_profile'?GIFT_SPIN_COPY[lang].editTitle:GIFT_SPIN_COPY[lang].title}
             </h2>
 
             {/* One row: how many users, then the claim window. Each user
@@ -7575,7 +7590,7 @@ export default function App({ config }: { config: AppRuntimeConfig }) {
                 data-testid="gift-spin-confirm"
                 style={{ flex: 1, padding: '11px', backgroundColor: giftSpinSaving ? '#3f3f46' : '#f5c518', border: 'none', borderRadius: '8px', color: '#1a1a2e', fontSize: '13px', fontWeight: 800, cursor: giftSpinSaving ? 'wait' : 'pointer' }}
               >
-                {giftSpinSaving ? GIFT_SPIN_COPY[lang].working : GIFT_SPIN_COPY[lang].confirm}
+                {giftSpinSaving ? GIFT_SPIN_COPY[lang].working : giftKind==='edit_profile' ? GIFT_SPIN_COPY[lang].editConfirm : GIFT_SPIN_COPY[lang].confirm}
               </button>
             </div>
           </form>
