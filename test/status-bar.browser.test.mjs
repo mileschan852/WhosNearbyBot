@@ -367,6 +367,32 @@ test('the gift dialog sends the chosen audience, window and duration', {
     })()`, (value) => value !== null, 'the admin gear on the self card');
     assert.ok(opened.found, 'the admin menu button must exist on your own card');
 
+    // Gift update info must open its OWN dialog: edit-profile title, and the
+    // request it sends is kind edit_profile, never tickets.
+    await page.evaluate(`document.querySelector('[data-testid="admin-gift-update-info-all"]').click()`);
+    const editDialog = await waitForPageValue(page, `(() => {
+      const dialog = document.querySelector('[data-testid="gift-spin-dialog"]');
+      return dialog ? { text: dialog.innerText, kind: dialog.getAttribute('data-gift-kind') } : null;
+    })()`, (value) => value !== null, 'the gift update info dialog');
+    assert.equal(editDialog.kind, 'edit_profile', 'the update-info dialog is locked to edit_profile');
+    assert.match(editDialog.text, /Gift update info/, 'the update-info dialog is titled for edit profile');
+    assert.doesNotMatch(editDialog.text, /Gift tickets/, 'the update-info dialog never says Gift tickets');
+    await page.evaluate(`document.querySelector('[data-testid="gift-spin-confirm"]').click()`);
+    const editPosted = await waitForPageValue(page, `(() => {
+      const call = (window.__statusCalls || []).find((c) => c.path === '/api/admin/gifts' && c.body.kind);
+      return call ? call.body : null;
+    })()`, (value) => value !== null, 'the edit-profile gift request');
+    assert.equal(editPosted.kind, 'edit_profile', 'gift update info gifts edit profile, not tickets');
+    assert.equal(editPosted.amount, 1, 'exactly one edit-profile update per user is sent');
+
+    // Reopen the admin menu for the tickets dialog.
+    await page.evaluate(`(() => {
+      const adminButton = [...document.querySelectorAll('button')]
+        .find((button) => button.getAttribute('aria-label') === 'Admin Menu');
+      adminButton.click();
+    })()`);
+    await waitForPageValue(page, `Boolean(document.querySelector('[data-testid="admin-gift-spins-all"]'))`, (value) => value === true, 'the admin menu again');
+
     await page.evaluate(`document.querySelector('[data-testid="admin-gift-spins-all"]').click()`);
     const dialog = await waitForPageValue(page, `(() => {
       const dialog = document.querySelector('[data-testid="gift-spin-dialog"]');
@@ -387,6 +413,7 @@ test('the gift dialog sends the chosen audience, window and duration', {
     assert.deepEqual(dialog.selects.map((x) => x.testId), ['gift-duration'], 'only the duration dropdown is shown, gift type is locked');
     assert.deepEqual(dialog.selects[0].options, ['1', '3', '7', '14', '30', '90', '180', '365'], 'duration options');
     assert.match(dialog.text, /Gift tickets/, 'the dialog is titled');
+    assert.doesNotMatch(dialog.text, /Gift update info/, 'the tickets dialog never says Gift update info');
     assert.equal(dialog.amount, null, 'there is no per-user amount field; each user gets exactly one');
     assert.equal(dialog.recipients, '0', 'the recipient box defaults to 0, meaning everyone');
 
@@ -415,8 +442,8 @@ test('the gift dialog sends the chosen audience, window and duration', {
 
     await page.evaluate(`document.querySelector('[data-testid="gift-spin-confirm"]').click()`);
     const posted = await waitForPageValue(page, `(() => {
-      const call = (window.__statusCalls || []).find((c) => c.path === '/api/admin/gifts' && c.body.kind);
-      return call ? call.body : null;
+      const call = (window.__statusCalls || []).filter((c) => c.path === '/api/admin/gifts' && c.body.kind).at(-1);
+      return call && call.body.kind === 'tickets' ? call.body : null;
     })()`, (value) => value !== null, 'the gift request');
 
     assert.equal(posted.kind, 'tickets', 'gift kind is sent');
